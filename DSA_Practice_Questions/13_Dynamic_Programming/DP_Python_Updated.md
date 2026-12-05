@@ -145,7 +145,20 @@ Output: 17
 ```
 
 ```python
+class Solution:
+    def findMaxSum(self, nums):
+        previous = 0
+        previous_two = 0
 
+        for num in nums:
+            pick = num + previous_two
+            skip = previous
+            current = max(pick, skip)
+
+            previous_two = previous
+            previous = current
+
+        return previous
 ```
 
 **Time Space Complexity**
