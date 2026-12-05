@@ -97,7 +97,7 @@ class Solution:
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/minimal-cost/1)
 
-A frog starts at index 0 and may jump between 1 and k indices forward. Each jump costs the absolute difference in heights. Return the minimum total cost to reach the last index.
+A frog starts at index 0. It can jump any number from 1 to k indices forward. A jump from i to j costs abs(heights[i] - heights[j]). Return the minimum energy needed to reach the last index.
 
 **Input/Output**
 
@@ -107,13 +107,29 @@ Output: 40
 ```
 
 ```python
+class Solution:
+    def minCost(self, heights, k):
+        n = len(heights)
+        size = min(k, n)
+        recent = [float("inf")] * size
+        recent[0] = 0
 
+        for i in range(1, n):
+            best = float("inf")
+
+            for jump in range(1, min(k, i) + 1):
+                cost = recent[(i - jump) % size] + abs(heights[i] - heights[i - jump])
+                best = min(best, cost)
+
+            recent[i % size] = best
+
+        return recent[(n - 1) % size]
 ```
 
 **Time Space Complexity**
 
-- **Time:**
-- **Space:**
+- **Time:** O(n × k)
+- **Space:** O(min(n, k))
 
 ### 4. Maximum Sum of Non-adjacent Elements
 
