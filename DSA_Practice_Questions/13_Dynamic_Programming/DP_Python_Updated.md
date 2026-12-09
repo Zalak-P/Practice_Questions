@@ -188,7 +188,7 @@ Output: 15
 - **Time:**
 - **Space:**
 
-## DP on Days — Activity Choices
+## 2D DP
 
 ### 6. Ninja Training
 
@@ -209,7 +209,52 @@ Output: 280
 ```
 
 ```python
+class Solution:
+    def maximumPoints(self, points):
+        n = len(points)
+        memo = [[-1] * 4 for _ in range(n)]
 
+        def solve(day, last):
+            if memo[day][last] != -1:
+                return memo[day][last]
+
+            best = 0
+
+            for activity in range(3):
+                if activity == last:
+                    continue
+
+                score = points[day][activity]
+
+                if day > 0:
+                    score += solve(day - 1, activity)
+
+                best = max(best, score)
+
+            memo[day][last] = best
+            return best
+
+        return solve(n - 1, 3)
+```
+
+```python
+class Solution:
+    def maximumPoints(self, points):
+        n = len(points)
+        dp = [[0] * 3 for _ in range(n)]
+        dp[0] = points[0][:]
+
+        for day in range(1, n):
+            for activity in range(3):
+                best = 0
+
+                for previous_activity in range(3):
+                    if previous_activity != activity:
+                        best = max(best, dp[day - 1][previous_activity])
+
+                dp[day][activity] = points[day][activity] + best
+
+        return max(dp[n - 1])
 ```
 
 **Time Space Complexity**
@@ -218,6 +263,12 @@ Output: 280
 - **Space:**
 
 ## Grid DP — Paths and Path Sums
+
+1. Express everything in terms of (i, j) -> (row,col)
+2. Do all stuffs/Explore all paths
+3. Sum up all ways/ Max/Min
+
+Start - (0,0), End - (n-1,m-1)
 
 ### 7. Grid Unique Paths — 62
 
@@ -233,7 +284,27 @@ Output: 20
 ```
 
 ```python
+class Solution:
+    def uniquePaths(self, m, n):
+        memo = [[-1] * n for _ in range(m)]
 
+        def solve(r, c):
+            if r < 0 or c < 0:
+                return 0
+
+            if r == 0 and c == 0:
+                return 1
+
+            if memo[r][c] != -1:
+                return memo[r][c]
+
+            up = solve(r - 1, c)
+            left = solve(r, c - 1)
+            memo[r][c] = up + left
+
+            return memo[r][c]
+
+        return solve(m - 1, n - 1)
 ```
 
 **Time Space Complexity**
@@ -260,7 +331,31 @@ Output: 8
 ```
 
 ```python
+class Solution:
+    def uniquePathsWithObstacles(self, obstacleGrid):
+        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
+        memo = [[-1] * cols for _ in range(rows)]
 
+        def solve(r, c):
+            if r < 0 or c < 0:
+                return 0
+
+            if obstacleGrid[r][c] == 1:
+                return 0
+
+            if r == 0 and c == 0:
+                return 1
+
+            if memo[r][c] != -1:
+                return memo[r][c]
+
+            up = solve(r - 1, c)
+            left = solve(r, c - 1)
+            memo[r][c] = up + left
+
+            return memo[r][c]
+
+        return solve(rows - 1, cols - 1)
 ```
 
 **Time Space Complexity**
@@ -287,7 +382,28 @@ Output: 7
 ```
 
 ```python
+class Solution:
+    def minPathSum(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        memo = [[-1] * cols for _ in range(rows)]
 
+        def solve(r, c):
+            if r < 0 or c < 0:
+                return float("inf")
+
+            if r == 0 and c == 0:
+                return grid[0][0]
+
+            if memo[r][c] != -1:
+                return memo[r][c]
+
+            up = solve(r - 1, c)
+            left = solve(r, c - 1)
+            memo[r][c] = grid[r][c] + min(up, left)
+
+            return memo[r][c]
+
+        return solve(rows - 1, cols - 1) 
 ```
 
 **Time Space Complexity**
@@ -300,6 +416,11 @@ Output: 7
 [LeetCode/GFG Link](https://leetcode.com/problems/triangle/)
 
 Return the minimum sum from the top to the bottom of the triangle. From position j in one row, move to j or j + 1 in the next row.
+Given a triangle, find the minimum path sum from the top to the bottom.
+
+From position (r, c), you can move to either:
+- Directly below: (r + 1, c)
+- Diagonally below: (r + 1, c + 1)
 
 **Input/Output**
 
@@ -314,7 +435,25 @@ Output: 11
 ```
 
 ```python
+class Solution:
+    def minimumTotal(self, triangle):
+        n = len(triangle)
+        memo = [[None] * len(row) for row in triangle]
 
+        def solve(r, c):
+            if r == n - 1:
+                return triangle[r][c]
+
+            if memo[r][c] is not None:
+                return memo[r][c]
+
+            down = solve(r + 1, c)
+            diagonal = solve(r + 1, c + 1)
+            memo[r][c] = triangle[r][c] + min(down, diagonal)
+
+            return memo[r][c]
+
+        return solve(0, 0)
 ```
 
 **Time Space Complexity**
