@@ -317,8 +317,8 @@ class Solution:
 
 **Time Space Complexity**
 
-- **Time:**
-- **Space:**
+- **Time:** O(n)
+- **Space:** O(1)
 
 ## 2D DP
 
@@ -351,16 +351,12 @@ class Solution:
                 return memo[day][last]
 
             best = 0
-
             for activity in range(3):
                 if activity == last:
                     continue
-
                 score = points[day][activity]
-
                 if day > 0:
                     score += solve(day - 1, activity)
-
                 best = max(best, score)
 
             memo[day][last] = best
@@ -387,6 +383,55 @@ class Solution:
                 dp[day][activity] = points[day][activity] + best
 
         return max(dp[n - 1])
+```
+
+```python
+class Solution:
+    def maximumPoints(self, points):
+        n = len(points)
+        dp = [[0] * 4 for _ in range(n)]
+
+        for last in range(4):
+            for activity in range(3):
+                if activity != last:
+                    dp[0][last] = max(dp[0][last], points[0][activity])
+
+        for day in range(1, n):
+            for last in range(4):
+                best = 0
+                for activity in range(3):
+                    if activity == last:
+                        continue
+                    score = points[day][activity] + dp[day - 1][activity]
+                    best = max(best, score)
+                dp[day][last] = best
+
+        return dp[n - 1][3]
+```
+
+```python
+class Solution:
+    def maximumPoints(self, points):
+        previous = [0] * 4
+
+        for last in range(4):
+            for activity in range(3):
+                if activity != last:
+                    previous[last] = max(previous[last], points[0][activity])
+
+        for day in range(1, len(points)):
+            current = [0] * 4
+            for last in range(4):
+                best = 0
+                for activity in range(3):
+                    if activity == last:
+                        continue
+                    score = points[day][activity] + previous[activity]
+                    best = max(best, score)
+                current[last] = best
+            previous = current
+
+        return previous[3]
 ```
 
 **Time Space Complexity**
@@ -441,8 +486,38 @@ class Solution:
 
 **Time Space Complexity**
 
-- **Time:**
-- **Space:**
+Time: O(m × n)
+Space: O(m × n) for memo, plus O(m + n) recursion.
+
+```python
+class Solution:
+    def uniquePaths(self, m, n):
+        dp = [[0] * n for _ in range(m)]
+        dp[0][0] = 1
+
+        for r in range(m):
+            for c in range(n):
+                if r == 0 and c == 0:
+                    continue
+
+                up = dp[r - 1][c] if r > 0 else 0
+                left = dp[r][c - 1] if c > 0 else 0
+                dp[r][c] = up + left
+
+        return dp[m - 1][n - 1]
+```
+
+```python
+class Solution:
+    def uniquePaths(self, m, n):
+        dp = [1] * n
+
+        for r in range(1, m):
+            for c in range(1, n):
+                dp[c] = dp[c] + dp[c - 1]
+
+        return dp[n - 1]
+```
 
 ### 8. Unique Paths II — 63
 
@@ -488,6 +563,43 @@ class Solution:
             return memo[r][c]
 
         return solve(rows - 1, cols - 1)
+```
+
+```python
+class Solution:
+    def uniquePathsWithObstacles(self, obstacleGrid):
+        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
+        dp = [[0] * cols for _ in range(rows)]
+
+        for r in range(rows):
+            for c in range(cols):
+                if obstacleGrid[r][c] == 1:
+                    dp[r][c] = 0
+                elif r == 0 and c == 0:
+                    dp[r][c] = 1
+                else:
+                    up = dp[r - 1][c] if r > 0 else 0
+                    left = dp[r][c - 1] if c > 0 else 0
+                    dp[r][c] = up + left
+
+        return dp[rows - 1][cols - 1]
+```
+
+```python
+class Solution:
+    def uniquePathsWithObstacles(self, obstacleGrid):
+        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
+        dp = [0] * cols
+        dp[0] = 1
+
+        for r in range(rows):
+            for c in range(cols):
+                if obstacleGrid[r][c] == 1:
+                    dp[c] = 0
+                elif c > 0:
+                    dp[c] += dp[c - 1]
+
+        return dp[cols - 1]
 ```
 
 **Time Space Complexity**
@@ -536,6 +648,44 @@ class Solution:
             return memo[r][c]
 
         return solve(rows - 1, cols - 1)
+```
+
+```python
+class Solution:
+    def minPathSum(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        dp = [[0] * cols for _ in range(rows)]
+
+        for r in range(rows):
+            for c in range(cols):
+                if r == 0 and c == 0:
+                    dp[r][c] = grid[r][c]
+                    continue
+
+                up = dp[r - 1][c] if r > 0 else float("inf")
+                left = dp[r][c - 1] if c > 0 else float("inf")
+                dp[r][c] = grid[r][c] + min(up, left)
+
+        return dp[rows - 1][cols - 1]
+```
+
+```python
+class Solution:
+    def minPathSum(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        dp = [float("inf")] * cols
+
+        for r in range(rows):
+            for c in range(cols):
+                if r == 0 and c == 0:
+                    dp[c] = grid[r][c]
+                    continue
+
+                up = dp[c]
+                left = dp[c - 1] if c > 0 else float("inf")
+                dp[c] = grid[r][c] + min(up, left)
+
+        return dp[cols - 1]
 ```
 
 **Time Space Complexity**
@@ -589,6 +739,37 @@ class Solution:
         return solve(0, 0)
 ```
 
+```python
+class Solution:
+    def minimumTotal(self, triangle):
+        n = len(triangle)
+        dp = [[0] * len(row) for row in triangle]
+        dp[n - 1] = triangle[n - 1][:]
+
+        for r in range(n - 2, -1, -1):
+            for c in range(r + 1):
+                down = dp[r + 1][c]
+                diagonal = dp[r + 1][c + 1]
+                dp[r][c] = triangle[r][c] + min(down, diagonal)
+
+        return dp[0][0]
+```
+
+```python
+class Solution:
+    def minimumTotal(self, triangle):
+        n = len(triangle)
+        dp = triangle[n - 1][:]
+
+        for r in range(n - 2, -1, -1):
+            for c in range(r + 1):
+                down = dp[c]
+                diagonal = dp[c + 1]
+                dp[c] = triangle[r][c] + min(down, diagonal)
+
+        return dp[0]
+```
+
 **Time Space Complexity**
 
 - **Time:**
@@ -603,17 +784,74 @@ Start at any cell in the first row. Each move goes to the next row in the same c
 **Input/Output**
 
 ```text
-Input: matrix = [
-    [1,2,3,4],
-    [2,3,4,5],
-    [3,4,5,6],
-    [4,5,6,7]
-]
-Output: minimum = 10, maximum = 22
+Input: matrix = [[1, 2, 3, 4],
+                 [5, 6, 7, 8],
+                 [9, 10, 11, 12],
+                 [13, 14, 15, 16]]
+
+Minimum output: 28
+Path: 1 → 5 → 9 → 13
+
+Maximum output: 40
+Path: 4 → 8 → 12 → 16
 ```
 
 ```python
+class Solution:
+    def minFallingPathSum(self, matrix):
+        rows, cols = len(matrix), len(matrix[0])
+        memo = [[None] * cols for _ in range(rows)]
 
+        def solve(r, c):
+            if c < 0 or c >= cols:
+                return float("inf")
+            if r == rows - 1:
+                return matrix[r][c]
+            if memo[r][c] is not None:
+                return memo[r][c]
+
+            down = solve(r + 1, c)
+            down_left = solve(r + 1, c - 1)
+            down_right = solve(r + 1, c + 1)
+            memo[r][c] = matrix[r][c] + min(down, down_left, down_right)
+            return memo[r][c]
+
+        return min(solve(0, c) for c in range(cols))
+```
+
+```python
+class Solution:
+    def minFallingPathSum(self, matrix):
+        rows, cols = len(matrix), len(matrix[0])
+        dp = [[0] * cols for _ in range(rows)]
+        dp[-1] = matrix[-1][:]
+
+        for r in range(rows - 2, -1, -1):
+            for c in range(cols):
+                down = dp[r + 1][c]
+                down_left = dp[r + 1][c - 1] if c > 0 else float("inf")
+                down_right = dp[r + 1][c + 1] if c + 1 < cols else float("inf")
+                dp[r][c] = matrix[r][c] + min(down, down_left, down_right)
+
+        return min(dp[0])
+```
+
+```python
+class Solution:
+    def minFallingPathSum(self, matrix):
+        rows, cols = len(matrix), len(matrix[0])
+        below = matrix[-1][:]
+
+        for r in range(rows - 2, -1, -1):
+            current = [0] * cols
+            for c in range(cols):
+                down = below[c]
+                down_left = below[c - 1] if c > 0 else float("inf")
+                down_right = below[c + 1] if c + 1 < cols else float("inf")
+                current[c] = matrix[r][c] + min(down, down_left, down_right)
+            below = current
+
+        return min(below)
 ```
 
 **Time Space Complexity**
@@ -627,22 +865,119 @@ Output: minimum = 10, maximum = 22
 
 [LeetCode/GFG Link](https://leetcode.com/problems/cherry-pickup-ii/)
 
-Two robots start at the first and last columns of the top row. Each moves to the next row with column change -1, 0, or 1. Maximize collected cherries; a cell visited by both robots is counted only once.
+Two robots collect cherries in a grid:
+
+- Robot 1 starts at the top-left cell: (0, 0).
+- Robot 2 starts at the top-right cell: (0, cols - 1).
+- Each robot moves to the next row: down-left, down, or down-right.
+- If both visit the same cell, its cherries are counted once.
+  Return the maximum total cherries collected by both robots by the last row.
 
 **Input/Output**
 
 ```text
-Input: grid = [
-    [1,0,0,1],
-    [1,0,0,1],
-    [1,0,0,1],
-    [1,0,0,1]
-]
-Output: 8
+Input: grid = [[3, 1, 1, 2],
+               [2, 5, 1, 3],
+               [1, 5, 5, 1],
+               [2, 1, 1, 2]]
+
+Output: 29
 ```
 
 ```python
+class Solution:
+    def cherryPickup(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        memo = {}
 
+        def solve(r, c1, c2):
+            if c1 < 0 or c1 >= cols or c2 < 0 or c2 >= cols:
+                return float("-inf")
+
+            if (r, c1, c2) in memo:
+                return memo[(r, c1, c2)]
+
+            cherries = grid[r][c1]
+            if c1 != c2:
+                cherries += grid[r][c2]
+
+            if r == rows - 1:
+                return cherries
+
+            best = float("-inf")
+            for move1 in (-1, 0, 1):
+                for move2 in (-1, 0, 1):
+                    best = max(best, solve(r + 1, c1 + move1, c2 + move2))
+
+            memo[(r, c1, c2)] = cherries + best
+            return memo[(r, c1, c2)]
+
+        return solve(0, 0, cols - 1)
+```
+
+```python
+class Solution:
+    def cherryPickup(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        dp = [[[0] * cols for _ in range(cols)] for _ in range(rows)]
+
+        for c1 in range(cols):
+            for c2 in range(cols):
+                dp[-1][c1][c2] = grid[-1][c1]
+                if c1 != c2:
+                    dp[-1][c1][c2] += grid[-1][c2]
+
+        for r in range(rows - 2, -1, -1):
+            for c1 in range(cols):
+                for c2 in range(cols):
+                    cherries = grid[r][c1]
+                    if c1 != c2:
+                        cherries += grid[r][c2]
+
+                    best = float("-inf")
+                    for move1 in (-1, 0, 1):
+                        for move2 in (-1, 0, 1):
+                            nc1, nc2 = c1 + move1, c2 + move2
+                            if 0 <= nc1 < cols and 0 <= nc2 < cols:
+                                best = max(best, dp[r + 1][nc1][nc2])
+
+                    dp[r][c1][c2] = cherries + best
+
+        return dp[0][0][cols - 1]
+```
+
+```python
+class Solution:
+    def cherryPickup(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        below = [[0] * cols for _ in range(cols)]
+
+        for c1 in range(cols):
+            for c2 in range(cols):
+                below[c1][c2] = grid[-1][c1]
+                if c1 != c2:
+                    below[c1][c2] += grid[-1][c2]
+
+        for r in range(rows - 2, -1, -1):
+            current = [[0] * cols for _ in range(cols)]
+            for c1 in range(cols):
+                for c2 in range(cols):
+                    cherries = grid[r][c1]
+                    if c1 != c2:
+                        cherries += grid[r][c2]
+
+                    best = float("-inf")
+                    for move1 in (-1, 0, 1):
+                        for move2 in (-1, 0, 1):
+                            nc1, nc2 = c1 + move1, c2 + move2
+                            if 0 <= nc1 < cols and 0 <= nc2 < cols:
+                                best = max(best, below[nc1][nc2])
+
+                    current[c1][c2] = cherries + best
+
+            below = current
+
+        return below[0][cols - 1]
 ```
 
 **Time Space Complexity**
@@ -666,641 +1001,1466 @@ Output: true
 ```
 
 ```python
+class Solution:
+    def isSubsetSum(self, nums, target):
+        memo = {}
 
+        def solve(i, remaining):
+            if remaining == 0:
+                return True
+            if i < 0:
+                return False
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = False
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick or skip
+            return memo[(i, remaining)]
+
+        return solve(len(nums) - 1, target)
 ```
 
-**Time Space Complexity**
+```python
+class Solution:
+    def isSubsetSum(self, nums, target):
+        n = len(nums)
+        dp = [[False] * (target + 1) for _ in range(n + 1)]
 
-- **Time:**
-- **Space:**
+        for i in range(n + 1):
+            dp[i][0] = True
+
+        for i in range(1, n + 1):
+            for total in range(1, target + 1):
+                skip = dp[i - 1][total]
+                pick = False
+                if nums[i - 1] <= total:
+                    pick = dp[i - 1][total - nums[i - 1]]
+                dp[i][total] = pick or skip
+
+        return dp[n][target]
+```
+
+```python
+class Solution:
+    def isSubsetSum(self, nums, target):
+        dp = [False] * (target + 1)
+        dp[0] = True
+
+        for num in nums:
+            for total in range(target, num - 1, -1):
+                dp[total] = dp[total] or dp[total - num]
+
+        return dp[target]
+```
+
+We iterate totals backward so the current element is used at most once.
+
+Time: O(n × target)
+Space: O(target)
 
 ### 14. Partition Equal Subset Sum — 416
 
 [LeetCode/GFG Link](https://leetcode.com/problems/partition-equal-subset-sum/)
 
-Determine whether all elements can be partitioned into two subsets with equal sums. Each element must belong to exactly one subset.
+Given an array of positive integers, return True if you can divide it into two subsets with equal sums. Every element must belong to one subset.
 
 **Input/Output**
 
 ```text
-Input: nums = [1,5,11,5,2,4,4]
-Output: true
+Input: nums = [1, 5, 11, 5, 2, 4, 4]
+Output: True
+
+Subset 1: [11, 5]          → sum = 16
+Subset 2: [1, 5, 2, 4, 4] → sum = 16
 ```
 
 ```python
+class Solution:
+    def canPartition(self, nums):
+        total_sum = sum(nums)
+        if total_sum % 2 != 0:
+            return False
 
+        target = total_sum // 2
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return True
+            if i < 0:
+                return False
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = False
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick or skip
+            return memo[(i, remaining)]
+
+        return solve(len(nums) - 1, target)
 ```
 
-**Time Space Complexity**
+```python
+class Solution:
+    def canPartition(self, nums):
+        total_sum = sum(nums)
+        if total_sum % 2 != 0:
+            return False
 
-- **Time:**
-- **Space:**
+        target = total_sum // 2
+        n = len(nums)
+        dp = [[False] * (target + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = True
+
+        for i in range(1, n + 1):
+            for total in range(1, target + 1):
+                skip = dp[i - 1][total]
+                pick = False
+                if nums[i - 1] <= total:
+                    pick = dp[i - 1][total - nums[i - 1]]
+                dp[i][total] = pick or skip
+
+        return dp[n][target]
+```
+
+```python
+class Solution:
+    def canPartition(self, nums):
+        total_sum = sum(nums)
+        if total_sum % 2 != 0:
+            return False
+
+        target = total_sum // 2
+        dp = [False] * (target + 1)
+        dp[0] = True
+
+        for num in nums:
+            for total in range(target, num - 1, -1):
+                dp[total] = dp[total] or dp[total - num]
+
+        return dp[target]
+```
+
+Iterating totals backward ensures each element is used at most once.
+
+Time: O(n × target)
+Space: O(target)
+
+Here, n = len(nums) and target = sum(nums) // 2.
 
 ### 15. Partition a Set into Two Subsets with Minimum Absolute Sum Difference
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/minimum-sum-partition3317/1)
 
-Partition nonnegative array elements into two subsets, with each index in exactly one subset. Minimize the absolute difference between their sums. Subset sizes need not be equal.
+Given an array of nonnegative integers, divide all elements into two subsets so that the absolute difference between their sums is minimum. The subsets can have different sizes.
 
 **Input/Output**
 
 ```text
-Input: nums = [1,6,11,5,3,8,7]
+Input: nums = [1, 6, 11, 5, 3, 8, 7]
 Output: 1
+
+Subset 1: [11, 8, 1]  → sum = 20
+Subset 2: [6, 5, 3, 7] → sum = 21
+
+Difference: |20 - 21| = 1
 ```
+
+We find the largest achievable subset sum at most total_sum // 2. This makes the two sums as close as possible.
 
 ```python
+solve(i, remaining) checks whether the first i + 1 elements can form remaining.
 
+class Solution:
+    def minDifference(self, nums):
+        total_sum = sum(nums)
+        half = total_sum // 2
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return True
+            if i < 0:
+                return False
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = False
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick or skip
+            return memo[(i, remaining)]
+
+        for s in range(half, -1, -1):
+            if solve(len(nums) - 1, s):
+                return total_sum - 2 * s
 ```
 
-**Time Space Complexity**
+We check sums from half downward and return at the first achievable sum.
 
-- **Time:**
-- **Space:**
+Time: O(n × (half + 1))
+Space: O(n × (half + 1) + n)
+
+```python
+dp[i][s] tells us whether we can form sum s using the first i elements.
+class Solution:
+    def minDifference(self, nums):
+        total_sum = sum(nums)
+        half = total_sum // 2
+        n = len(nums)
+        dp = [[False] * (half + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = True
+
+        for i in range(1, n + 1):
+            for s in range(1, half + 1):
+                skip = dp[i - 1][s]
+                pick = False
+                if nums[i - 1] <= s:
+                    pick = dp[i - 1][s - nums[i - 1]]
+                dp[i][s] = pick or skip
+
+        for s in range(half, -1, -1):
+            if dp[n][s]:
+                return total_sum - 2 * s
+```
+
+Time: O(n × (half + 1))
+Space: O(n × (half + 1))
+
+```python
+class Solution:
+    def minDifference(self, nums):
+        total_sum = sum(nums)
+        half = total_sum // 2
+        dp = [False] * (half + 1)
+        dp[0] = True
+
+        for num in nums:
+            for s in range(half, num - 1, -1):
+                dp[s] = dp[s] or dp[s - num]
+
+        for s in range(half, -1, -1):
+            if dp[s]:
+                return total_sum - 2 * s
+```
+
+Iterate sums backward so each element is used at most once.
+
+Time: O(n × (half + 1))
+Space: O(half + 1)
 
 ### 16. Count Subsets with Sum K
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1)
 
-Count subsets of a nonnegative array whose sum is k. Equal values at different indices are distinct choices. Include the empty subset when k = 0.
+Given an array of **nonnegative integers**, count the subsets whose sum equals `k`. Each element can be used **once**.
+
+Elements at different indices count as separate choices, even if their values are equal. Include the empty subset when `k = 0`.
 
 **Input/Output**
 
-```text
-Input: nums = [1,2,2,3,4,5,6], k = 7
+```plaintext
+Input: nums = [1, 2, 2, 3, 4, 5, 6], k = 7
 Output: 7
 ```
 
-```python
+**Subsets**
 
+```plaintext
+[1, 6]
+[2, 5]       ← first 2
+[2, 5]       ← second 2
+[3, 4]
+[1, 2, 4]    ← first 2
+[1, 2, 4]    ← second 2
+[2, 2, 3]
 ```
 
-**Time Space Complexity**
+In Subset Sum, `pick or skip` checks whether a subset exists. Here, **`pick + skip` counts all ways**.
 
-- **Time:**
-- **Space:**
+**1. Memoization**
+
+`solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
+
+```python
+class Solution:
+    def countSubsets(self, nums, k):
+        memo = {}
+
+        def solve(i, remaining):
+            if i < 0:
+                return 1 if remaining == 0 else 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick + skip
+            return memo[(i, remaining)]
+
+        return solve(len(nums) - 1, k)
+```
+
+We wait until `i < 0` for the base case so **zeros are counted correctly**. For example, `[0, 1]` has two subsets that sum to `1`, namely `[1]` and `[0, 1]`.
+
+**Time:** O(n × (k + 1))  
+**Space:** O(n × (k + 1) + n)
+
+**2. Tabulation**
+
+`dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
+
+```python
+class Solution:
+    def countSubsets(self, nums, k):
+        n = len(nums)
+        dp = [[0] * (k + 1) for _ in range(n + 1)]
+        dp[0][0] = 1
+
+        for i in range(1, n + 1):
+            for total in range(k + 1):
+                skip = dp[i - 1][total]
+                pick = 0
+                if nums[i - 1] <= total:
+                    pick = dp[i - 1][total - nums[i - 1]]
+
+                dp[i][total] = pick + skip
+
+        return dp[n][k]
+```
+
+`dp[0][0] = 1` because the **empty subset** is one way to form sum `0` using no elements.
+
+**Time:** O(n × (k + 1))  
+**Space:** O(n × (k + 1))
+
+**3. Space Optimization**
+
+`dp[total]` counts the subsets that sum to `total` using the elements processed so far.
+
+```python
+class Solution:
+    def countSubsets(self, nums, k):
+        dp = [0] * (k + 1)
+        dp[0] = 1
+
+        for num in nums:
+            for total in range(k, num - 1, -1):
+                dp[total] += dp[total - num]
+
+        return dp[k]
+```
+
+Iterating totals **backward** ensures each element is used at most once. When `num = 0`, each count doubles because every existing subset can either include or skip that zero.
+
+**Time:** O(n × (k + 1))  
+**Space:** O(k + 1)
 
 ### 17. Count Partitions with Given Difference
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/partitions-with-given-difference/1)
+Given an array of **nonnegative integers** and a difference `d`, count the ways to divide all elements into two subsets such that:
 
-Count partitions into S1 and S2 such that sum(S1) - sum(S2) = difference. Each array index belongs to exactly one subset, and equal values at different indices are distinct choices.
+```plaintext
+sum(S1) - sum(S2) = d
+```
+
+Each element belongs to exactly one subset. Elements at different indices count as separate choices, even if their values are equal.
 
 **Input/Output**
 
-```text
-Input: nums = [5,2,6,4,1,3,2], difference = 3
-Output: 9
+```plaintext
+Input: nums = [1, 2, 2, 3, 4, 5, 6], d = 9
+Output: 7
 ```
+
+**One valid partition**
+
+```plaintext
+S1 = [1, 4, 5, 6] → sum = 16
+S2 = [2, 2, 3]    → sum = 7
+
+Difference = 16 - 7 = 9
+```
+
+**Reduce to Count Subsets with Sum K**
+
+```plaintext
+sum(S1) + sum(S2) = total_sum
+sum(S1) - sum(S2) = d
+
+2 × sum(S2) = total_sum - d
+```
+
+Once we choose the elements for `S2`, every remaining element goes into `S1`. So we count subsets with sum **`target = (total_sum - d) // 2`**.
+
+Here, `total_sum = 23`, so `target = (23 - 9) // 2 = 7`. This is the same subset count as in **Problem 16**, giving `7` valid partitions.
+
+Return `0` if `abs(d) > total_sum` or if `total_sum - d` is odd.
+
+**1. Memoization**
+
+`solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
 
 ```python
+class Solution:
+    def countPartitions(self, nums, d):
+        total_sum = sum(nums)
+        difference = total_sum - d
+        if abs(d) > total_sum or difference % 2 != 0:
+            return 0
 
+        target = difference // 2
+        memo = {}
+
+        def solve(i, remaining):
+            if i < 0:
+                return 1 if remaining == 0 else 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick + skip
+            return memo[(i, remaining)]
+
+        return solve(len(nums) - 1, target)
 ```
 
-**Time Space Complexity**
+The recursion continues until `i < 0` so any remaining zeros still get both a pick and a skip choice.
 
-- **Time:**
-- **Space:**
+**Time:** O(n × (target + 1))  
+**Space:** O(n × (target + 1) + n)
+
+**2. Tabulation**
+
+`dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
+
+```python
+class Solution:
+    def countPartitions(self, nums, d):
+        total_sum = sum(nums)
+        difference = total_sum - d
+        if abs(d) > total_sum or difference % 2 != 0:
+            return 0
+
+        target = difference // 2
+        n = len(nums)
+        dp = [[0] * (target + 1) for _ in range(n + 1)]
+        dp[0][0] = 1
+
+        for i in range(1, n + 1):
+            for total in range(target + 1):
+                skip = dp[i - 1][total]
+                pick = 0
+                if nums[i - 1] <= total:
+                    pick = dp[i - 1][total - nums[i - 1]]
+
+                dp[i][total] = pick + skip
+
+        return dp[n][target]
+```
+
+`dp[0][0] = 1` because the empty subset is one way to make sum `0` using no elements.
+
+**Time:** O(n × (target + 1))  
+**Space:** O(n × (target + 1))
+
+**3. Space Optimization**
+
+`dp[total]` counts the subsets that sum to `total` using the elements processed so far.
+
+```python
+class Solution:
+    def countPartitions(self, nums, d):
+        total_sum = sum(nums)
+        difference = total_sum - d
+        if abs(d) > total_sum or difference % 2 != 0:
+            return 0
+
+        target = difference // 2
+        dp = [0] * (target + 1)
+        dp[0] = 1
+
+        for num in nums:
+            for total in range(target, num - 1, -1):
+                dp[total] += dp[total - num]
+
+        return dp[target]
+```
+
+Iterating totals **backward** ensures each element is used at most once. When `num = 0`, each count doubles because that zero can go into either `S1` or `S2`.
+
+**Time:** O(n × (target + 1))  
+**Space:** O(target + 1)
 
 ### 18. 0/1 Knapsack
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1)
+Given item weights, item values, and a bag capacity, return the **maximum total value** you can carry without exceeding the capacity.
 
-Given item weights, values, and a capacity, maximize total value without exceeding the capacity. Each item may be chosen at most once.
+Each item can be picked **once or skipped**. You cannot take part of an item.
 
 **Input/Output**
 
 ```text
-Input: weights = [1,2,4,5,3,6,7], values = [5,4,8,6,7,12,14], capacity = 12
+Input:
+weights = [1, 2, 4, 5, 3, 6, 7]
+values  = [5, 4, 8, 6, 7, 12, 14]
+capacity = 12
+
 Output: 28
 ```
 
-```python
+**One optimal selection**
 
+```text
+Selected weights: [1, 2, 3, 6]  → total weight = 12
+Selected values:  [5, 4, 7, 12] → total value = 28
 ```
 
-**Time Space Complexity**
+For each item, we have two choices.
 
-- **Time:**
-- **Space:**
+- **Skip.** Move to the previous item with the same remaining capacity.
+- **Pick.** If the item fits, add its value and move to the previous item with the remaining capacity reduced by its weight.
+
+Take **`max(pick, skip)`** to get the best total value.
+
+**1. Memoization**
+
+`solve(i, remaining)` returns the maximum value using items `0` through `i` with `remaining` capacity.
+
+```python
+class Solution:
+    def knapsack(self, weights, values, capacity):
+        memo = {}
+
+        def solve(i, remaining):
+            if i < 0:
+                return 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if weights[i] <= remaining:
+                pick = values[i] + solve(i - 1, remaining - weights[i])
+
+            memo[(i, remaining)] = max(pick, skip)
+            return memo[(i, remaining)]
+
+        return solve(len(weights) - 1, capacity)
+```
+
+Both choices move to `i - 1`, so each item is considered at most once per selection.
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(n × (capacity + 1) + n)
+
+**2. Tabulation**
+
+`dp[i][cap]` stores the maximum value using the first `i` items with capacity `cap`. With zero items, the maximum value is `0` at every capacity.
+
+```python
+class Solution:
+    def knapsack(self, weights, values, capacity):
+        n = len(weights)
+        dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+        for i in range(1, n + 1):
+            weight = weights[i - 1]
+            value = values[i - 1]
+
+            for cap in range(capacity + 1):
+                skip = dp[i - 1][cap]
+                pick = 0
+                if weight <= cap:
+                    pick = value + dp[i - 1][cap - weight]
+
+                dp[i][cap] = max(pick, skip)
+
+        return dp[n][capacity]
+```
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(n × (capacity + 1))
+
+**3. Space Optimization**
+
+`dp[cap]` stores the maximum value for capacity `cap` using the items processed so far.
+
+```python
+class Solution:
+    def knapsack(self, weights, values, capacity):
+        dp = [0] * (capacity + 1)
+
+        for i in range(len(weights)):
+            weight = weights[i]
+            value = values[i]
+
+            for cap in range(capacity, weight - 1, -1):
+                skip = dp[cap]
+                pick = value + dp[cap - weight]
+                dp[cap] = max(pick, skip)
+
+        return dp[capacity]
+```
+
+Iterate capacity **backward** so `dp[cap - weight]` still holds the value from before the current item was processed. This prevents the same item from being picked twice.
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(capacity + 1)
 
 ## Subsequence DP — Coin Change, Target Sum, and Unbounded Choices
 
 ### 19. Minimum Coins — 322
 
-[LeetCode/GFG Link](https://leetcode.com/problems/coin-change/)
+Given positive coin denominations and an `amount`, return the **minimum number of coins** needed to make that amount.
 
-Return the minimum number of coins needed to make amount. Each denomination can be used unlimited times. Return -1 if the amount cannot be formed.
+You can use each denomination **unlimited times**. Return `-1` if the amount cannot be formed. An amount of `0` requires `0` coins.
 
 **Input/Output**
 
-```text
-Input: coins = [1,2,5,7,10,12,15], amount = 29
+```plaintext
+Input: coins = [1, 2, 5, 7, 10, 12, 15], amount = 29
 Output: 3
 ```
 
-```python
+**One optimal selection**
 
+```plaintext
+Coins used: [15, 12, 2]
+Total: 29
 ```
 
-**Time Space Complexity**
+For each denomination, we have two choices.
 
-- **Time:**
-- **Space:**
+- **Skip.** Move to the previous denomination with the same remaining amount.
+- **Pick.** Use one coin, subtract its value from the remaining amount, and **stay at the same index** so that denomination can be used again.
+
+Take **`min(pick, skip)`**. Use infinity to represent an amount that cannot be formed.
+
+**1. Memoization**
+
+`solve(i, remaining)` returns the minimum number of coins needed to form `remaining` using denominations at indices `0` through `i`.
+
+```python
+class Solution:
+    def coinChange(self, coins, amount):
+        memo = {}
+        impossible = float("inf")
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return 0
+            if i < 0:
+                return impossible
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = impossible
+            if coins[i] <= remaining:
+                pick = 1 + solve(i, remaining - coins[i])
+
+            memo[(i, remaining)] = min(pick, skip)
+            return memo[(i, remaining)]
+
+        answer = solve(len(coins) - 1, amount)
+        return -1 if answer == impossible else answer
+```
+
+In `1 + solve(i, remaining - coins[i])`, the `1` counts the coin just used. Keeping `i` lets the next call use the same denomination again.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(n × (amount + 1) + n + amount)
+
+**2. Tabulation**
+
+`dp[i][total]` stores the minimum number of coins needed to form `total` using the first `i` denominations.
+
+```python
+class Solution:
+    def coinChange(self, coins, amount):
+        n = len(coins)
+        impossible = float("inf")
+        dp = [[impossible] * (amount + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = 0
+
+        for i in range(1, n + 1):
+            coin = coins[i - 1]
+
+            for total in range(1, amount + 1):
+                skip = dp[i - 1][total]
+                pick = impossible
+                if coin <= total:
+                    pick = 1 + dp[i][total - coin]
+
+                dp[i][total] = min(pick, skip)
+
+        answer = dp[n][amount]
+        return -1 if answer == impossible else answer
+```
+
+Picking reads from the **current row**, `dp[i]`. Because `total - coin` is smaller than `total`, that entry has already been computed and can include the current denomination.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(n × (amount + 1))
+
+**3. Space Optimization**
+
+`dp[total]` stores the minimum number of coins needed to form `total` using the denominations processed so far.
+
+```python
+class Solution:
+    def coinChange(self, coins, amount):
+        impossible = float("inf")
+        dp = [impossible] * (amount + 1)
+        dp[0] = 0
+
+        for coin in coins:
+            for total in range(coin, amount + 1):
+                skip = dp[total]
+                pick = 1 + dp[total - coin]
+                dp[total] = min(pick, skip)
+
+        return -1 if dp[amount] == impossible else dp[amount]
+```
+
+Iterate totals **forward** so `dp[total - coin]` can already include the current coin. For example, when processing coin `5`, the update for `10` can use the updated `dp[5]` to form `10` with two `5` coins.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(amount + 1)
 
 ### 20. Target Sum — 494
 
-[LeetCode/GFG Link](https://leetcode.com/problems/target-sum/)
+Given an array of **nonnegative integers**, place either `+` or `-` before **every element**. Return the number of expressions that evaluate to `target`.
 
-Assign either + or - to every array element. Count assignments whose resulting sum equals target. Each index receives exactly one sign.
+Elements at different indices count as separate choices, even if their values are equal.
 
 **Input/Output**
 
-```text
-Input: nums = [1,1,2,3,2,1,2], target = 4
-Output: 15
+```plaintext
+Input: nums = [1, 2, 2, 3, 4, 5, 6], target = 9
+Output: 7
 ```
+
+**One valid expression**
+
+```plaintext
++1 -2 -2 -3 +4 +5 +6 = 9
+```
+
+**Reduce to Count Subsets with Sum K**
+
+Let `positive` be the sum of the elements assigned `+` and `negative` be the sum of the original values of the elements assigned `-`.
+
+```plaintext
+positive + negative = total_sum
+positive - negative = target
+
+2 × negative = total_sum - target
+```
+
+Count subsets with sum **`subset_target = (total_sum - target) // 2`**. Every element in the chosen subset receives `-`, and every remaining element receives `+`.
+
+Here, `total_sum = 23`, so `subset_target = (23 - 9) // 2 = 7`. As in **Problem 16**, there are seven subsets with that sum.
+
+Return `0` if `abs(target) > total_sum` or if `total_sum - target` is odd.
+
+**1. Memoization**
+
+`solve(i, remaining)` counts subsets using indices `0` through `i` that sum to `remaining`.
 
 ```python
+class Solution:
+    def findTargetSumWays(self, nums, target):
+        total_sum = sum(nums)
+        difference = total_sum - target
+        if abs(target) > total_sum or difference % 2 != 0:
+            return 0
 
+        subset_target = difference // 2
+        memo = {}
+
+        def solve(i, remaining):
+            if i < 0:
+                return 1 if remaining == 0 else 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if nums[i] <= remaining:
+                pick = solve(i - 1, remaining - nums[i])
+
+            memo[(i, remaining)] = pick + skip
+            return memo[(i, remaining)]
+
+        return solve(len(nums) - 1, subset_target)
 ```
 
-**Time Space Complexity**
+The base case waits until `i < 0`. Even when `remaining` reaches `0`, any unprocessed zeros still contribute two sign choices.
 
-- **Time:**
-- **Space:**
+**Time:** O(n × (subset_target + 1))  
+**Space:** O(n × (subset_target + 1) + n)
+
+**2. Tabulation**
+
+`dp[i][total]` counts subsets using the first `i` elements that sum to `total`.
+
+```python
+class Solution:
+    def findTargetSumWays(self, nums, target):
+        total_sum = sum(nums)
+        difference = total_sum - target
+        if abs(target) > total_sum or difference % 2 != 0:
+            return 0
+
+        subset_target = difference // 2
+        n = len(nums)
+        dp = [[0] * (subset_target + 1) for _ in range(n + 1)]
+        dp[0][0] = 1
+
+        for i in range(1, n + 1):
+            num = nums[i - 1]
+
+            for total in range(subset_target + 1):
+                skip = dp[i - 1][total]
+                pick = 0
+                if num <= total:
+                    pick = dp[i - 1][total - num]
+
+                dp[i][total] = pick + skip
+
+        return dp[n][subset_target]
+```
+
+`dp[0][0] = 1` counts the empty subset. Starting the inner loop at `0` lets zeros contribute to the count for sum `0`.
+
+**Time:** O(n × (subset_target + 1))  
+**Space:** O(n × (subset_target + 1))
+
+**3. Space Optimization**
+
+`dp[total]` counts subsets that sum to `total` using the elements processed so far.
+
+```python
+class Solution:
+    def findTargetSumWays(self, nums, target):
+        total_sum = sum(nums)
+        difference = total_sum - target
+        if abs(target) > total_sum or difference % 2 != 0:
+            return 0
+
+        subset_target = difference // 2
+        dp = [0] * (subset_target + 1)
+        dp[0] = 1
+
+        for num in nums:
+            for total in range(subset_target, num - 1, -1):
+                dp[total] += dp[total - num]
+
+        return dp[subset_target]
+```
+
+Iterate totals **backward** so each element is used at most once. When `num = 0`, each count doubles because `+0` and `-0` produce distinct expressions.
+
+**Time:** O(n × (subset_target + 1))  
+**Space:** O(subset_target + 1)
 
 ### 21. Coin Change II — 518
 
-[LeetCode/GFG Link](https://leetcode.com/problems/coin-change-ii/)
+Given distinct positive coin denominations and an `amount`, return the **number of combinations** that make that amount.
 
-Count combinations of coins summing to amount. Denominations are distinct and may be reused unlimited times. Different orders of the same combination count once.
+Each denomination can be used **unlimited times**. `[2, 5]` and `[5, 2]` count as the same combination. There is one way to make amount `0`, using no coins.
 
 **Input/Output**
 
-```text
-Input: amount = 12, coins = [1,2,3,5,7,8,10]
+```plaintext
+Input: coins = [1, 2, 3, 5, 7, 8, 10], amount = 12
 Output: 41
 ```
 
-```python
+**Some valid combinations**
 
+```plaintext
+[10, 2]
+[10, 1, 1]
+[8, 3, 1]
+[7, 5]
+[5, 5, 2]
 ```
 
-**Time Space Complexity**
+For each denomination, we have two choices.
 
-- **Time:**
-- **Space:**
+- **Skip.** Move to the previous denomination with the same remaining amount.
+- **Pick.** Use one coin, subtract its value from the remaining amount, and stay at the same index so it can be used again.
+
+Add the counts with **`pick + skip`**.
+
+**1. Memoization**
+
+`solve(i, remaining)` counts combinations that form `remaining` using denominations at indices `0` through `i`.
+
+```python
+class Solution:
+    def change(self, amount, coins):
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return 1
+            if i < 0:
+                return 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if coins[i] <= remaining:
+                pick = solve(i, remaining - coins[i])
+
+            memo[(i, remaining)] = pick + skip
+            return memo[(i, remaining)]
+
+        return solve(len(coins) - 1, amount)
+```
+
+When `remaining == 0`, the coins picked so far form **one valid combination**. Once we skip a denomination, that branch can only use denominations at lower indices. This fixed order counts each combination once.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(n × (amount + 1) + n + amount)
+
+**2. Tabulation**
+
+`dp[i][total]` counts combinations that form `total` using the first `i` denominations.
+
+```python
+class Solution:
+    def change(self, amount, coins):
+        n = len(coins)
+        dp = [[0] * (amount + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = 1
+
+        for i in range(1, n + 1):
+            coin = coins[i - 1]
+
+            for total in range(1, amount + 1):
+                skip = dp[i - 1][total]
+                pick = 0
+                if coin <= total:
+                    pick = dp[i][total - coin]
+
+                dp[i][total] = pick + skip
+
+        return dp[n][amount]
+```
+
+Picking reads from the **current row** because `dp[i][total - coin]` can already include the current denomination.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(n × (amount + 1))
+
+**3. Space Optimization**
+
+`dp[total]` counts combinations that form `total` using the denominations processed so far.
+
+```python
+class Solution:
+    def change(self, amount, coins):
+        dp = [0] * (amount + 1)
+        dp[0] = 1
+
+        for coin in coins:
+            for total in range(coin, amount + 1):
+                dp[total] += dp[total - coin]
+
+        return dp[amount]
+```
+
+Keep **coins in the outer loop** so each combination is counted in a fixed denomination order. Iterate totals **forward** so `dp[total - coin]` can already include the current coin, allowing repeated use.
+
+**Time:** O(n × (amount + 1))  
+**Space:** O(amount + 1)
 
 ### 22. Unbounded Knapsack
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/knapsack-with-duplicate-items4201/1)
+Given item weights, item values, and a bag capacity, return the **maximum total value** you can carry without exceeding the capacity.
 
-Maximize total value without exceeding capacity. Any item type may be selected unlimited times; weights are positive.
+Each item has a positive weight, and each item type can be picked **unlimited times**.
 
 **Input/Output**
 
-```text
-Input: weights = [2,4,6,3,5,7,8], values = [5,11,13,8,14,20,21], capacity = 15
+```plaintext
+Input:
+weights = [2, 4, 6, 3, 5, 7, 8]
+values  = [5, 11, 13, 8, 14, 20, 21]
+capacity = 15
+
 Output: 42
 ```
 
-```python
+**One optimal selection**
 
+```plaintext
+Selected weights: [5, 5, 5]    → total weight = 15
+Selected values:  [14, 14, 14] → total value = 42
 ```
 
-**Time Space Complexity**
+For each item type, we have two choices.
 
-- **Time:**
-- **Space:**
+- **Skip.** Move to the previous item type with the same remaining capacity.
+- **Pick.** If the item fits, add its value, subtract its weight from the remaining capacity, and **stay at the same index** so it can be picked again.
+
+Take **`max(pick, skip)`** to get the best total value.
+
+**1. Memoization**
+
+`solve(i, remaining)` returns the maximum value using item types at indices `0` through `i` with `remaining` capacity.
+
+```python
+class Solution:
+    def unboundedKnapsack(self, weights, values, capacity):
+        memo = {}
+
+        def solve(i, remaining):
+            if i < 0 or remaining == 0:
+                return 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = 0
+            if weights[i] <= remaining:
+                pick = values[i] + solve(i, remaining - weights[i])
+
+            memo[(i, remaining)] = max(pick, skip)
+            return memo[(i, remaining)]
+
+        return solve(len(weights) - 1, capacity)
+```
+
+The pick call keeps `i`, so the next call can pick another copy of the same item.
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(n × (capacity + 1) + n + capacity)
+
+**2. Tabulation**
+
+`dp[i][cap]` stores the maximum value using the first `i` item types with capacity `cap`.
+
+```python
+class Solution:
+    def unboundedKnapsack(self, weights, values, capacity):
+        n = len(weights)
+        dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+        for i in range(1, n + 1):
+            weight = weights[i - 1]
+            value = values[i - 1]
+
+            for cap in range(capacity + 1):
+                skip = dp[i - 1][cap]
+                pick = 0
+                if weight <= cap:
+                    pick = value + dp[i][cap - weight]
+
+                dp[i][cap] = max(pick, skip)
+
+        return dp[n][capacity]
+```
+
+Picking reads from the **current row**, `dp[i]`, because the best value at `cap - weight` can already include the current item type.
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(n × (capacity + 1))
+
+**3. Space Optimization**
+
+`dp[cap]` stores the maximum value for capacity `cap` using the item types processed so far.
+
+```python
+class Solution:
+    def unboundedKnapsack(self, weights, values, capacity):
+        dp = [0] * (capacity + 1)
+
+        for i in range(len(weights)):
+            weight = weights[i]
+            value = values[i]
+
+            for cap in range(weight, capacity + 1):
+                skip = dp[cap]
+                pick = value + dp[cap - weight]
+                dp[cap] = max(pick, skip)
+
+        return dp[capacity]
+```
+
+Iterate capacity **forward** so the current item can build on an earlier update from the same pass. For the item with weight `5` and value `14`, the update at capacity `10` can use `dp[5]` to get `28`, and the update at capacity `15` can use `dp[10]` to get `42`.
+
+**Time:** O(n × (capacity + 1))  
+**Space:** O(capacity + 1)
 
 ### 23. Rod Cutting Problem
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/rod-cutting0840/1)
+Given a rod of length `n` and an array `price`, where `price[i]` is the selling price of a piece of length `i + 1`, return the **maximum revenue**.
 
-A rod has length n, and price[i] is the selling price of a piece of length i + 1. Cut the rod into pieces totaling exactly n and maximize the selling price. Piece lengths may repeat.
+You can use the same piece length **unlimited times**. The chosen pieces must use the **entire rod**. You can also sell the rod whole.
 
 **Input/Output**
 
-```text
-Input: n = 7, price = [2,5,7,8,10,13,17]
+```plaintext
+Input: price = [2, 5, 7, 8, 10, 13, 17], n = 7
 Output: 17
 ```
 
-```python
+**One optimal cutting**
 
+```plaintext
+Piece lengths: [2, 2, 3] → total length = 7
+Piece prices:  [5, 5, 7] → total revenue = 17
 ```
 
-**Time Space Complexity**
+Selling the uncut rod also earns `17`.
 
-- **Time:**
-- **Space:**
+| Unbounded Knapsack | Rod Cutting                                |
+| ------------------ | ------------------------------------------ |
+| Item weight        | Piece length `i + 1`                       |
+| Item value         | Piece price `price[i]`                     |
+| Capacity           | Rod length `n`, which must be used in full |
+| Reuse an item      | Cut another piece of the same length       |
+
+For each piece length, **skip** it and consider the next shorter length, or **pick** it, add its price, and keep that length available for the rest of the rod. Take **`max(pick, skip)`**.
+
+**1. Memoization**
+
+`solve(i, remaining)` returns the maximum revenue for exactly `remaining` units of rod using piece lengths `1` through `i + 1`.
+
+```python
+class Solution:
+    def cutRod(self, price):
+        n = len(price)
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return 0
+            if i == 0:
+                return remaining * price[0]
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            skip = solve(i - 1, remaining)
+            pick = float("-inf")
+            length = i + 1
+            if length <= remaining:
+                pick = price[i] + solve(i, remaining - length)
+
+            memo[(i, remaining)] = max(pick, skip)
+            return memo[(i, remaining)]
+
+        return solve(n - 1, n)
+```
+
+When `i == 0`, only pieces of length `1` are available. Using the entire remaining rod requires exactly `remaining` such pieces, for a revenue of `remaining * price[0]`.
+
+**Time:** O(n²)  
+**Space:** O(n²)
+
+**2. Tabulation**
+
+`dp[i][remaining]` stores the maximum revenue for exactly `remaining` units using piece lengths `1` through `i + 1`.
+
+```python
+class Solution:
+    def cutRod(self, price):
+        n = len(price)
+        if n == 0:
+            return 0
+
+        dp = [[0] * (n + 1) for _ in range(n)]
+
+        for remaining in range(n + 1):
+            dp[0][remaining] = remaining * price[0]
+
+        for i in range(1, n):
+            length = i + 1
+
+            for remaining in range(n + 1):
+                skip = dp[i - 1][remaining]
+                pick = float("-inf")
+                if length <= remaining:
+                    pick = price[i] + dp[i][remaining - length]
+
+                dp[i][remaining] = max(pick, skip)
+
+        return dp[n - 1][n]
+```
+
+Picking reads from the **current row** because the best cut for `remaining - length` can already include the current piece length.
+
+**Time:** O(n²)  
+**Space:** O(n²)
+
+**3. Space Optimization**
+
+`dp[remaining]` stores the maximum revenue for exactly `remaining` units using the piece lengths processed so far.
+
+```python
+class Solution:
+    def cutRod(self, price):
+        n = len(price)
+        if n == 0:
+            return 0
+
+        dp = [remaining * price[0] for remaining in range(n + 1)]
+
+        for i in range(1, n):
+            length = i + 1
+
+            for remaining in range(length, n + 1):
+                skip = dp[remaining]
+                pick = price[i] + dp[remaining - length]
+                dp[remaining] = max(pick, skip)
+
+        return dp[n]
+```
+
+Iterate lengths **forward** so `dp[remaining - length]` can already include the current piece length. For example, while processing length `2`, the update for a rod of length `4` can use `dp[2]` to sell two pieces of length `2` for `10`.
+
+**Time:** O(n²)  
+**Space:** O(n)
 
 ## String DP — Common Subsequences and Substrings
 
 ### 24. Longest Common Subsequence — 1143
 
-[LeetCode/GFG Link](https://leetcode.com/problems/longest-common-subsequence/)
+Given two strings, return the **length of their longest common subsequence (LCS)**.
 
-Return the length of the longest sequence appearing in both strings in the same relative order. Its characters do not need to be contiguous.
+A subsequence keeps the characters in their original order. You can skip characters between them.
 
 **Input/Output**
 
-```text
+```plaintext
 Input: text1 = "abcdefghij", text2 = "axbyczef"
 Output: 5
+
+Longest common subsequence: "abcef"
 ```
+
+Compare the last characters of the two prefixes.
+
+- **Match.** Count the matching character and move back one position in both strings.
+- **Mismatch.** Try skipping the last character of `text1` or the last character of `text2`. Keep the larger result.
+
+In the complexities below, `m = len(text1)` and `n = len(text2)`.
+
+**1. Memoization**
+
+`solve(i, j)` returns the LCS length for `text1[0..i]` and `text2[0..j]`, with both endpoints included.
 
 ```python
+class Solution:
+    def longestCommonSubsequence(self, text1, text2):
+        memo = {}
 
+        def solve(i, j):
+            if i < 0 or j < 0:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if text1[i] == text2[j]:
+                memo[(i, j)] = 1 + solve(i - 1, j - 1)
+            else:
+                skip_first = solve(i - 1, j)
+                skip_second = solve(i, j - 1)
+                memo[(i, j)] = max(skip_first, skip_second)
+
+            return memo[(i, j)]
+
+        return solve(len(text1) - 1, len(text2) - 1)
 ```
 
-**Time Space Complexity**
+The recursion starts at the last index of each string. If either index goes below `0`, one prefix is empty and its LCS length is `0`.
 
-- **Time:**
-- **Space:**
+**Time:** O(m × n)  
+**Space:** O(m × n + m + n)
+
+**2. Tabulation**
+
+`dp[i][j]` stores the LCS length using the **first `i` characters** of `text1` and the **first `j` characters** of `text2`.
+
+Row `0` and column `0` represent empty prefixes, so they start at `0`. Since `i` and `j` are prefix lengths, the characters being compared are `text1[i - 1]` and `text2[j - 1]`.
+
+```python
+class Solution:
+    def longestCommonSubsequence(self, text1, text2):
+        m, n = len(text1), len(text2)
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if text1[i - 1] == text2[j - 1]:
+                    dp[i][j] = 1 + dp[i - 1][j - 1]
+                else:
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+        return dp[m][n]
+```
+
+**Time:** O(m × n)  
+**Space:** O(m × n)
+
+**3. Space Optimization**
+
+Each cell needs at most three values. `previous[j - 1]` is the diagonal cell, `previous[j]` is the cell above, and `current[j - 1]` is the cell to the left. Two rows are enough to keep all three available.
+
+```python
+class Solution:
+    def longestCommonSubsequence(self, text1, text2):
+        m, n = len(text1), len(text2)
+        previous = [0] * (n + 1)
+
+        for i in range(1, m + 1):
+            current = [0] * (n + 1)
+
+            for j in range(1, n + 1):
+                if text1[i - 1] == text2[j - 1]:
+                    current[j] = 1 + previous[j - 1]
+                else:
+                    current[j] = max(previous[j], current[j - 1])
+
+            previous = current
+
+        return previous[n]
+```
+
+Process each row **left to right** so `current[j - 1]` is ready when computing `current[j]`. After finishing the row, it becomes the previous row for the next iteration.
+
+**Time:** O(m × n)  
+**Space:** O(n)
 
 ### 25. Print Longest Common Subsequence
 
-[LeetCode/GFG Link](https://leetcode.com/problems/longest-common-subsequence/)
-
-Return one longest common subsequence of the two strings, rather than only its length. Any longest answer is accepted for this practice variant of the linked length problem.
+Given two strings, return **one longest common subsequence (LCS)**. The characters must appear in the same order in both strings and can have gaps between them.
 
 **Input/Output**
 
-```text
+```plaintext
 Input: text1 = "abcdefghij", text2 = "axbyczef"
-Output: "abcef" (one valid answer)
+Output: "abcef"
+Length: 5
 ```
+
+**Approach: DP Tabulation + Backtracking**
+
+1. **Tabulation.** Build the full LCS length table from Problem 24. `dp[i][j]` stores the LCS length for the first `i` characters of `text1` and the first `j` characters of `text2`.
+2. **Backtracking.** Start at `dp[m][n]`. If the characters match, collect the character and move diagonally. If they differ, move up or left toward the larger LCS length. A tie allows either move. This code chooses up.
+3. **Reverse.** Backtracking collects the characters from last to first, so reverse them before returning the result.
 
 ```python
+class Solution:
+    def printLCS(self, text1, text2):
+        m, n = len(text1), len(text2)
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
 
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if text1[i - 1] == text2[j - 1]:
+                    dp[i][j] = 1 + dp[i - 1][j - 1]
+                else:
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+        result = []
+        i, j = m, n
+
+        while i > 0 and j > 0:
+            if text1[i - 1] == text2[j - 1]:
+                result.append(text1[i - 1])
+                i -= 1
+                j -= 1
+            elif dp[i - 1][j] >= dp[i][j - 1]:
+                i -= 1
+            else:
+                j -= 1
+
+        return "".join(reversed(result))
 ```
 
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
+**Time:** O(m × n)  
+**Space:** O(m × n)
 
 ### 26. Longest Common Substring
-
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/longest-common-substring1452/1)
-
-Return the length of the longest contiguous substring shared by both strings.
-
-**Input/Output**
-
-```text
-Input: s1 = "abcdxyzpq", s2 = "xyzabcdmn"
-Output: 4
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ## String DP — Palindromes and Insertions / Deletions
 
 ### 27. Longest Palindromic Subsequence — 516
 
-[LeetCode/GFG Link](https://leetcode.com/problems/longest-palindromic-subsequence/)
-
-Return the length of the longest subsequence that reads the same forward and backward. Characters need not be contiguous.
-
-**Input/Output**
-
-```text
-Input: s = "bbabcbcab"
-Output: 7
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 28. Minimum Insertions to Make a String Palindrome — 1312
-
-[LeetCode/GFG Link](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/)
-
-Return the minimum number of character insertions needed to make the string a palindrome. Insertions may occur at any position.
-
-**Input/Output**
-
-```text
-Input: s = "mbadmnop"
-Output: 5
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 29. Minimum Insertions or Deletions to Convert String A to String B
 
-[LeetCode/GFG Link](https://leetcode.com/problems/delete-operation-for-two-strings/)
-
-Convert A into B using only single-character insertions and deletions. Return the minimum total number of operations. The linked problem deletes from both strings to a common result; its minimum count is the same.
-
-**Input/Output**
-
-```text
-Input: A = "heapabcd", B = "peaxybcd"
-Output: 6
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 30. Shortest Common Supersequence — 1092
-
-[LeetCode/GFG Link](https://leetcode.com/problems/shortest-common-supersequence/)
-
-Return one shortest string containing both input strings as subsequences. Any shortest valid answer is accepted.
-
-**Input/Output**
-
-```text
-Input: str1 = "abacdefg", str2 = "cabefghi"
-Output: "cabacdefghi" (one valid answer)
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ## String DP — Counting, Editing, and Matching
 
 ### 31. Distinct Subsequences — 115
 
-[LeetCode/GFG Link](https://leetcode.com/problems/distinct-subsequences/)
-
-Count the subsequences of s that equal t. Different selections of indices count separately, even when they produce the same string.
-
-**Input/Output**
-
-```text
-Input: s = "rabbbitxyz", t = "rabbitxyz"
-Output: 3
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 32. Edit Distance — 72
 
-[LeetCode/GFG Link](https://leetcode.com/problems/edit-distance/)
-
-Return the minimum number of insertions, deletions, and replacements required to convert word1 into word2. Each operation changes one character.
-
-**Input/Output**
-
-```text
-Input: word1 = "intention", word2 = "execution"
-Output: 5
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 33. Wildcard Matching — 44
-
-[LeetCode/GFG Link](https://leetcode.com/problems/wildcard-matching/)
-
-Determine whether the entire string s matches pattern p. The wildcard ? matches one character, and \* matches any sequence, including the empty sequence.
-
-**Input/Output**
-
-```text
-Input: s = "abefcdgiescdfimde", p = "ab*cd?i*de"
-Output: true
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ## Stock DP — Buy / Sell States and Transaction Limits
 
 ### 34. Best Time to Buy and Sell Stock I — 121
 
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)
-
-Return the maximum profit from at most one buy followed by one sell on a later day. Return 0 if no profitable transaction exists.
-
-**Input/Output**
-
-```text
-Input: prices = [7,1,5,3,6,4,8]
-Output: 7
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 35. Best Time to Buy and Sell Stock II — 122
-
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/)
-
-Maximize profit with unlimited transactions. Hold at most one share at a time and sell it before buying again.
-
-**Input/Output**
-
-```text
-Input: prices = [7,1,5,3,6,4,8]
-Output: 11
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 36. Best Time to Buy and Sell Stock III — 123
 
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/)
-
-Maximize profit using at most two transactions. Each transaction is one buy followed by one sell. Hold at most one share at a time.
-
-**Input/Output**
-
-```text
-Input: prices = [3,3,5,0,0,3,1,4]
-Output: 6
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 37. Best Time to Buy and Sell Stock IV — 188
-
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/)
-
-Maximize profit using at most k transactions, holding at most one share at a time.
-
-**Input/Output**
-
-```text
-Input: k = 2, prices = [3,2,6,5,0,3,1,4]
-Output: 8
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 38. Buy and Sell Stocks with Cooldown — 309
 
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/)
-
-Maximize profit with unlimited transactions and at most one held share. After selling, wait one full day before buying again.
-
-**Input/Output**
-
-```text
-Input: prices = [1,2,3,0,2,4,1,5]
-Output: 7
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 39. Buy and Sell Stocks with Transaction Fee — 714
-
-[LeetCode/GFG Link](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/)
-
-Maximize profit with unlimited transactions and at most one held share. Pay the fixed fee once per completed transaction.
-
-**Input/Output**
-
-```text
-Input: prices = [1,3,2,8,4,9,2,10], fee = 2
-Output: 14
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ## Sequence DP — Increasing Subsequences and Reconstruction
 
 ### 40. Longest Increasing Subsequence — 300
 
-[LeetCode/GFG Link](https://leetcode.com/problems/longest-increasing-subsequence/)
-
-Return the length of the longest strictly increasing subsequence. Elements must preserve their original relative order.
-
-**Input/Output**
-
-```text
-Input: nums = [10,9,2,5,3,7,101,18]
-Output: 4
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
 ### 41. Printing Longest Increasing Subsequence
-
-[LeetCode/GFG Link](https://leetcode.com/problems/longest-increasing-subsequence/)
-
-Return one longest strictly increasing subsequence, rather than only its length. Any longest valid answer is accepted for this reconstruction variant.
-
-**Input/Output**
-
-```text
-Input: nums = [10,9,2,5,3,7,101,18]
-Output: [2,3,7,18] (one valid answer)
-```
-
-```python
-
-```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 42. Longest Increasing Subsequence — Binary Search Approach — 300
 
