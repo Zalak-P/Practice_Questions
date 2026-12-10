@@ -25,6 +25,24 @@ Output: 8
 ```python
 class Solution:
     def climbStairs(self, n):
+        memo = {}
+
+        def solve(step):
+            if step <= 1:
+                return 1
+
+            if step in memo:
+                return memo[step]
+
+            memo[step] = solve(step - 1) + solve(step - 2)
+            return memo[step]
+
+        return solve(n)
+```
+
+```python
+class Solution:
+    def climbStairs(self, n):
         previous = 1
         current = 1
 
@@ -109,6 +127,42 @@ Output: 40
 ```python
 class Solution:
     def minCost(self, heights, k):
+        memo = [-1] * len(heights)
+
+        def solve(i):
+            if i == 0:
+                return 0
+            if memo[i] != -1:
+                return memo[i]
+
+            best = float("inf")
+            for jump in range(1, min(k, i) + 1):
+                cost = solve(i - jump) + abs(heights[i] - heights[i - jump])
+                best = min(best, cost)
+
+            memo[i] = best
+            return best
+        return solve(len(heights) - 1)
+```
+
+```python
+class Solution:
+    def minCost(self, heights, k):
+        n = len(heights)
+        dp = [float("inf")] * n
+        dp[0] = 0
+
+        for i in range(1, n):
+            for jump in range(1, min(k, i) + 1):
+                cost = dp[i - jump] + abs(heights[i] - heights[i - jump])
+                dp[i] = min(dp[i], cost)
+
+        return dp[n - 1]
+```
+
+```python
+class Solution:
+    def minCost(self, heights, k):
         n = len(heights)
         size = min(k, n)
         recent = [float("inf")] * size
@@ -147,6 +201,41 @@ Output: 17
 ```python
 class Solution:
     def findMaxSum(self, nums):
+        memo = [-1] * len(nums)
+        def solve(i):
+            if i < 0:
+                return 0
+            if memo[i] != -1:
+                return memo[i]
+            pick = nums[i] + solve(i - 2)
+            skip = solve(i - 1)
+            memo[i] = max(pick, skip)
+
+            return memo[i]
+
+        return solve(len(nums) - 1)
+```
+
+```python
+class Solution:
+    def findMaxSum(self, nums):
+        n = len(nums)
+        dp = [0] * n
+        dp[0] = nums[0]
+
+        for i in range(1, n):
+            pick = nums[i]
+            if i > 1:
+                pick += dp[i - 2]
+            skip = dp[i - 1]
+            dp[i] = max(pick, skip)
+
+        return dp[n - 1]
+```
+
+```python
+class Solution:
+    def findMaxSum(self, nums):
         previous = 0
         previous_two = 0
 
@@ -180,7 +269,50 @@ Output: 15
 ```
 
 ```python
+class Solution:
+    def rob(self, nums):
+        memo = [-1] * len(nums)
 
+        def solve(i):
+            if i < 0:
+                return 0
+            if memo[i] != -1:
+                return memo[i]
+            pick = nums[i] + solve(i - 2)
+            skip = solve(i - 1)
+            memo[i] = max(pick, skip)
+            return memo[i]
+
+        return solve(len(nums) - 1)
+
+class Solution:
+    def rob(self, nums):
+        if not nums:
+            return 0
+
+        dp = [0] * len(nums)
+        dp[0] = nums[0]
+
+        for i in range(1, len(nums)):
+            pick = nums[i] + (dp[i - 2] if i > 1 else 0)
+            skip = dp[i - 1]
+            dp[i] = max(pick, skip)
+
+        return dp[-1]
+
+class Solution:
+    def rob(self, nums):
+        previous_two = 0
+        previous = 0
+
+        for money in nums:
+            pick = money + previous_two
+            skip = previous
+            current = max(pick, skip)
+            previous_two = previous
+            previous = current
+
+        return previous
 ```
 
 **Time Space Complexity**
@@ -403,7 +535,7 @@ class Solution:
 
             return memo[r][c]
 
-        return solve(rows - 1, cols - 1) 
+        return solve(rows - 1, cols - 1)
 ```
 
 **Time Space Complexity**
@@ -419,6 +551,7 @@ Return the minimum sum from the top to the bottom of the triangle. From position
 Given a triangle, find the minimum path sum from the top to the bottom.
 
 From position (r, c), you can move to either:
+
 - Directly below: (r + 1, c)
 - Diagonally below: (r + 1, c + 1)
 
