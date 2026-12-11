@@ -85,6 +85,66 @@ Output: 40
 One optimal path uses indices 0 → 1 → 3 → 5 → 6:
 ```
 
+**1. Memoization — recursion with stored answers**
+
+`solve(i)` returns the minimum cost to reach stone `i` from stone `0`.
+
+```python
+class Solution:
+    def minCost(self, heights):
+        n = len(heights)
+        memo = [-1] * n
+
+        def solve(i):
+            if i == 0:
+                return 0
+            if memo[i] != -1:
+                return memo[i]
+
+            one_step = solve(i - 1) + abs(heights[i] - heights[i - 1])
+
+            two_steps = float("inf")
+            if i > 1:
+                two_steps = solve(i - 2) + abs(heights[i] - heights[i - 2])
+
+            memo[i] = min(one_step, two_steps)
+            return memo[i]
+
+        return solve(n - 1)
+```
+
+**Time:** `O(n)`  
+**Space:** `O(n)`, including the recursion stack.
+
+**2. Tabulation — fill the DP array forward**
+
+`dp[i]` stores the minimum cost to reach stone `i`. Start with `dp[0] = 0` because the frog is already on the first stone.
+
+```python
+class Solution:
+    def minCost(self, heights):
+        n = len(heights)
+        dp = [0] * n
+
+        for i in range(1, n):
+            one_step = dp[i - 1] + abs(heights[i] - heights[i - 1])
+
+            two_steps = float("inf")
+            if i > 1:
+                two_steps = dp[i - 2] + abs(heights[i] - heights[i - 2])
+
+            dp[i] = min(one_step, two_steps)
+
+        return dp[n - 1]
+```
+
+**Time:** `O(n)`  
+**Space:** `O(n)`
+
+**3. Space Optimization — keep only the previous two answers**
+
+Before each iteration, `previous` holds `dp[i - 1]`, and `previous_two` holds `dp[i - 2]` when `i > 1`.
+
 ```python
 class Solution:
     def minCost(self, heights):
@@ -94,8 +154,8 @@ class Solution:
 
         for i in range(1, n):
             one_step = previous + abs(heights[i] - heights[i - 1])
-            two_steps = float("inf")
 
+            two_steps = float("inf")
             if i > 1:
                 two_steps = previous_two + abs(heights[i] - heights[i - 2])
 
@@ -106,23 +166,33 @@ class Solution:
         return previous
 ```
 
-**Time Space Complexity**
+Update `previous_two` first so it keeps the old value of `previous` before `previous` is replaced with `current`.
 
-- **Time:** O(n)
-- **Space:** O(1)
+**Time:** `O(n)`  
+**Space:** `O(1)`
 
 ### 3. Frog Jump with K Distance
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/minimal-cost/1)
+A frog starts at index `0` and can jump **1 to `k` indices forward**, where `k >= 1`. A jump from index `i` to index `j` costs `abs(heights[i] - heights[j])`.
 
-A frog starts at index 0. It can jump any number from 1 to k indices forward. A jump from i to j costs abs(heights[i] - heights[j]). Return the minimum energy needed to reach the last index.
+Return the **minimum energy** needed to reach the last index.
 
 **Input/Output**
 
-```text
-Input: heights = [10,30,40,50,20,60,30], k = 3
+```plaintext
+Input: heights = [10, 30, 40, 50, 20, 60, 30], k = 3
 Output: 40
+
+One optimal path: 0 → 1 → 4 → 6
+Jump distances:   1, 3, 2
+Energy: |10 - 30| + |30 - 20| + |20 - 30| = 40
 ```
+
+To reach index `i`, try every jump length from `1` through `min(k, i)`. For each jump, add the minimum cost to reach the previous stone to the cost of the final jump. Keep the smallest total.
+
+**1. Memoization**
+
+`solve(i)` returns the minimum energy needed to reach stone `i`.
 
 ```python
 class Solution:
@@ -137,13 +207,22 @@ class Solution:
 
             best = float("inf")
             for jump in range(1, min(k, i) + 1):
-                cost = solve(i - jump) + abs(heights[i] - heights[i - jump])
+                previous = i - jump
+                cost = solve(previous) + abs(heights[i] - heights[previous])
                 best = min(best, cost)
 
             memo[i] = best
             return best
+
         return solve(len(heights) - 1)
 ```
+
+**Time:** `O(n × k)`  
+**Space:** `O(n)`, including the recursion stack.
+
+**2. Tabulation**
+
+`dp[i]` stores the minimum energy needed to reach stone `i`. Fill it from left to right so all possible previous stones have already been processed.
 
 ```python
 class Solution:
@@ -154,11 +233,21 @@ class Solution:
 
         for i in range(1, n):
             for jump in range(1, min(k, i) + 1):
-                cost = dp[i - jump] + abs(heights[i] - heights[i - jump])
+                previous = i - jump
+                cost = dp[previous] + abs(heights[i] - heights[previous])
                 dp[i] = min(dp[i], cost)
 
         return dp[n - 1]
 ```
+
+For the example, `dp = [0, 20, 30, 40, 30, 50, 40]`.
+
+**Time:** `O(n × k)`  
+**Space:** `O(n)`
+
+**3. Space Optimization**
+
+Each stone depends on at most the previous `k` answers. Keep those answers in a circular array, where the answer for index `i` is stored at `i % size`.
 
 ```python
 class Solution:
@@ -170,9 +259,9 @@ class Solution:
 
         for i in range(1, n):
             best = float("inf")
-
             for jump in range(1, min(k, i) + 1):
-                cost = recent[(i - jump) % size] + abs(heights[i] - heights[i - jump])
+                previous = i - jump
+                cost = recent[previous % size] + abs(heights[i] - heights[previous])
                 best = min(best, cost)
 
             recent[i % size] = best
@@ -180,10 +269,10 @@ class Solution:
         return recent[(n - 1) % size]
 ```
 
-**Time Space Complexity**
+Write the new answer **after** checking every jump. For `k = 3`, index `3` reuses the slot for index `0`, so it must read the answer for index `0` before overwriting that slot.
 
-- **Time:** O(n × k)
-- **Space:** O(min(n, k))
+**Time:** `O(n × k)`  
+**Space:** `O(min(n, k))`
 
 ### 4. Maximum Sum of Non-adjacent Elements
 
