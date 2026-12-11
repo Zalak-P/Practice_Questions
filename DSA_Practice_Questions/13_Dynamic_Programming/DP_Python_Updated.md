@@ -207,12 +207,11 @@ class Solution:
 
             best = float("inf")
             for jump in range(1, min(k, i) + 1):
-                previous = i - jump
-                cost = solve(previous) + abs(heights[i] - heights[previous])
+                cost = solve(i - jump) + abs(heights[i] - heights[i - jump])
                 best = min(best, cost)
 
             memo[i] = best
-            return best
+            return memo[i]
 
         return solve(len(heights) - 1)
 ```
@@ -233,8 +232,7 @@ class Solution:
 
         for i in range(1, n):
             for jump in range(1, min(k, i) + 1):
-                previous = i - jump
-                cost = dp[previous] + abs(heights[i] - heights[previous])
+                cost = dp[i - jump] + abs(heights[i] - heights[i - jump])
                 dp[i] = min(dp[i], cost)
 
         return dp[n - 1]
@@ -260,8 +258,7 @@ class Solution:
         for i in range(1, n):
             best = float("inf")
             for jump in range(1, min(k, i) + 1):
-                previous = i - jump
-                cost = recent[previous % size] + abs(heights[i] - heights[previous])
+                cost = recent[(i - jump) % size] + abs(heights[i] - heights[i - jump])
                 best = min(best, cost)
 
             recent[i % size] = best
