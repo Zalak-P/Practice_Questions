@@ -260,12 +260,10 @@ class Solution:
                 cost = dp[(i-jump) % k] + abs(heights[i] - heights[i-jump])
                 curr = min(curr, cost)
 
-            dp[i % k] = curr
+            dp[i % k] = curr #discarding the old position
 
         return dp[(n-1) % k]
 ```
-
-Write the new answer **after** checking every jump. For `k = 3`, index `3` reuses the slot for index `0`, so it must read the answer for index `0` before overwriting that slot.
 
 **Time:** `O(n × k)`  
 **Space:** `O(min(n, k))`
@@ -285,20 +283,23 @@ Output: 17
 
 ```python
 class Solution:
-    def findMaxSum(self, nums):
-        memo = [-1] * len(nums)
+    def findMaxSum(self, arr):
+        memo = {}
+
         def solve(i):
             if i < 0:
                 return 0
-            if memo[i] != -1:
-                return memo[i]
-            pick = nums[i] + solve(i - 2)
-            skip = solve(i - 1)
-            memo[i] = max(pick, skip)
 
+            if i in memo:
+                return memo[i]
+
+            pick = arr[i] + solve(i-2)
+            skip = solve(i-1)
+
+            memo[i] = max(pick, skip)
             return memo[i]
 
-        return solve(len(nums) - 1)
+        return solve(len(arr)-1)
 ```
 
 ```python
