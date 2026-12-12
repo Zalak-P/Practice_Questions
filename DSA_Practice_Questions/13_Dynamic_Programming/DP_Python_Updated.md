@@ -249,21 +249,20 @@ Each stone depends on at most the previous `k` answers. Keep those answers in a 
 
 ```python
 class Solution:
-    def minCost(self, heights, k):
+    def frogJump(self, heights, k):
         n = len(heights)
-        size = min(k, n)
-        recent = [float("inf")] * size
-        recent[0] = 0
+        dp = [0] * k
 
         for i in range(1, n):
-            best = float("inf")
+            curr = float('inf')
+
             for jump in range(1, min(k, i) + 1):
-                cost = recent[(i - jump) % size] + abs(heights[i] - heights[i - jump])
-                best = min(best, cost)
+                cost = dp[(i-jump) % k] + abs(heights[i] - heights[i-jump])
+                curr = min(curr, cost)
 
-            recent[i % size] = best
+            dp[i % k] = curr
 
-        return recent[(n - 1) % size]
+        return dp[(n-1) % k]
 ```
 
 Write the new answer **after** checking every jump. For `k = 3`, index `3` reuses the slot for index `0`, so it must read the answer for index `0` before overwriting that slot.
