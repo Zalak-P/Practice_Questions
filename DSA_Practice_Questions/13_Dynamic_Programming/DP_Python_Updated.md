@@ -455,7 +455,7 @@ Input: points = [
 ]
 Output: 280
 
-*Core Trick:- Memo matrix formed (logic) - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points. 
+*Core Trick:- Memo matrix formed (logic) - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points.
 If none are blocked then still not selecting adjcent acticity rule exist.
 
 Input Matrix              Memo Matrix (Blocked)
@@ -491,6 +491,9 @@ class Solution:
         return solve(n - 1, 3)
 ```
 
+**Time:** `O(n)`  
+**Space:** `O(n)`
+
 ```python
 class Solution:
     def maximumPoints(self, points):
@@ -510,6 +513,9 @@ class Solution:
 
         return max(dp[n - 1])
 ```
+
+**Time:** `O(n)`  
+**Space:** `O(1)`
 
 ```python
 class Solution:
@@ -534,6 +540,9 @@ class Solution:
 
         return dp[n - 1][3]
 ```
+
+**Time:** `O(n)`  
+**Space:** `O(n)`
 
 ```python
 class Solution:
@@ -560,10 +569,8 @@ class Solution:
         return previous[3]
 ```
 
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
+**Time:** `O(n)`  
+**Space:** `O(1)`
 
 ## Grid DP — Paths and Path Sums
 
