@@ -617,8 +617,6 @@ class Solution:
         return solve(m - 1, n - 1)
 ```
 
-**Time Space Complexity**
-
 Time: O(m × n)
 Space: O(m × n) for memo, plus O(m + n) recursion.
 
@@ -640,6 +638,9 @@ class Solution:
         return dp[m - 1][n - 1]
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def uniquePaths(self, m, n):
@@ -651,6 +652,9 @@ class Solution:
 
         return dp[n - 1]
 ```
+
+**Time:**
+**Space:**
 
 ### 8. Unique Paths II — 63
 
@@ -698,6 +702,9 @@ class Solution:
         return solve(rows - 1, cols - 1)
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def uniquePathsWithObstacles(self, obstacleGrid):
@@ -718,6 +725,9 @@ class Solution:
         return dp[rows - 1][cols - 1]
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def uniquePathsWithObstacles(self, obstacleGrid):
@@ -734,8 +744,6 @@ class Solution:
 
         return dp[cols - 1]
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
@@ -783,6 +791,9 @@ class Solution:
         return solve(rows - 1, cols - 1)
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def minPathSum(self, grid):
@@ -802,6 +813,9 @@ class Solution:
         return dp[rows - 1][cols - 1]
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def minPathSum(self, grid):
@@ -820,8 +834,6 @@ class Solution:
 
         return dp[cols - 1]
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
@@ -872,6 +884,9 @@ class Solution:
         return solve(0, 0)
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def minimumTotal(self, triangle):
@@ -888,6 +903,9 @@ class Solution:
         return dp[0][0]
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def minimumTotal(self, triangle):
@@ -902,8 +920,6 @@ class Solution:
 
         return dp[0]
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
@@ -952,6 +968,9 @@ class Solution:
         return min(solve(0, c) for c in range(cols))
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def minFallingPathSum(self, matrix):
@@ -968,6 +987,9 @@ class Solution:
 
         return min(dp[0])
 ```
+
+**Time:**
+**Space:**
 
 ```python
 class Solution:
@@ -986,8 +1008,6 @@ class Solution:
 
         return min(below)
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
@@ -1048,6 +1068,9 @@ class Solution:
         return solve(0, 0, cols - 1)
 ```
 
+**Time:**
+**Space:**
+
 ```python
 class Solution:
     def cherryPickup(self, grid):
@@ -1078,6 +1101,9 @@ class Solution:
 
         return dp[0][0][cols - 1]
 ```
+
+**Time:**
+**Space:**
 
 ```python
 class Solution:
@@ -1112,8 +1138,6 @@ class Solution:
 
         return below[0][cols - 1]
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
