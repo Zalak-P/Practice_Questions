@@ -455,7 +455,7 @@ Input: points = [
 ]
 Output: 280
 
-*Core Trick:- Memo matrix formed (logic) - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points.
+Core Trick:- Memo matrix forming logic - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points.
 If none are blocked then still not selecting adjcent acticity rule exist.
 
 Input Matrix              Memo Matrix (Blocked)
