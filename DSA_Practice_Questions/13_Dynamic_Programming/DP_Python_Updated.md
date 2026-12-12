@@ -341,70 +341,120 @@ class Solution:
 - **Time:**
 - **Space:**
 
-### 5. House Robber — Circular Houses — 213
+### 5. House Robber II — 213
 
-[LeetCode/GFG Link](https://leetcode.com/problems/house-robber-ii/)
-
-Houses are arranged in a circle, so the first and last houses are adjacent. Return the maximum amount that can be robbed without robbing adjacent houses.
+Houses are arranged in a **circle**, so the first and last houses are adjacent. Return the **maximum money** you can rob without robbing adjacent houses.
 
 **Input/Output**
 
-```text
-Input: nums = [2,3,2,5,1,7,4]
+```plaintext
+Input: nums = [2, 3, 2, 5, 1, 7, 4]
 Output: 15
+
+Rob indices: 1, 3, 5
+Money: 3 + 5 + 7 = 15
 ```
+
+**1. Memoization**
+
+`solve(i)` returns the maximum money from houses `start` through `i`. If you rob house `i`, jump back to `i - 2`. If you skip it, move back to `i - 1`.
 
 ```python
 class Solution:
     def rob(self, nums):
-        memo = [-1] * len(nums)
+        n = len(nums)
+        if n == 1:
+            return nums[0]
 
-        def solve(i):
-            if i < 0:
-                return 0
-            if memo[i] != -1:
+        def rob_range(start, end):
+            memo = {}
+
+            def solve(i):
+                if i < start:
+                    return 0
+                if i in memo:
+                    return memo[i]
+
+                pick = nums[i] + solve(i - 2)
+                skip = solve(i - 1)
+                memo[i] = max(pick, skip)
+
                 return memo[i]
-            pick = nums[i] + solve(i - 2)
-            skip = solve(i - 1)
-            memo[i] = max(pick, skip)
-            return memo[i]
 
-        return solve(len(nums) - 1)
+            return solve(end)
 
-class Solution:
-    def rob(self, nums):
-        if not nums:
-            return 0
-
-        dp = [0] * len(nums)
-        dp[0] = nums[0]
-
-        for i in range(1, len(nums)):
-            pick = nums[i] + (dp[i - 2] if i > 1 else 0)
-            skip = dp[i - 1]
-            dp[i] = max(pick, skip)
-
-        return dp[-1]
-
-class Solution:
-    def rob(self, nums):
-        previous_two = 0
-        previous = 0
-
-        for money in nums:
-            pick = money + previous_two
-            skip = previous
-            current = max(pick, skip)
-            previous_two = previous
-            previous = current
-
-        return previous
+        return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
 
-**Time Space Complexity**
+Each range gets its own memo because the answer at index `i` depends on where the range starts.
 
-- **Time:** O(n)
-- **Space:** O(1)
+**Time:** `O(n)`  
+**Space:** `O(n)`, including the recursion stack.
+
+**2. Tabulation**
+
+Within each range, `dp[j]` stores the maximum money from its first `j` houses. `dp[0] = 0` represents no houses, and `dp[1] = nums[start]` represents the first house in the range.
+
+```python
+class Solution:
+    def rob(self, nums):
+        n = len(nums)
+        if n == 1:
+            return nums[0]
+
+        def rob_range(start, end):
+            length = end - start + 1
+            dp = [0] * (length + 1)
+            dp[1] = nums[start]
+
+            for j in range(2, length + 1):
+                i = start + j - 1
+                pick = nums[i] + dp[j - 2]
+                skip = dp[j - 1]
+                dp[j] = max(pick, skip)
+
+            return dp[length]
+
+        return max(rob_range(0, n - 2), rob_range(1, n - 1))
+```
+
+`j` counts houses within the range. `i = start + j - 1` converts that count to the current house's index in `nums`.
+
+**Time:** `O(n)`  
+**Space:** `O(n)`
+
+**3. Constant Space**
+
+Each step only needs the previous two DP answers. `previous` is the best total through the previous house, and `previous_two` is the best total through the house before it.
+
+```python
+class Solution:
+    def rob(self, nums):
+        n = len(nums)
+        if n == 1:
+            return nums[0]
+
+        def rob_range(start, end):
+            previous_two = 0
+            previous = 0
+
+            for i in range(start, end + 1):
+                pick = nums[i] + previous_two
+                skip = previous
+                current = max(pick, skip)
+
+                previous_two = previous
+                previous = current
+
+            return previous
+
+        return max(rob_range(0, n - 2), rob_range(1, n - 1))
+```
+
+Passing index ranges avoids creating copies of the input array.
+
+**Time:** `O(n)`  
+**Space:** `O(1)`
 
 ## 2D DP
 
