@@ -87,8 +87,6 @@ One optimal path uses indices 0 → 1 → 3 → 5 → 6:
 
 **1. Memoization — recursion with stored answers**
 
-`solve(i)` returns the minimum cost to reach stone `i` from stone `0`.
-
 ```python
 class Solution:
     def minCost(self, heights):
@@ -117,8 +115,6 @@ class Solution:
 **Space:** `O(n)`, including the recursion stack.
 
 **2. Tabulation — fill the DP array forward**
-
-`dp[i]` stores the minimum cost to reach stone `i`. Start with `dp[0] = 0` because the frog is already on the first stone.
 
 ```python
 class Solution:
@@ -188,8 +184,6 @@ Jump distances:   1, 3, 2
 Energy: |10 - 30| + |30 - 20| + |20 - 30| = 40
 ```
 
-To reach index `i`, try every jump length from `1` through `min(k, i)`. For each jump, add the minimum cost to reach the previous stone to the cost of the final jump. Keep the smallest total.
-
 **1. Memoization**
 
 `solve(i)` returns the minimum energy needed to reach stone `i`.
@@ -206,7 +200,7 @@ class Solution:
                 return memo[i]
 
             best = float("inf")
-            for jump in range(1, min(k, i) + 1):
+            for jump in range(1, min(k, i) + 1):  # min(k, i)
                 cost = solve(i - jump) + abs(heights[i] - heights[i - jump])
                 best = min(best, cost)
 
@@ -221,7 +215,7 @@ class Solution:
 
 **2. Tabulation**
 
-`dp[i]` stores the minimum energy needed to reach stone `i`. Fill it from left to right so all possible previous stones have already been processed.
+`dp[i]` stores the minimum energy needed to reach stone `i`.
 
 ```python
 class Solution:
@@ -237,8 +231,6 @@ class Solution:
 
         return dp[n - 1]
 ```
-
-For the example, `dp = [0, 20, 30, 40, 30, 50, 40]`.
 
 **Time:** `O(n × k)`  
 **Space:** `O(n)`
@@ -257,10 +249,10 @@ class Solution:
             curr = float('inf')
 
             for jump in range(1, min(k, i) + 1):
-                cost = dp[(i-jump) % k] + abs(heights[i] - heights[i-jump])
+                cost = dp[(i-jump) % k] + abs(heights[i] - heights[i-jump]) # (i-j)%k
                 curr = min(curr, cost)
 
-            dp[i % k] = curr #discarding the old position
+            dp[i % k] = curr # overriding the old position
 
         return dp[(n-1) % k]
 ```
@@ -357,8 +349,6 @@ Money: 3 + 5 + 7 = 15
 
 **1. Memoization**
 
-`solve(i)` returns the maximum money from houses `start` through `i`. If you rob house `i`, jump back to `i - 2`. If you skip it, move back to `i - 1`.
-
 ```python
 class Solution:
     def rob(self, nums):
@@ -386,14 +376,10 @@ class Solution:
         return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
 
-Each range gets its own memo because the answer at index `i` depends on where the range starts.
-
 **Time:** `O(n)`  
 **Space:** `O(n)`, including the recursion stack.
 
 **2. Tabulation**
-
-Within each range, `dp[j]` stores the maximum money from its first `j` houses. `dp[0] = 0` represents no houses, and `dp[1] = nums[start]` represents the first house in the range.
 
 ```python
 class Solution:
@@ -418,14 +404,10 @@ class Solution:
         return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
 
-`j` counts houses within the range. `i = start + j - 1` converts that count to the current house's index in `nums`.
-
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
 **3. Constant Space**
-
-Each step only needs the previous two DP answers. `previous` is the best total through the previous house, and `previous_two` is the best total through the house before it.
 
 ```python
 class Solution:
@@ -451,8 +433,6 @@ class Solution:
         return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
 
-Passing index ranges avoids creating copies of the input array.
-
 **Time:** `O(n)`  
 **Space:** `O(1)`
 
@@ -474,6 +454,16 @@ Input: points = [
     [40,70,100]
 ]
 Output: 280
+
+*Core Trick:- Memo matrix formed (logic) - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points. 
+If none are blocked then still not selecting adjcent acticity rule exist.
+
+Input Matrix              Memo Matrix (Blocked)
+        A   B    C               A    B    C   None
+Day 0 [10, 40,  70]      Day 0 [ 70,  70,  40,  70]
+Day 1 [20, 50,  80]      Day 1 [120, 120, 120, 120]
+Day 2 [30, 60,  90]      Day 2 [210, 210, 180, 210]
+Day 3 [40, 70, 100]      Day 3 [280, 280, 280, 280]
 ```
 
 ```python
