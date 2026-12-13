@@ -988,29 +988,30 @@ Path: 4 → 8 → 12 → 16
 
 ```python
 class Solution:
-    def minFallingPathSum(self, matrix):
-        rows, cols = len(matrix), len(matrix[0])
-        memo = [[None] * cols for _ in range(rows)]
+    def minFallingPathSum(self, matrix: list[list[int]]) -> int:
+        n = len(matrix)
+        memo = [[None]*n for _ in range(n)]
 
         def solve(r, c):
-            if c < 0 or c >= cols:
+            if c<0 or c >= n:
                 return float("inf")
-            if r == rows - 1:
+            if r == n-1:
                 return matrix[r][c]
+
             if memo[r][c] is not None:
                 return memo[r][c]
 
-            down = solve(r + 1, c)
-            down_left = solve(r + 1, c - 1)
-            down_right = solve(r + 1, c + 1)
-            memo[r][c] = matrix[r][c] + min(down, down_left, down_right)
+            down = solve(r+1, c)
+            diag_l = solve(r+1, c+1)
+            diag_r = solve(r+1, c-1)
+            memo[r][c] = min(down, diag_l, diag_r) + matrix[r][c]
             return memo[r][c]
 
-        return min(solve(0, c) for c in range(cols))
+        return min(solve(0, c) for c in range(n))
 ```
-
-**Time:**
-**Space:**
+ 
+**Time:** O(nxn)
+**Space:** O(nxn)
 
 ```python
 class Solution:
