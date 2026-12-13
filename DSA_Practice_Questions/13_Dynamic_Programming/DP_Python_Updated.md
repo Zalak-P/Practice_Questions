@@ -899,6 +899,7 @@ class Solution:
 
         return solve(0, 0)
 ```
+
 ```python
 # we start from the last row.
 class Solution:
@@ -1007,52 +1008,54 @@ class Solution:
             memo[r][c] = min(down, diag_l, diag_r) + matrix[r][c]
             return memo[r][c]
 
-        return min(solve(0, c) for c in range(n))
+        return min(solve(0, c) for c in range(n)) # recursion starts for all elements in first row
 ```
- 
+
 **Time:** O(nxn)
 **Space:** O(nxn)
 
 ```python
 class Solution:
-    def minFallingPathSum(self, matrix):
-        rows, cols = len(matrix), len(matrix[0])
-        dp = [[0] * cols for _ in range(rows)]
-        dp[-1] = matrix[-1][:]
+    def minFallingPathSum(self, matrix: list[list[int]]) -> int:
+        n = len(matrix)
+        dp = [[None]*n for i in range(n)]
+        dp[n-1] = matrix[n-1][:] # copy the last row
 
-        for r in range(rows - 2, -1, -1):
-            for c in range(cols):
-                down = dp[r + 1][c]
-                down_left = dp[r + 1][c - 1] if c > 0 else float("inf")
-                down_right = dp[r + 1][c + 1] if c + 1 < cols else float("inf")
-                dp[r][c] = matrix[r][c] + min(down, down_left, down_right)
+        for r in range(n-2, -1, -1):
+            for c in range(n):
+                down = dp[r+1][c]
+                diag_l = dp[r+1][c-1] if c > 0 else float("inf") #inf for min to ignore it
+                diag_r = dp[r+1][c+1] if c + 1 < n else float("inf")
+
+                dp[r][c] = min(down, diag_l, diag_r) + matrix[r][c]
 
         return min(dp[0])
 ```
 
-**Time:**
-**Space:**
+**Time:** O(nxn)
+**Space:** O(nxn)
 
 ```python
 class Solution:
-    def minFallingPathSum(self, matrix):
-        rows, cols = len(matrix), len(matrix[0])
-        below = matrix[-1][:]
+    def minFallingPathSum(self, matrix: list[list[int]]) -> int:
+        n = len(matrix)
+        dp = [[None]*n]
+        dp = matrix[n-1][:] # 1D Array
 
-        for r in range(rows - 2, -1, -1):
-            current = [0] * cols
-            for c in range(cols):
-                down = below[c]
-                down_left = below[c - 1] if c > 0 else float("inf")
-                down_right = below[c + 1] if c + 1 < cols else float("inf")
-                current[c] = matrix[r][c] + min(down, down_left, down_right)
-            below = current
+        for r in range(n-2, -1, -1):
+            curr = [None]*n  # curr array to avoid overwriting previous values.
+            for c in range(n):
+                down = dp[c]
+                diag_l = dp[c-1] if c > 0 else float("inf")
+                diag_r = dp[c+1] if c + 1 < n else float("inf")
+                curr[c] = min(down, diag_l, diag_r) + matrix[r][c]
 
-        return min(below)
+            dp = curr # now we overwrite
+        return min(dp)
 ```
 
-- **Time:**
-- **Space:**
+- **Time:** O(nxn)
+- **Space:** O(n)
 
 ## Grid DP — Two Moving Agents
 
