@@ -1,8 +1,7 @@
 # Dynamic Programming
 
-Recursion - try all possible ways
+Recursion - try all possible ways, DP either starts from 0 or n-1/(0,0) or (n-1,m-1)
 Notes:
-
 1. Express the problem in index
 2. Do all stuffs on that index
 3. Take the minimal of all stuffs
