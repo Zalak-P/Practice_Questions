@@ -646,7 +646,9 @@ class Solution:
 **Space:** O(nxm)
 
 ```plainText
-dp[c] = dp[c] + dp[c-1] means current cell = above + left.
+DP array 1 D: [1, 4, 10, 20] 
+
+dp[c] = dp[c] + dp[c-1] means current cell = prev ans(i.e. up) + left.
 - dp[c] → Previous row, same column (above).
 - dp[c-1] → Current row, previous column (left).
 ```
