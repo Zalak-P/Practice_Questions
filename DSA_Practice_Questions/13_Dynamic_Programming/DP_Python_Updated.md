@@ -471,105 +471,106 @@ first branch - solve(3,3) → solve(2,0) → solve(1,1) → solve(0,0) → solve
 
 ```python
 class Solution:
-    def maximumPoints(self, points):
-        n = len(points)
-        memo = [[-1] * 4 for _ in range(n)]
+    def maximumPoints(self, mat):
+        n = len(mat)
+        memo = [[-1]*4 for _ in range(n)]
 
         def solve(day, last):
             if memo[day][last] != -1:
                 return memo[day][last]
 
             best = 0
-            for activity in range(3):
-                if activity == last:
+            for act in range(3):
+                if act == last:
                     continue
-                score = points[day][activity]
-                if day > 0:
-                    score += solve(day - 1, activity)
+
+                score = mat[day][act]
+
+                if day>0:
+                    score += solve(day-1, act)
+
                 best = max(best, score)
 
             memo[day][last] = best
             return best
 
-        return solve(n - 1, 3)
+        return solve(n-1, 3)
 ```
 
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
-```python
-class Solution:
-    def maximumPoints(self, points):
-        n = len(points)
-        dp = [[0] * 3 for _ in range(n)]
-        dp[0] = points[0][:]
+```plainText
+Input Matrix              DP Table (Selected)
+        A   B    C               A    B    C
+Day 0 [10, 40,  70]      Day 0 [ 10,  40,  70]
+Day 1 [20, 50,  80]      Day 1 [ 90, 120, 120]
+Day 2 [30, 60,  90]      Day 2 [150, 180, 210]
+Day 3 [40, 70, 100]      Day 3 [250, 280, 280]
 
-        for day in range(1, n):
-            for activity in range(3):
-                best = 0
-
-                for previous_activity in range(3):
-                    if previous_activity != activity:
-                        best = max(best, dp[day - 1][previous_activity])
-
-                dp[day][activity] = points[day][activity] + best
-
-        return max(dp[n - 1])
+Core Trick: dp[day][activity] stores the maximum accumulated points if we select that activity on that day. Day 0 will remain the same in DP table.
 ```
 
-**Time:** `O(n)`  
-**Space:** `O(1)`
-
 ```python
 class Solution:
-    def maximumPoints(self, points):
-        n = len(points)
-        dp = [[0] * 4 for _ in range(n)]
-
-        for last in range(4):
-            for activity in range(3):
-                if activity != last:
-                    dp[0][last] = max(dp[0][last], points[0][activity])
+    def maximumPoints(self, mat):
+        n = len(mat)
+        dp = [[-1]*3 for _ in range(n)]
+        dp[0] = mat[0][:] #first row copied as it is
 
         for day in range(1, n):
-            for last in range(4):
+            for act in range(3):
                 best = 0
-                for activity in range(3):
-                    if activity == last:
-                        continue
-                    score = points[day][activity] + dp[day - 1][activity]
-                    best = max(best, score)
-                dp[day][last] = best
 
-        return dp[n - 1][3]
+                for prev_act in range(3):
+
+                    if prev_act != act:
+                        best = max(best, dp[day-1][prev_act])
+
+                dp[day][act] = mat[day][act] + best
+
+        return max(dp[n-1])
 ```
 
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
+```plainText
+              Day 0          Day 1           Day 2           Day 3
+              A  B  C        A   B   C       A   B   C       A   B   C
+Input       [10,40,70]     [20, 50, 80]    [30, 60, 90]    [40, 70,100]
+
+Iteration 1 [10,40,70] ──→ [90,120,120]
+               prev            curr
+
+Iteration 2                [90,120,120] ──→ [150,180,210]
+                               prev             curr
+
+Iteration 3                                 [150,180,210] ──→ [250,280,280]
+                                                prev              curr
+```
+
 ```python
 class Solution:
-    def maximumPoints(self, points):
-        previous = [0] * 4
+    def maximumPoints(self, mat):
+        n = len(mat)
+        prev = mat[0][:]
 
-        for last in range(4):
-            for activity in range(3):
-                if activity != last:
-                    previous[last] = max(previous[last], points[0][activity])
+        for day in range(1, n):
+            curr = [0] * 3
 
-        for day in range(1, len(points)):
-            current = [0] * 4
-            for last in range(4):
+            for act in range(3):
                 best = 0
-                for activity in range(3):
-                    if activity == last:
-                        continue
-                    score = points[day][activity] + previous[activity]
-                    best = max(best, score)
-                current[last] = best
-            previous = current
 
-        return previous[3]
+                for prev_act in range(3):
+                    if prev_act != act:
+                        best = max(best, prev[prev_act])
+
+                curr[act] = mat[day][act] + best
+
+            prev = curr
+
+        return max(prev)
 ```
 
 **Time:** `O(n)`  
