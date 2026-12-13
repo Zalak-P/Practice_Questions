@@ -646,7 +646,7 @@ class Solution:
 **Space:** O(nxm)
 
 ```plainText
-DP array 1 D: [1, 4, 10, 20] 
+DP array 1 D: [1, 4, 10, 20]
 
 dp[c] = dp[c] + dp[c-1] means current cell = prev ans(i.e. up) + left.
 - dp[c] → Previous row, same column (above).
@@ -672,7 +672,7 @@ class Solution:
 
 [LeetCode/GFG Link](https://leetcode.com/problems/unique-paths-ii/)
 
-Count paths from the top-left to the bottom-right, moving only right or down. A 1 is an obstacle and a 0 is an open cell.
+Count paths from the top-left to the bottom-right, moving only right or down. 1 is an obstacle and a 0 is an open cell.
 
 **Input/Output**
 
@@ -871,7 +871,11 @@ Input: triangle = [
     [6,5,7],
     [4,1,8,3]
 ]
+Negative values are allowed.
+
 Output: 11
+
+Core Trick: We start from (0, 0)
 ```
 
 ```python
@@ -894,6 +898,31 @@ class Solution:
             return memo[r][c]
 
         return solve(0, 0)
+```
+```python
+# we start from the last row.
+class Solution:
+    def minimumTotal(self, triangle):
+        n = len(triangle)
+        memo = [[None] * (r+1) for r in range(n)]
+
+        def solve(r, c):
+            if c < 0 or c > r:
+                return float('inf')
+
+            if r == 0 and c == 0:
+                return triangle[0][0]
+
+            if memo[r][c] is not None:
+                return memo[r][c]
+
+            up = solve(r-1, c)
+            diagonal = solve(r-1, c-1)
+
+            memo[r][c] = triangle[r][c] + min(up, diagonal)
+            return memo[r][c]
+
+        return min(solve(n-1, c) for c in range(n))
 ```
 
 **Time:**
