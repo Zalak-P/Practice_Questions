@@ -464,6 +464,9 @@ Day 0 [10, 40,  70]      Day 0 [ 70,  70,  40,  70]
 Day 1 [20, 50,  80]      Day 1 [120, 120, 120, 120]
 Day 2 [30, 60,  90]      Day 2 [210, 210, 180, 210]
 Day 3 [40, 70, 100]      Day 3 [280, 280, 280, 280]
+
+solve(3, 3) fills memo[3][3] by recursively trying A, B, and C through solve(2, 0), solve(2, 1), and solve(2, 2), continuing until the base case.
+first branch - solve(3,3) → solve(2,0) → solve(1,1) → solve(0,0) → solve(-1,1), which returns 0.
 ```
 
 ```python
