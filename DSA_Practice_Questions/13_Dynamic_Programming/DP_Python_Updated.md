@@ -1067,7 +1067,7 @@ Two robots collect cherries in a grid:
 
 - Robot 1 starts at the top-left cell: (0, 0).
 - Robot 2 starts at the top-right cell: (0, cols - 1).
-- Each robot moves to the next row: down-left, down, or down-right.
+- Both robots can move: down-left, down, or down-right.
 - If both visit the same cell, its cherries are counted once.
   Return the maximum total cherries collected by both robots by the last row.
 
@@ -1084,37 +1084,38 @@ Output: 29
 
 ```python
 class Solution:
-    def cherryPickup(self, grid):
-        rows, cols = len(grid), len(grid[0])
+    def cherryPickup(self, grid: list[list[int]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
         memo = {}
 
         def solve(r, c1, c2):
-            if c1 < 0 or c1 >= cols or c2 < 0 or c2 >= cols:
+            if c1 < 0 or c2 < 0 or c1 >= cols or c2 >= cols: 
                 return float("-inf")
-
+            
             if (r, c1, c2) in memo:
                 return memo[(r, c1, c2)]
 
             cherries = grid[r][c1]
-            if c1 != c2:
+            if c1!=c2:
                 cherries += grid[r][c2]
 
-            if r == rows - 1:
+            if r == rows-1:
                 return cherries
 
+            # recursion
             best = float("-inf")
-            for move1 in (-1, 0, 1):
-                for move2 in (-1, 0, 1):
-                    best = max(best, solve(r + 1, c1 + move1, c2 + move2))
-
+            for robot1 in (-1, 0, 1):
+                for robot2 in (-1,0, 1):
+                    best = max(best, solve(r+1, c1+robot1, c2+robot2))
             memo[(r, c1, c2)] = cherries + best
             return memo[(r, c1, c2)]
 
-        return solve(0, 0, cols - 1)
+        return solve(0, 0, cols-1)
 ```
 
-**Time:**
-**Space:**
+**Time:** O(n x m2)
+**Space:** O(n x m2)
 
 ```python
 class Solution:
@@ -1154,34 +1155,27 @@ class Solution:
 class Solution:
     def cherryPickup(self, grid):
         rows, cols = len(grid), len(grid[0])
-        below = [[0] * cols for _ in range(cols)]
+        next_row = [[0] * cols for _ in range(cols)]
 
-        for c1 in range(cols):
-            for c2 in range(cols):
-                below[c1][c2] = grid[-1][c1]
-                if c1 != c2:
-                    below[c1][c2] += grid[-1][c2]
-
-        for r in range(rows - 2, -1, -1):
+        for r in range(rows - 1, -1, -1):
             current = [[0] * cols for _ in range(cols)]
+
             for c1 in range(cols):
                 for c2 in range(cols):
                     cherries = grid[r][c1]
                     if c1 != c2:
                         cherries += grid[r][c2]
 
-                    best = float("-inf")
-                    for move1 in (-1, 0, 1):
-                        for move2 in (-1, 0, 1):
-                            nc1, nc2 = c1 + move1, c2 + move2
-                            if 0 <= nc1 < cols and 0 <= nc2 < cols:
-                                best = max(best, below[nc1][nc2])
+                    best = 0
+                    for n1 in range(max(0, c1 - 1), min(cols, c1 + 2)):
+                        for n2 in range(max(0, c2 - 1), min(cols, c2 + 2)):
+                            best = max(best, next_row[n1][n2])
 
                     current[c1][c2] = cherries + best
 
-            below = current
+            next_row = current
 
-        return below[0][cols - 1]
+        return next_row[0][cols - 1]
 ```
 
 - **Time:**
