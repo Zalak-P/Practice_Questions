@@ -2,6 +2,7 @@
 
 Recursion - try all possible ways, DP either starts from 0 or n-1/(0,0) or (n-1,m-1)
 Notes:
+
 1. Express the problem in index
 2. Do all stuffs on that index
 3. Take the minimal of all stuffs
@@ -641,8 +642,14 @@ class Solution:
         return dp[m - 1][n - 1]
 ```
 
-**Time:**
-**Space:**
+**Time:** O(nxm)
+**Space:** O(nxm)
+
+```plainText
+dp[c] = dp[c] + dp[c-1] means current cell = above + left.
+- dp[c] → Previous row, same column (above).
+- dp[c-1] → Current row, previous column (left).
+```
 
 ```python
 class Solution:
@@ -656,8 +663,8 @@ class Solution:
         return dp[n - 1]
 ```
 
-**Time:**
-**Space:**
+**Time:** O(nxm)
+**Space:** O(n)
 
 ### 8. Unique Paths II — 63
 
