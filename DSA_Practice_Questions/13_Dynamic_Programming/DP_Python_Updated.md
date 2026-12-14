@@ -30,36 +30,11 @@ Output: 8
 ```
 
 ```python
-class Solution:
-    def climbStairs(self, n):
-        memo = {}
 
-        def solve(step):
-            if step <= 1:
-                return 1
-
-            if step in memo:
-                return memo[step]
-
-            memo[step] = solve(step - 1) + solve(step - 2)
-            return memo[step]
-
-        return solve(n)
 ```
 
 ```python
-class Solution:
-    def climbStairs(self, n):
-        previous = 1
-        current = 1
-
-        for step in range(2, n + 1):
-            previous, current = current, previous + current
-
-        return current
 ```
-
-**Time Space Complexity**
 
 - **Time:** O(n)
 - **Space:** O(1)
@@ -91,7 +66,7 @@ class Solution:
             if i in memo:
                 return memo[i]
 
-            jump_one = solve(i + 1) + abs(heights[i] - heights[i + 1]) 
+            jump_one = solve(i + 1) + abs(heights[i] - heights[i + 1])
             jump_two = float("inf")
             if i + 2 < n:  # Check whether the stone two positions ahead exists.
                 jump_two = solve(i + 2) + abs(heights[i] - heights[i + 2])
@@ -105,7 +80,6 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(n)`, including the recursion stack.
 
-
 ```python
 class Solution:
     def minCost(self, heights: list[int]) -> int:
@@ -114,7 +88,7 @@ class Solution:
         dp[n-1] = 0
 
         for i in range(n - 2, -1, -1):
-            jump_one =  dp[i + 1] + abs(heights[i] - heights[i + 1]) 
+            jump_one =  dp[i + 1] + abs(heights[i] - heights[i + 1])
             jump_two = float("inf")
 
             if i + 2 < n:
@@ -128,24 +102,23 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
-
 ```python
 class Solution:
     def minCost(self, height: list[int]) -> int:
         n = len(heights)
         next_one = 0   # Cost from the last stone
         next_two = None
-        
+
         for i in range(n-1, -1, -1):
             current = next_one + abs(heights[i] - heights[i + 1])
-            
+
             if i+2 < n:
             jump_two = abs(heights[i] - heights[i + 2]) + next_two
             current = min(current, jump_two)
-    
+
         next_two = next_one
         next_one = current
-    
+
     return next_one
 ```
 
@@ -183,7 +156,7 @@ class Solution:
 
             best = float("inf")
             for j in range(i+1, min(n, i+k+1)):   # This loop tries every valid landing index j from your current stone i. You can jump 1 through k positions forward. i + k + 1 lets Python include i + k.
-                cost = solve(j) + abs(heights[i] - heights[i - jump]) 
+                cost = solve(j) + abs(heights[i] - heights[i - jump])
                 best = min(best, cost)
 
             memo[i] = best
@@ -195,14 +168,14 @@ class Solution:
 **Time:** `O(n × k)`  
 **Space:** `O(n)`, including the recursion stack.
 
-
 ```python
 class Solution:
     def minimizeCost(self, k: int, heights: list[int]) -> int:
         n = len(heights)
-        dp = [0] * n
+        dp = [None] *  n
+        dp[n-1] = 0
 
-        for i in range(n - 1, -1, -1):
+        for i in range(n - 2, -1, -1):
             if i == n - 1:
                 dp[i] = 0
                 continue
@@ -225,7 +198,7 @@ class Solution:
     def minimizeCost(self, k: int, heights: list[int]) -> int:
         n = len(heights)
         size = min(k, n)
-        dp = [0] * size
+        dp = [None] *  size
 
         for i in range(n - 1, -1, -1):
             if i == n - 1:
@@ -284,7 +257,7 @@ class Solution:
 class Solution:
     def findMaxSum(self, nums):
         n = len(nums)
-        dp = [0] * n
+        dp = [None] *  n
         dp[0] = nums[0]
 
         for i in range(n-1, -1, -1):
@@ -365,7 +338,7 @@ class Solution:
             return nums[0]
 
         def rob_range(start, end):
-            dp = [0] * (n+2)
+            dp = [None] *  (n+2)
             for i in range(end, start - 1, -1):
                 take = dp[i+2] + nums[i]
                 skip = dp[i+1]
@@ -469,7 +442,7 @@ class Solution:
     def maximumPoints(self, mat: list[list[int]]) -> int:
         rows = len(mat)
         cols = len(mat[0])
-        dp = [[0] * (cols + 1) for _ in range(rows + 1)]
+        dp = [[None] *  (cols + 1) for _ in range(rows + 1)]
 
         for r in range(rows - 1, -1, -1):
             for prev_c in range(cols + 1):
@@ -507,10 +480,10 @@ class Solution:
     def maximumPoints(self, mat: list[list[int]]) -> int:
         rows = len(mat)
         cols = len(mat[0])
-        next_row = [0] * (cols + 1)
+        next_row = [None] *  (cols + 1)
 
         for r in range(rows - 1, -1, -1):
-            current = [0] * (cols + 1)
+            current = [None] *  (cols + 1)
 
             for prev_c in range(cols + 1):
                 best = float("-inf")
@@ -579,7 +552,8 @@ Space: O(m × n) for memo, plus O(m + n) recursion.
 ```python
 class Solution:
     def uniquePaths(self, m: int, n: int) -> int:
-        dp = [[1] * n for _ in range(m)]
+        dp = [[None] * n for _ in range(m)]
+        dp[m-1][n-1] = 1
 
         for r in range(m - 2, -1, -1):
             for c in range(n - 2, -1, -1):
@@ -604,7 +578,8 @@ dp[c] = dp[c] + dp[c-1] means current cell = prev ans(i.e. up) + left.
 ```python
 class Solution:
     def uniquePaths(self, m: int, n: int) -> int:
-        dp = [1] * n
+        dp = [None] * n
+        dp[n-1] = 1
 
         for r in range(m - 2, -1, -1):
             for c in range(n - 2, -1, -1):
@@ -668,7 +643,7 @@ class Solution:
     def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
         rows = len(obstacleGrid)
         cols = len(obstacleGrid[0])
-        dp = [[0] * cols for _ in range(rows)]
+        dp = [[None] *  cols for _ in range(rows)]
 
         for r in range(rows - 1, -1, -1):
             for c in range(cols - 1, -1, -1):
@@ -694,7 +669,7 @@ class Solution:
     def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
         rows = len(obstacleGrid)
         cols = len(obstacleGrid[0])
-        dp = [0] * cols
+        dp = [None] *  cols
 
         for r in range(rows - 1, -1, -1):
             for c in range(cols - 1, -1, -1):
@@ -763,7 +738,7 @@ class Solution:
     def minPathSum(self, grid: list[list[int]]) -> int:
         rows = len(grid)
         cols = len(grid[0])
-        dp = [[0] * cols for _ in range(rows)]
+        dp = [[None] *  cols for _ in range(rows)]
 
         for r in range(rows - 1, -1, -1):
             for c in range(cols - 1, -1, -1):
@@ -786,7 +761,7 @@ class Solution:
     def minPathSum(self, grid: list[list[int]]) -> int:
         rows = len(grid)
         cols = len(grid[0])
-        dp = [[0] * cols for _ in range(rows)]
+        dp = [[None] *  cols for _ in range(rows)]
 
         for r in range(rows - 1, -1, -1):
             for c in range(cols - 1, -1, -1):
@@ -887,7 +862,7 @@ class Solution:
 class Solution:
     def minimumTotal(self, triangle):
         n = len(triangle)
-        dp = [[0] * len(row) for row in triangle]
+        dp = [[None] *  len(row) for row in triangle]
         dp[n - 1] = triangle[n - 1][:]
 
         for r in range(n - 2, -1, -1):
@@ -1075,7 +1050,7 @@ class Solution:
 class Solution:
     def cherryPickup(self, grid):
         rows, cols = len(grid), len(grid[0])
-        dp = [[[0] * cols for _ in range(cols)] for _ in range(rows)]
+        dp = [[[None] *  cols for _ in range(cols)] for _ in range(rows)]
 
         for c1 in range(cols):
             for c2 in range(cols):
@@ -1109,10 +1084,10 @@ class Solution:
 class Solution:
     def cherryPickup(self, grid):
         rows, cols = len(grid), len(grid[0])
-        next_row = [[0] * cols for _ in range(cols)]
+        next_row = [[None] *  cols for _ in range(cols)]
 
         for r in range(rows - 1, -1, -1):
-            current = [[0] * cols for _ in range(cols)]
+            current = [[None] *  cols for _ in range(cols)]
 
             for c1 in range(cols):
                 for c2 in range(cols):
@@ -1481,7 +1456,7 @@ We wait until `i < 0` for the base case so **zeros are counted correctly**. For 
 class Solution:
     def countSubsets(self, nums, k):
         n = len(nums)
-        dp = [[0] * (k + 1) for _ in range(n + 1)]
+        dp = [[None] *  (k + 1) for _ in range(n + 1)]
         dp[0][0] = 1
 
         for i in range(1, n + 1):
@@ -1508,7 +1483,7 @@ class Solution:
 ```python
 class Solution:
     def countSubsets(self, nums, k):
-        dp = [0] * (k + 1)
+        dp = [None] *  (k + 1)
         dp[0] = 1
 
         for num in nums:
@@ -1616,7 +1591,7 @@ class Solution:
 
         target = difference // 2
         n = len(nums)
-        dp = [[0] * (target + 1) for _ in range(n + 1)]
+        dp = [[None] *  (target + 1) for _ in range(n + 1)]
         dp[0][0] = 1
 
         for i in range(1, n + 1):
@@ -1649,7 +1624,7 @@ class Solution:
             return 0
 
         target = difference // 2
-        dp = [0] * (target + 1)
+        dp = [None] *  (target + 1)
         dp[0] = 1
 
         for num in nums:
@@ -1735,7 +1710,7 @@ Both choices move to `i - 1`, so each item is considered at most once per select
 class Solution:
     def knapsack(self, weights, values, capacity):
         n = len(weights)
-        dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+        dp = [[None] *  (capacity + 1) for _ in range(n + 1)]
 
         for i in range(1, n + 1):
             weight = weights[i - 1]
@@ -1762,7 +1737,7 @@ class Solution:
 ```python
 class Solution:
     def knapsack(self, weights, values, capacity):
-        dp = [0] * (capacity + 1)
+        dp = [None] *  (capacity + 1)
 
         for i in range(len(weights)):
             weight = weights[i]
@@ -1993,7 +1968,7 @@ class Solution:
 
         subset_target = difference // 2
         n = len(nums)
-        dp = [[0] * (subset_target + 1) for _ in range(n + 1)]
+        dp = [[None] *  (subset_target + 1) for _ in range(n + 1)]
         dp[0][0] = 1
 
         for i in range(1, n + 1):
@@ -2028,7 +2003,7 @@ class Solution:
             return 0
 
         subset_target = difference // 2
-        dp = [0] * (subset_target + 1)
+        dp = [None] *  (subset_target + 1)
         dp[0] = 1
 
         for num in nums:
@@ -2115,7 +2090,7 @@ When `remaining == 0`, the coins picked so far form **one valid combination**. O
 class Solution:
     def change(self, amount, coins):
         n = len(coins)
-        dp = [[0] * (amount + 1) for _ in range(n + 1)]
+        dp = [[None] *  (amount + 1) for _ in range(n + 1)]
 
         for i in range(n + 1):
             dp[i][0] = 1
@@ -2146,7 +2121,7 @@ Picking reads from the **current row** because `dp[i][total - coin]` can already
 ```python
 class Solution:
     def change(self, amount, coins):
-        dp = [0] * (amount + 1)
+        dp = [None] *  (amount + 1)
         dp[0] = 1
 
         for coin in coins:
@@ -2232,7 +2207,7 @@ The pick call keeps `i`, so the next call can pick another copy of the same item
 class Solution:
     def unboundedKnapsack(self, weights, values, capacity):
         n = len(weights)
-        dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+        dp = [[None] *  (capacity + 1) for _ in range(n + 1)]
 
         for i in range(1, n + 1):
             weight = weights[i - 1]
@@ -2261,7 +2236,7 @@ Picking reads from the **current row**, `dp[i]`, because the best value at `cap 
 ```python
 class Solution:
     def unboundedKnapsack(self, weights, values, capacity):
-        dp = [0] * (capacity + 1)
+        dp = [None] *  (capacity + 1)
 
         for i in range(len(weights)):
             weight = weights[i]
@@ -2358,7 +2333,7 @@ class Solution:
         if n == 0:
             return 0
 
-        dp = [[0] * (n + 1) for _ in range(n)]
+        dp = [[None] *  (n + 1) for _ in range(n)]
 
         for remaining in range(n + 1):
             dp[0][remaining] = remaining * price[0]
@@ -2478,7 +2453,7 @@ Row `0` and column `0` represent empty prefixes, so they start at `0`. Since `i`
 class Solution:
     def longestCommonSubsequence(self, text1, text2):
         m, n = len(text1), len(text2)
-        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        dp = [[None] *  (n + 1) for _ in range(m + 1)]
 
         for i in range(1, m + 1):
             for j in range(1, n + 1):
@@ -2501,10 +2476,10 @@ Each cell needs at most three values. `previous[j - 1]` is the diagonal cell, `p
 class Solution:
     def longestCommonSubsequence(self, text1, text2):
         m, n = len(text1), len(text2)
-        previous = [0] * (n + 1)
+        previous = [None] *  (n + 1)
 
         for i in range(1, m + 1):
-            current = [0] * (n + 1)
+            current = [None] *  (n + 1)
 
             for j in range(1, n + 1):
                 if text1[i - 1] == text2[j - 1]:
@@ -2544,7 +2519,7 @@ Length: 5
 class Solution:
     def printLCS(self, text1, text2):
         m, n = len(text1), len(text2)
-        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        dp = [[None] *  (n + 1) for _ in range(m + 1)]
 
         for i in range(1, m + 1):
             for j in range(1, n + 1):
