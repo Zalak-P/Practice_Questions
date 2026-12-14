@@ -445,11 +445,11 @@ class Solution:
 
 ## 2D DP
 
-### 6. Ninja Training
+### ★ 6. Geek's Training
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/geeks-training/1)
 
-Choose one of three activities on each day. The same activity cannot be chosen on consecutive days. Return the maximum total points. Each row contains the three activity scores for one day.
+Each day, choose one of three activities to earn points. You can’t choose the same activity on consecutive days. Return the maximum total points.
 
 **Input/Output**
 
@@ -461,47 +461,32 @@ Input: points = [
     [40,70,100]
 ]
 Output: 280
-
-Core Trick:- Memo matrix forming logic - if activity A,B,C is blocked on a given day then look for the max points on that day + prev day max points.
-If none are blocked then still not selecting adjcent acticity rule exist.
-
-Input Matrix              Memo Matrix (Blocked)
-        A   B    C               A    B    C   None
-Day 0 [10, 40,  70]      Day 0 [ 70,  70,  40,  70]
-Day 1 [20, 50,  80]      Day 1 [120, 120, 120, 120]
-Day 2 [30, 60,  90]      Day 2 [210, 210, 180, 210]
-Day 3 [40, 70, 100]      Day 3 [280, 280, 280, 280]
-
-solve(3, 3) fills memo[3][3] by recursively trying A, B, and C through solve(2, 0), solve(2, 1), and solve(2, 2), continuing until the base case.
-first branch - solve(3,3) → solve(2,0) → solve(1,1) → solve(0,0) → solve(-1,1), which returns 0.
 ```
 
 ```python
 class Solution:
-    def maximumPoints(self, mat):
-        n = len(mat)
-        memo = [[-1]*4 for _ in range(n)]
+    def maximumPoints(self, mat: list[list[int]]) -> int:
+        rows = len(mat)
+        cols = len(mat[0])
+        memo = {}
 
-        def solve(day, last):
-            if memo[day][last] != -1:
-                return memo[day][last]
+        def solve(r, prev_c):
+            if r == rows:
+                return 0
 
-            best = 0
-            for act in range(3):
-                if act == last:
-                    continue
+            if (r, prev_c) in memo:
+                return memo[(r, prev_c)]
 
-                score = mat[day][act]
+            best = float("-inf")
+            for c in range(cols):
+                if c != prev_c: # to avoid selecting the same activity, for loop is on cols(looping through all cols)
+                    total = mat[r][c] + solve(r + 1, c)
+                    best = max(best, total)
 
-                if day>0:
-                    score += solve(day-1, act)
-
-                best = max(best, score)
-
-            memo[day][last] = best
+            memo[(r, prev_c)] = best
             return best
 
-        return solve(n-1, 3)
+        return solve(0, cols)
 ```
 
 **Time:** `O(n)`  
@@ -520,23 +505,22 @@ Core Trick: dp[day][activity] stores the maximum accumulated points if we select
 
 ```python
 class Solution:
-    def maximumPoints(self, mat):
-        n = len(mat)
-        dp = [[-1]*3 for _ in range(n)]
-        dp[0] = mat[0][:] #first row copied as it is
+    def maximumPoints(self, mat: list[list[int]]) -> int:
+        rows = len(mat)
+        cols = len(mat[0])
+        dp = [[0] * (cols + 1) for _ in range(rows + 1)]
 
-        for day in range(1, n):
-            for act in range(3):
-                best = 0
+        for r in range(rows - 1, -1, -1):
+            for prev_c in range(cols + 1):
+                best = float("-inf")
+                for c in range(cols):
+                    if c != prev_c:
+                        total = mat[r][c] + dp[r + 1][c]
+                        best = max(best, total)
 
-                for prev_act in range(3):
+                dp[r][prev_c] = best
 
-                    if prev_act != act:
-                        best = max(best, dp[day-1][prev_act])
-
-                dp[day][act] = mat[day][act] + best
-
-        return max(dp[n-1])
+        return dp[0][cols]
 ```
 
 **Time:** `O(n)`  
@@ -559,37 +543,38 @@ Iteration 3                                 [150,180,210] ──→ [250,280,280
 
 ```python
 class Solution:
-    def maximumPoints(self, mat):
-        n = len(mat)
-        prev = mat[0][:]
+    def maximumPoints(self, mat: list[list[int]]) -> int:
+        rows = len(mat)
+        cols = len(mat[0])
+        next_row = [0] * (cols + 1)
 
-        for day in range(1, n):
-            curr = [0] * 3
+        for r in range(rows - 1, -1, -1):
+            current = [0] * (cols + 1)
 
-            for act in range(3):
-                best = 0
+            for prev_c in range(cols + 1):
+                best = float("-inf")
+                for c in range(cols):
+                    if c != prev_c:
+                        total = mat[r][c] + next_row[c]
+                        best = max(best, total)
 
-                for prev_act in range(3):
-                    if prev_act != act:
-                        best = max(best, prev[prev_act])
+                current[prev_c] = best
 
-                curr[act] = mat[day][act] + best
+            next_row = current
 
-            prev = curr
-
-        return max(prev)
+        return next_row[cols]
 ```
 
-**Time:** `O(n)`  
+**Time:** `O(n)`
 **Space:** `O(1)`
 
 ## Grid DP — Paths and Path Sums
 
 1. Express everything in terms of (i, j) -> (row,col)
 2. Do all stuffs/Explore all paths
-3. Sum up all ways/ Max/Min
+3. Sum up all ways/ Max/Min + grid[r][c]
 
-Start - (0,0), End - (n-1,m-1)
+Grid DP either starts from -> Start - (0,0), End - (n-1,m-1)
 
 ### 7. Unique Paths — 62
 
@@ -606,26 +591,25 @@ Output: 20
 
 ```python
 class Solution:
-    def uniquePaths(self, m, n):
-        memo = [[-1] * n for _ in range(m)]
+    def uniquePaths(self, m: int, n: int) -> int:
+        memo = {}
 
         def solve(r, c):
-            if r < 0 or c < 0:
+            if r >= m or c >= n:
                 return 0
 
-            if r == 0 and c == 0:
+            if r == m - 1 and c == n - 1:
                 return 1
 
-            if memo[r][c] != -1:
-                return memo[r][c]
+            if (r, c) in memo:
+                return memo[(r, c)]
 
-            up = solve(r - 1, c)
-            left = solve(r, c - 1)
-            memo[r][c] = up + left
+            down = solve(r + 1, c)
+            right = solve(r, c + 1)
+            memo[(r, c)] = down + right
+            return memo[(r, c)]
 
-            return memo[r][c]
-
-        return solve(m - 1, n - 1)
+        return solve(0, 0)
 ```
 
 Time: O(m × n)
@@ -633,20 +617,16 @@ Space: O(m × n) for memo, plus O(m + n) recursion.
 
 ```python
 class Solution:
-    def uniquePaths(self, m, n):
-        dp = [[0] * n for _ in range(m)]
-        dp[0][0] = 1
+    def uniquePaths(self, m: int, n: int) -> int:
+        dp = [[1] * n for _ in range(m)]
 
-        for r in range(m):
-            for c in range(n):
-                if r == 0 and c == 0:
-                    continue
+        for r in range(m - 2, -1, -1):
+            for c in range(n - 2, -1, -1):
+                down = dp[r + 1][c]
+                right = dp[r][c + 1]
+                dp[r][c] = down + right
 
-                up = dp[r - 1][c] if r > 0 else 0
-                left = dp[r][c - 1] if c > 0 else 0
-                dp[r][c] = up + left
-
-        return dp[m - 1][n - 1]
+        return dp[0][0]
 ```
 
 **Time:** O(nxm)
@@ -662,14 +642,16 @@ dp[c] = dp[c] + dp[c-1] means current cell = prev ans(i.e. up) + left.
 
 ```python
 class Solution:
-    def uniquePaths(self, m, n):
+    def uniquePaths(self, m: int, n: int) -> int:
         dp = [1] * n
 
-        for r in range(1, m):
-            for c in range(1, n):
-                dp[c] = dp[c] + dp[c - 1]
+        for r in range(m - 2, -1, -1):
+            for c in range(n - 2, -1, -1):
+                down = dp[c]
+                right = dp[c + 1]
+                dp[c] = down + right
 
-        return dp[n - 1]
+        return dp[0]
 ```
 
 **Time:** O(nxm)
@@ -1070,7 +1052,7 @@ class Solution:
 
 ## Grid DP — Two Moving Agents
 
-### 12. Cherry Pickup II — 1463
+### ★ 12. Cherry Pickup II — 1463
 
 [LeetCode/GFG Link](https://leetcode.com/problems/cherry-pickup-ii/)
 
