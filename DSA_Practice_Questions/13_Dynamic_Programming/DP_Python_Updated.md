@@ -283,22 +283,23 @@ Output: 17
 ```python
 class Solution:
     def findMaxSum(self, arr):
+        n = len(arr)
         memo = {}
 
         def solve(i):
-            if i < 0:
+            if i >= n:
                 return 0
 
             if i in memo:
                 return memo[i]
 
-            pick = arr[i] + solve(i-2)
-            skip = solve(i-1)
+            pick = solve(i+2) + arr[i]
+            skip = solve(i+1)
 
             memo[i] = max(pick, skip)
             return memo[i]
 
-        return solve(len(arr)-1)
+        return solve(0)
 ```
 
 ```python
@@ -308,39 +309,36 @@ class Solution:
         dp = [0] * n
         dp[0] = nums[0]
 
-        for i in range(1, n):
-            pick = nums[i]
-            if i > 1:
-                pick += dp[i - 2]
-            skip = dp[i - 1]
+        for i in range(n-1, -1, -1):
+            take = dp[i+2] + nums[i]
+            skip = dp[i+1]
             dp[i] = max(pick, skip)
 
-        return dp[n - 1]
+        return dp[0]
 ```
 
 ```python
 class Solution:
-    def findMaxSum(self, nums):
-        previous = 0
-        previous_two = 0
+    def findMaxSum(self, nums: list[int]) -> int:
+        next_one = 0
+        next_two = 0
 
-        for num in nums:
-            pick = num + previous_two
-            skip = previous
-            current = max(pick, skip)
+        for i in range(len(nums) - 1, -1, -1):
+            take = next_two + nums[i]
+            skip = next_one
+            current = max(take, skip)
+            next_two = next_one
+            next_one = current
 
-            previous_two = previous
-            previous = current
-
-        return previous
+        return next_one
 ```
-
-**Time Space Complexity**
 
 - **Time:**
 - **Space:**
 
-### 5. House Robber II — 213
+### ★ 5. House Robber II — 213
+
+[LeetCode/GFG Link](https://leetcode.com/problems/house-robber-ii/description/)
 
 Houses are arranged in a **circle**, so the first and last houses are adjacent. Return the **maximum money** you can rob without robbing adjacent houses.
 
