@@ -780,71 +780,73 @@ Output: 7
 
 ```python
 class Solution:
-    def minPathSum(self, grid):
-        rows, cols = len(grid), len(grid[0])
-        memo = [[-1] * cols for _ in range(rows)]
+    def minPathSum(self, grid: list[list[int]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        memo = {}
 
         def solve(r, c):
-            if r < 0 or c < 0:
+            if r >= rows or c >= cols:
                 return float("inf")
 
-            if r == 0 and c == 0:
-                return grid[0][0]
+            if r == rows - 1 and c == cols - 1:
+                return grid[r][c]                
+            
+            if (r,c) in memo:
+                return memo[(r,c)]
 
-            if memo[r][c] != -1:
-                return memo[r][c]
+            down = solve(r+1,c)
+            right = solve(r, c+1)
+            memo[(r,c)] = min(down, right) + grid[r][c]
+            return memo[(r,c)]
 
-            up = solve(r - 1, c)
-            left = solve(r, c - 1)
-            memo[r][c] = grid[r][c] + min(up, left)
-
-            return memo[r][c]
-
-        return solve(rows - 1, cols - 1)
+        return solve(0,0)
 ```
 
-**Time:**
-**Space:**
+**Time:** O(nxm)
+**Space:** O(nxm) of memo dictionary
 
 ```python
 class Solution:
-    def minPathSum(self, grid):
-        rows, cols = len(grid), len(grid[0])
+    def minPathSum(self, grid: list[list[int]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
         dp = [[0] * cols for _ in range(rows)]
 
-        for r in range(rows):
-            for c in range(cols):
-                if r == 0 and c == 0:
+        for r in range(rows - 1, -1, -1):
+            for c in range(cols - 1, -1, -1):
+                if r == rows - 1 and c == cols - 1:
                     dp[r][c] = grid[r][c]
                     continue
 
-                up = dp[r - 1][c] if r > 0 else float("inf")
-                left = dp[r][c - 1] if c > 0 else float("inf")
-                dp[r][c] = grid[r][c] + min(up, left)
+                right = dp[r][c + 1] if c + 1 < cols else float("inf")
+                down = dp[r + 1][c] if r + 1 < rows else float("inf")
+                dp[r][c] = grid[r][c] + min(right, down)
 
-        return dp[rows - 1][cols - 1]
+        return dp[0][0]
 ```
 
-**Time:**
-**Space:**
+**Time:** O(nxm)
+**Space:** O(nxm)
 
 ```python
 class Solution:
-    def minPathSum(self, grid):
-        rows, cols = len(grid), len(grid[0])
-        dp = [float("inf")] * cols
+    def minPathSum(self, grid: list[list[int]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        dp = [[0] * cols for _ in range(rows)]
 
-        for r in range(rows):
-            for c in range(cols):
-                if r == 0 and c == 0:
-                    dp[c] = grid[r][c]
+        for r in range(rows - 1, -1, -1):
+            for c in range(cols - 1, -1, -1):
+                if r == rows - 1 and c == cols - 1:
+                    dp[r][c] = grid[r][c]
                     continue
 
-                up = dp[c]
-                left = dp[c - 1] if c > 0 else float("inf")
-                dp[c] = grid[r][c] + min(up, left)
+                right = dp[r][c + 1] if c + 1 < cols else float("inf")
+                down = dp[r + 1][c] if r + 1 < rows else float("inf")
+                dp[r][c] = grid[r][c] + min(right, down)
 
-        return dp[cols - 1]
+        return dp[0][0]
 ```
 
 - **Time:**
@@ -1090,9 +1092,9 @@ class Solution:
         memo = {}
 
         def solve(r, c1, c2):
-            if c1 < 0 or c2 < 0 or c1 >= cols or c2 >= cols: 
+            if c1 < 0 or c2 < 0 or c1 >= cols or c2 >= cols:
                 return float("-inf")
-            
+
             if (r, c1, c2) in memo:
                 return memo[(r, c1, c2)]
 
