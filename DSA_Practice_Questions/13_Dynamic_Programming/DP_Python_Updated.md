@@ -1,17 +1,18 @@
 # Dynamic Programming
 
 **RULES**
+
 - Recursion starts from - return solve(0, 0) -> memo
 - DP Table -> for loop starts from (n-1, m-1) and then return dp[0][0]
 - Space optimized -> two previous states, 1D DP array - for loop starts from (n-1), grid - for loop (n-1, m-1), and then return dp[0]
 
-In some cases the Recursion starts from - return solve(n-1), grids - solve(rows-1, cols-1) 
+In some cases the Recursion starts from - return solve(n-1), grids - solve(rows-1, cols-1)
 
 Notes:
+
 1. Express the problem in index-> 1D array - solve(i), grid - solve(r, c), sometimes - solve(r,c1,c2)
 2. Do all stuffs on that index
 3. Take the minimum/max/add/subtract on of all stuffs
-
 
 ## 1D DP — Previous States and Non-adjacent Choices
 
@@ -590,7 +591,7 @@ class Solution:
 
 Start - (0,0), End - (n-1,m-1)
 
-### 7. Grid Unique Paths — 62
+### 7. Unique Paths — 62
 
 [LeetCode/GFG Link](https://leetcode.com/problems/unique-paths/)
 
@@ -736,7 +737,7 @@ class Solution:
                     continue
 
                 down = dp[r + 1][c] if r + 1 < rows else 0  #r+1 bcoz of python range in for loop
-                right = dp[r][c + 1] if c + 1 < cols else 0 
+                right = dp[r][c + 1] if c + 1 < cols else 0
                 dp[r][c] = down + right
 
         return dp[0][0]
