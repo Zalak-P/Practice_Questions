@@ -148,7 +148,7 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(1)`
 
-### 3. Frog Jump with K Distance
+### ★ 3. Frog Jump with K Distance
 
 A frog starts at index `0` and can jump **1 to `k` indices forward**, where `k >= 1`. A jump from index `i` to index `j` costs `abs(heights[i] - heights[j])`.
 
