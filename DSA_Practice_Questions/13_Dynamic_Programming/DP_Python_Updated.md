@@ -1135,6 +1135,16 @@ class Solution:
 
 ## Subsequence DP — Subset Sum, 0/1 Knapsack, Take-Skip Problems
 
+**RULE:**
+Base Case Rule:-
+In Knapsack, reaching the end means there’s 0 extra value to gain.
+if i == n:
+return 0
+
+In Count Subsets, reaching the end means you’ve finished building one candidate subset. Return 1 if it hits the target, or 0 if it misses.  
+if i == n:
+return 1 if remaining == 0 else 0
+
 ### 13. Subset Sum Equals Target
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1)
@@ -1425,95 +1435,75 @@ Input: nums = [1, 2, 2, 3, 4, 5, 6], k = 7
 Output: 7
 ```
 
-**Subsets**
-
-```plaintext
-[1, 6]
-[2, 5]       ← first 2
-[2, 5]       ← second 2
-[3, 4]
-[1, 2, 4]    ← first 2
-[1, 2, 4]    ← second 2
-[2, 2, 3]
-```
-
-In Subset Sum, `pick or skip` checks whether a subset exists. Here, **`pick + skip` counts all ways**.
-
-`solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
-
 ```python
 class Solution:
-    def countSubsets(self, nums, k):
+    def perfectSum(self, arr: list[int], target: int) -> int:
+        n = len(arr)
         memo = {}
 
         def solve(i, remaining):
-            if i < 0:
+            if i == n:
                 return 1 if remaining == 0 else 0
 
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
+            take = 0
+            if arr[i] <= remaining:
+                take = solve(i + 1, remaining - arr[i])
 
-            memo[(i, remaining)] = pick + skip
+            skip = solve(i + 1, remaining)
+
+            memo[(i, remaining)] = take + skip
             return memo[(i, remaining)]
 
-        return solve(len(nums) - 1, k)
+        return solve(0, target)
 ```
-
-We wait until `i < 0` for the base case so **zeros are counted correctly**. For example, `[0, 1]` has two subsets that sum to `1`, namely `[1]` and `[0, 1]`.
-
-**Time:** O(n × (k + 1))  
-**Space:** O(n × (k + 1) + n)
-
-`dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
 
 ```python
 class Solution:
-    def countSubsets(self, nums, k):
-        n = len(nums)
-        dp = [[None] *  (k + 1) for _ in range(n + 1)]
-        dp[0][0] = 1
+    def perfectSum(self, arr: list[int], target: int) -> int:
+        n = len(arr)
+        dp = [[None] * (target + 1) for _ in range(n + 1)]
+        dp[n][0] = 1
 
-        for i in range(1, n + 1):
-            for total in range(k + 1):
-                skip = dp[i - 1][total]
-                pick = 0
-                if nums[i - 1] <= total:
-                    pick = dp[i - 1][total - nums[i - 1]]
+        for remaining in range(1, target + 1):
+            dp[n][remaining] = 0
 
-                dp[i][total] = pick + skip
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target + 1):
+                take = 0
+                if arr[i] <= remaining:
+                    take = dp[i + 1][remaining - arr[i]]
 
-        return dp[n][k]
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = take + skip
+
+        return dp[0][target]
 ```
 
-`dp[0][0] = 1` because the **empty subset** is one way to form sum `0` using no elements.
-
-**Time:** O(n × (k + 1))  
-**Space:** O(n × (k + 1))
-
-`dp[total]` counts the subsets that sum to `total` using the elements processed so far.
+Time and extra space O(n × (target + 1)).
 
 ```python
 class Solution:
-    def countSubsets(self, nums, k):
-        dp = [None] *  (k + 1)
+    def perfectSum(self, arr: list[int], target: int) -> int:
+        n = len(arr)
+        dp = [None] * (target + 1)
+
         dp[0] = 1
+        for remaining in range(1, target + 1):
+            dp[remaining] = 0
 
-        for num in nums:
-            for total in range(k, num - 1, -1):
-                dp[total] += dp[total - num]
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target, arr[i] - 1, -1):
+                take = dp[remaining - arr[i]]
+                skip = dp[remaining]
 
-        return dp[k]
+                dp[remaining] = take + skip
+
+        return dp[target]
 ```
-
-Iterating totals **backward** ensures each element is used at most once. When `num = 0`, each count doubles because every existing subset can either include or skip that zero.
-
-**Time:** O(n × (k + 1))  
-**Space:** O(k + 1)
 
 ### 17. Count Partitions with Given Difference
 
@@ -1534,7 +1524,7 @@ Difference = 16 - 7 = 9
 ```
 
 **Core Trick**
-The formula is target = (sum(arr) - d) // 2. If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 * s2 = total - d. So we count subsets that sum to s2.
+The formula is target = (sum(arr) - d) // 2. If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 \* s2 = total - d. So we count subsets that sum to s2.
 
 Count subsets that sum to target = (sum(arr) - d) // 2
 
