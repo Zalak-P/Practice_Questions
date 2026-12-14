@@ -354,59 +354,48 @@ Rob indices: 1, 3, 5
 Money: 3 + 5 + 7 = 15
 ```
 
-**1. Memoization**
-
 ```python
 class Solution:
-    def rob(self, nums):
+    def rob(self, nums: list[int]) -> int:
         n = len(nums)
-        if n == 1:
-            return nums[0]
 
         def rob_range(start, end):
             memo = {}
 
             def solve(i):
-                if i < start:
+                if i > end:
                     return 0
+
                 if i in memo:
                     return memo[i]
-
-                pick = nums[i] + solve(i - 2)
-                skip = solve(i - 1)
-                memo[i] = max(pick, skip)
-
+                take = solve(i+2) + nums[i]
+                skip = solve(i+1)
+                memo[i] = max(take, skip)
                 return memo[i]
 
-            return solve(end)
+            return solve(start)
 
-        return max(rob_range(0, n - 2), rob_range(1, n - 1))
+        return max(rob_range(0, n-2), rob_range(1, n-1))
 ```
 
 **Time:** `O(n)`  
 **Space:** `O(n)`, including the recursion stack.
 
-**2. Tabulation**
-
 ```python
 class Solution:
-    def rob(self, nums):
+    def rob(self, nums: list[int]) -> int:
         n = len(nums)
         if n == 1:
             return nums[0]
 
         def rob_range(start, end):
-            length = end - start + 1
-            dp = [0] * (length + 1)
-            dp[1] = nums[start]
+            dp = [0] * (n+2)
+            for i in range(end, start - 1, -1):
+                take = dp[i+2] + nums[i]
+                skip = dp[i+1]
+                dp[i] = max(take, skip)
 
-            for j in range(2, length + 1):
-                i = start + j - 1
-                pick = nums[i] + dp[j - 2]
-                skip = dp[j - 1]
-                dp[j] = max(pick, skip)
-
-            return dp[length]
+            return dp[start]     # Return dp[start]. In rob_range(1, n - 1), the loop fills down to index 1, so dp[0] is still 0.
 
         return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
@@ -414,28 +403,24 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
-**3. Constant Space**
-
 ```python
 class Solution:
-    def rob(self, nums):
+    def rob(self, nums: list[int]) -> int:
         n = len(nums)
         if n == 1:
             return nums[0]
 
         def rob_range(start, end):
-            previous_two = 0
-            previous = 0
+            next_one = 0
+            next_two = 0
 
-            for i in range(start, end + 1):
-                pick = nums[i] + previous_two
-                skip = previous
-                current = max(pick, skip)
-
-                previous_two = previous
-                previous = current
-
-            return previous
+            for i in range(end, start - 1, -1):
+                take = next_two + nums[i]     # If you take house i, you skip its neighbor and add next_two.
+                skip = next_one     # If you skip house i, you use next_one.
+                current = max(take, skip)
+                next_two = next_one   # The old dp[i + 1] is now two positions ahead
+                next_one = current    # The just-computed dp[i] is now one position ahead
+            return next_one
 
         return max(rob_range(0, n - 2), rob_range(1, n - 1))
 ```
