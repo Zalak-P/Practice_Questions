@@ -1517,71 +1517,55 @@ Iterating totals **backward** ensures each element is used at most once. When `n
 
 ### 17. Count Partitions with Given Difference
 
-Given an array of non-negative integers and a difference d, count the partitions into two groups such that sum(group1) - sum(group2) = d. Each element belongs to exactly one group.
+Count all ways you can divide the array in two subsets such that sum(group1) - sum(group2) = d. Each element belongs to exactly one group. Array has non-negative integers.
+
+[Leetcode/GFG](https://www.geeksforgeeks.org/problems/partitions-with-given-difference/1)
 
 **Input/Output**
 
 ```plaintext
 Input: nums = [1, 2, 2, 3, 4, 5, 6], d = 9
 Output: 7
-```
 
-**One valid partition**
-
-```plaintext
 S1 = [1, 4, 5, 6] → sum = 16
 S2 = [2, 2, 3]    → sum = 7
 
 Difference = 16 - 7 = 9
 ```
 
-**Reduce to Count Subsets with Sum K**
+**Core Trick**
+The formula is target = (sum(arr) - d) // 2. If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 * s2 = total - d. So we count subsets that sum to s2.
 
-```plaintext
-sum(S1) + sum(S2) = total_sum
-sum(S1) - sum(S2) = d
-
-2 × sum(S2) = total_sum - d
-```
-
-Once we choose the elements for `S2`, every remaining element goes into `S1`. So we count subsets with sum **`target = (total_sum - d) // 2`**.
-
-Here, `total_sum = 23`, so `target = (23 - 9) // 2 = 7`. This is the same subset count as in **Problem 16**, giving `7` valid partitions.
-
-Return `0` if `abs(d) > total_sum` or if `total_sum - d` is odd.
-
-`solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
+Count subsets that sum to target = (sum(arr) - d) // 2
 
 ```python
 class Solution:
-    def countPartitions(self, nums, d):
-        total_sum = sum(nums)
-        difference = total_sum - d
-        if abs(d) > total_sum or difference % 2 != 0:
+    def countPartitions(self, arr: list[int], d: int) -> int:
+        difference = sum(arr) - d
+
+        if difference < 0 or difference % 2 != 0: # For a valid partition, difference % 2 must equal 0
             return 0
 
-        target = difference // 2
+        target = difference // 2   # formula
         memo = {}
 
         def solve(i, remaining):
-            if i < 0:
+            if i == len(arr):
                 return 1 if remaining == 0 else 0
 
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
+            take = 0
+            if arr[i] <= remaining:
+                take = solve(i + 1, remaining - arr[i])
+            skip = solve(i + 1, remaining)
 
-            memo[(i, remaining)] = pick + skip
+            memo[(i, remaining)] = take + skip
             return memo[(i, remaining)]
 
-        return solve(len(nums) - 1, target)
+        return solve(0, target)
 ```
-
-The recursion continues until `i < 0` so any remaining zeros still get both a pick and a skip choice.
 
 **Time:** O(n × (target + 1))  
 **Space:** O(n × (target + 1) + n)
@@ -1590,56 +1574,61 @@ The recursion continues until `i < 0` so any remaining zeros still get both a pi
 
 ```python
 class Solution:
-    def countPartitions(self, nums, d):
-        total_sum = sum(nums)
-        difference = total_sum - d
-        if abs(d) > total_sum or difference % 2 != 0:
+    def countPartitions(self, arr: list[int], d: int) -> int:
+        n = len(arr)
+        difference = sum(arr) - d
+
+        if difference < 0 or difference % 2 != 0:
             return 0
 
         target = difference // 2
-        n = len(nums)
-        dp = [[None] *  (target + 1) for _ in range(n + 1)]
-        dp[0][0] = 1
+        dp = [[None] * (target + 1) for _ in range(n + 1)]
 
-        for i in range(1, n + 1):
-            for total in range(target + 1):
-                skip = dp[i - 1][total]
-                pick = 0
-                if nums[i - 1] <= total:
-                    pick = dp[i - 1][total - nums[i - 1]]
+        dp[n][0] = 1
+        for remaining in range(1, target + 1):
+            dp[n][remaining] = 0
 
-                dp[i][total] = pick + skip
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target + 1):
+                take = 0
+                if arr[i] <= remaining:
+                    take = dp[i + 1][remaining - arr[i]]
 
-        return dp[n][target]
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = take + skip
+
+        return dp[0][target]
 ```
-
-`dp[0][0] = 1` because the empty subset is one way to make sum `0` using no elements.
 
 **Time:** O(n × (target + 1))  
 **Space:** O(n × (target + 1))
 
-`dp[total]` counts the subsets that sum to `total` using the elements processed so far.
-
 ```python
 class Solution:
-    def countPartitions(self, nums, d):
-        total_sum = sum(nums)
-        difference = total_sum - d
-        if abs(d) > total_sum or difference % 2 != 0:
+    def countPartitions(self, arr: list[int], d: int) -> int:
+        n = len(arr)
+        difference = sum(arr) - d
+
+        if difference < 0 or difference % 2 != 0:
             return 0
 
         target = difference // 2
-        dp = [None] *  (target + 1)
-        dp[0] = 1
+        dp = [None] * (target + 1)
 
-        for num in nums:
-            for total in range(target, num - 1, -1):
-                dp[total] += dp[total - num]
+        dp[0] = 1
+        for remaining in range(1, target + 1):
+            dp[remaining] = 0
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target, arr[i] - 1, -1):
+                take = dp[remaining - arr[i]]
+                skip = dp[remaining]
+
+                dp[remaining] = take + skip
 
         return dp[target]
 ```
-
-Iterating totals **backward** ensures each element is used at most once. When `num = 0`, each count doubles because that zero can go into either `S1` or `S2`.
 
 **Time:** O(n × (target + 1))  
 **Space:** O(target + 1)
