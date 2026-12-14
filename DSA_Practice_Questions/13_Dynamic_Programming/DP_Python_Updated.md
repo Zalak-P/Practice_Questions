@@ -14,7 +14,7 @@ Notes:
 2. Do all stuffs on that index
 3. Take the minimum/max/add/subtract on of all stuffs
 
-## 1D DP — Previous States and Non-adjacent Choices
+## 1D DP — Non-adjacent Choices (Take OR Skip)
 
 ### 1. Climbing Stairs — 70
 
@@ -70,20 +70,6 @@ class Solution:
 
 A frog starts at index 0 and can jump one or two indices forward. A jump from i to j costs abs(heights[i] - heights[j]). Return the minimum total cost to reach the last index.
 
-Recursion to DP - Memo (look at the paramters changing) (Top down)
-
-1. declare an array size + 1
-2. before returning add it up
-3. whenever you call recursion then check if it is previously computed
-
-Tabulation - Bottom up
-
-1. In memo we used size + 1 array, use the same here
-2. Look at the base case from recursion
-3. Recursive steps for which indexes ? Run the loop for those indexes and Replace them with dp.
-
-Reduce Space - (wherever there is index-1, index-2 -> thumb rule, space optimization will happen)
-
 **Input/Output**
 
 ```text
@@ -91,8 +77,6 @@ Input: heights = [10,20,30,10,40,20,10]
 Output: 40
 One optimal path uses indices 0 → 1 → 3 → 5 → 6:
 ```
-
-**1. Memoization — recursion with stored answers**
 
 ```python
 class Solution:
@@ -121,7 +105,6 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(n)`, including the recursion stack.
 
-**2. Tabulation — fill the DP array forward**
 
 ```python
 class Solution:
@@ -144,9 +127,6 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(n)`
 
-**3. Space Optimization — keep only the previous two answers**
-
-Before each iteration, `previous` holds `dp[i - 1]`, and `previous_two` holds `dp[i - 2]` when `i > 1`.
 
 ```python
 class Solution:
@@ -191,85 +171,85 @@ Jump distances:   1, 3, 2
 Energy: |10 - 30| + |30 - 20| + |20 - 30| = 40
 ```
 
-**1. Memoization**
-
-`solve(i)` returns the minimum energy needed to reach stone `i`.
-
 ```python
 class Solution:
     def minCost(self, heights, k):
-        memo = [-1] * len(heights)
+        n = len(heights)
+        memo = {}
 
         def solve(i):
-            if i == 0:
+            if i >= n:
                 return 0
-            if memo[i] != -1:
+            if i in memo:
                 return memo[i]
 
             best = float("inf")
-            for jump in range(1, min(k, i) + 1):  # min(k, i)
-                cost = solve(i - jump) + abs(heights[i] - heights[i - jump])
+            for j in range(i+1, min(n, i+k+1)):   # This loop tries every valid landing index j from your current stone i. You can jump 1 through k positions forward. i + k + 1 lets Python include i + k.
+                cost = solve(j) + abs(heights[i] - heights[i - jump]) 
                 best = min(best, cost)
 
             memo[i] = best
             return memo[i]
 
-        return solve(len(heights) - 1)
+        return solve(0)
 ```
 
 **Time:** `O(n × k)`  
 **Space:** `O(n)`, including the recursion stack.
 
-**2. Tabulation**
-
-`dp[i]` stores the minimum energy needed to reach stone `i`.
 
 ```python
 class Solution:
-    def minCost(self, heights, k):
+    def minimizeCost(self, k: int, heights: list[int]) -> int:
         n = len(heights)
-        dp = [float("inf")] * n
-        dp[0] = 0
+        dp = [0] * n
 
-        for i in range(1, n):
-            for jump in range(1, min(k, i) + 1):
-                cost = dp[i - jump] + abs(heights[i] - heights[i - jump])
-                dp[i] = min(dp[i], cost)
+        for i in range(n - 1, -1, -1):
+            if i == n - 1:
+                dp[i] = 0
+                continue
 
-        return dp[n - 1]
+            best = float("inf")
+            for j in range(i + 1, min(n, i + k + 1)):
+                jump_cost = abs(heights[i] - heights[j])
+                best = min(best, jump_cost + dp[j])
+
+            dp[i] = best
+
+        return dp[0]
 ```
 
 **Time:** `O(n × k)`  
 **Space:** `O(n)`
 
-**3. Space Optimization**
-
-Each stone depends on at most the previous `k` answers. Keep those answers in a circular array, where the answer for index `i` is stored at `i % size`.
-
 ```python
 class Solution:
-    def frogJump(self, heights, k):
+    def minimizeCost(self, k: int, heights: list[int]) -> int:
         n = len(heights)
-        dp = [0] * k
+        size = min(k, n)
+        dp = [0] * size
 
-        for i in range(1, n):
-            curr = float('inf')
+        for i in range(n - 1, -1, -1):
+            if i == n - 1:
+                dp[i % size] = 0
+                continue
 
-            for jump in range(1, min(k, i) + 1):
-                cost = dp[(i-jump) % k] + abs(heights[i] - heights[i-jump]) # (i-j)%k
-                curr = min(curr, cost)
+            best = float("inf")
+            for j in range(i + 1, min(n, i + k + 1)):
+                jump_cost = abs(heights[i] - heights[j])
+                best = min(best, jump_cost + dp[j % size])
 
-            dp[i % k] = curr # overriding the old position
+            dp[i % size] = best
 
-        return dp[(n-1) % k]
+        return dp[0]
 ```
 
 **Time:** `O(n × k)`  
 **Space:** `O(min(n, k))`
 
-### 4. Maximum Sum of Non-adjacent Elements
+### 4. House Robber (Max sum of nonadj elements)
 
-[LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/stickler-thief/1)
+[LeetCode/GFG Link](https://leetcode.com/problems/house-robber/)
 
 Given nonnegative values in a linear array, return the maximum sum obtainable without choosing adjacent elements.
 
