@@ -1133,7 +1133,7 @@ class Solution:
 - **Time:**
 - **Space:**
 
-## Subsequence DP — Subset Sum and 0/1 Knapsack
+## Subsequence DP — Subset Sum, 0/1 Knapsack, Take-Skip Problems
 
 ### 13. Subset Sum Equals Target
 
@@ -1439,8 +1439,6 @@ Output: 7
 
 In Subset Sum, `pick or skip` checks whether a subset exists. Here, **`pick + skip` counts all ways**.
 
-**1. Memoization**
-
 `solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
 
 ```python
@@ -1471,8 +1469,6 @@ We wait until `i < 0` for the base case so **zeros are counted correctly**. For 
 **Time:** O(n × (k + 1))  
 **Space:** O(n × (k + 1) + n)
 
-**2. Tabulation**
-
 `dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
 
 ```python
@@ -1499,8 +1495,6 @@ class Solution:
 **Time:** O(n × (k + 1))  
 **Space:** O(n × (k + 1))
 
-**3. Space Optimization**
-
 `dp[total]` counts the subsets that sum to `total` using the elements processed so far.
 
 ```python
@@ -1523,13 +1517,7 @@ Iterating totals **backward** ensures each element is used at most once. When `n
 
 ### 17. Count Partitions with Given Difference
 
-Given an array of **nonnegative integers** and a difference `d`, count the ways to divide all elements into two subsets such that:
-
-```plaintext
-sum(S1) - sum(S2) = d
-```
-
-Each element belongs to exactly one subset. Elements at different indices count as separate choices, even if their values are equal.
+Given an array of non-negative integers and a difference d, count the partitions into two groups such that sum(group1) - sum(group2) = d. Each element belongs to exactly one group.
 
 **Input/Output**
 
@@ -1561,8 +1549,6 @@ Once we choose the elements for `S2`, every remaining element goes into `S1`. So
 Here, `total_sum = 23`, so `target = (23 - 9) // 2 = 7`. This is the same subset count as in **Problem 16**, giving `7` valid partitions.
 
 Return `0` if `abs(d) > total_sum` or if `total_sum - d` is odd.
-
-**1. Memoization**
 
 `solve(i, remaining)` counts the subsets using indices `0` through `i` that sum to `remaining`.
 
@@ -1600,8 +1586,6 @@ The recursion continues until `i < 0` so any remaining zeros still get both a pi
 **Time:** O(n × (target + 1))  
 **Space:** O(n × (target + 1) + n)
 
-**2. Tabulation**
-
 `dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
 
 ```python
@@ -1633,8 +1617,6 @@ class Solution:
 
 **Time:** O(n × (target + 1))  
 **Space:** O(n × (target + 1))
-
-**3. Space Optimization**
 
 `dp[total]` counts the subsets that sum to `total` using the elements processed so far.
 
@@ -1668,6 +1650,8 @@ Given item weights, item values, and a bag capacity, return the **maximum total 
 
 Each item can be picked **once or skipped**. You cannot take part of an item.
 
+[Leetcode/GFG](https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1)
+
 **Input/Output**
 
 ```text
@@ -1677,107 +1661,82 @@ values  = [5, 4, 8, 6, 7, 12, 14]
 capacity = 12
 
 Output: 28
-```
 
-**One optimal selection**
-
-```text
+One Optimal solution:
 Selected weights: [1, 2, 3, 6]  → total weight = 12
 Selected values:  [5, 4, 7, 12] → total value = 28
 ```
 
-For each item, we have two choices.
-
-- **Skip.** Move to the previous item with the same remaining capacity.
-- **Pick.** If the item fits, add its value and move to the previous item with the remaining capacity reduced by its weight.
-
-Take **`max(pick, skip)`** to get the best total value.
-
-**1. Memoization**
-
-`solve(i, remaining)` returns the maximum value using items `0` through `i` with `remaining` capacity.
-
 ```python
 class Solution:
-    def knapsack(self, weights, values, capacity):
+    def knapsack(self, W: int, val: list[int], wt: list[int]) -> int:
+        n = len(val)
         memo = {}
 
         def solve(i, remaining):
-            if i < 0:
+            if i == n:
                 return 0
 
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if weights[i] <= remaining:
-                pick = values[i] + solve(i - 1, remaining - weights[i])
+            take = float("-inf")
+            if wt[i] <= remaining:
+                take = solve(i+1, remaining - wt[i]) + val[i]
+            skip = solve(i+1, remaining)
 
-            memo[(i, remaining)] = max(pick, skip)
+            best = max(take, skip)
+
+            memo[(i, remaining)] = best
             return memo[(i, remaining)]
 
-        return solve(len(weights) - 1, capacity)
+        return solve(0, W)
 ```
 
-Both choices move to `i - 1`, so each item is considered at most once per selection.
-
-**Time:** O(n × (capacity + 1))  
-**Space:** O(n × (capacity + 1) + n)
-
-**2. Tabulation**
-
-`dp[i][cap]` stores the maximum value using the first `i` items with capacity `cap`. With zero items, the maximum value is `0` at every capacity.
+**Time:** O(n × (W + 1))  
+**Space:** O(n × (W + 1)) for the memo + O(n) for recursion stack
 
 ```python
 class Solution:
-    def knapsack(self, weights, values, capacity):
-        n = len(weights)
-        dp = [[None] *  (capacity + 1) for _ in range(n + 1)]
+    def knapsack(self, W: int, val: list[int], wt: list[int]) -> int:
+        n = len(val)
+        dp = [[None] * (W + 1) for _ in range(n + 1)]
+        dp[n] = [0] * (W + 1)
 
-        for i in range(1, n + 1):
-            weight = weights[i - 1]
-            value = values[i - 1]
+        for i in range(n - 1, -1, -1):
+            for remaining in range(W + 1):
+                take = float("-inf")
+                if wt[i] <= remaining:
+                    take = dp[i + 1][remaining - wt[i]] + val[i]
 
-            for cap in range(capacity + 1):
-                skip = dp[i - 1][cap]
-                pick = 0
-                if weight <= cap:
-                    pick = value + dp[i - 1][cap - weight]
+                skip = dp[i + 1][remaining]
 
-                dp[i][cap] = max(pick, skip)
+                dp[i][remaining] = max(take, skip)
 
-        return dp[n][capacity]
+        return dp[0][W]
 ```
 
-**Time:** O(n × (capacity + 1))  
-**Space:** O(n × (capacity + 1))
-
-**3. Space Optimization**
-
-`dp[cap]` stores the maximum value for capacity `cap` using the items processed so far.
+**Time:** O(n × (W + 1))  
+**Space:** O(n × (W + 1))
 
 ```python
 class Solution:
-    def knapsack(self, weights, values, capacity):
-        dp = [None] *  (capacity + 1)
+    def knapsack(self, W: int, val: list[int], wt: list[int]) -> int:
+        n = len(val)
+        dp = [0] * (W + 1)
 
-        for i in range(len(weights)):
-            weight = weights[i]
-            value = values[i]
+        for i in range(n - 1, -1, -1):
+            for remaining in range(W, wt[i] - 1, -1):
+                take = dp[remaining - wt[i]] + val[i]
+                skip = dp[remaining]
 
-            for cap in range(capacity, weight - 1, -1):
-                skip = dp[cap]
-                pick = value + dp[cap - weight]
-                dp[cap] = max(pick, skip)
+                dp[remaining] = max(take, skip)
 
-        return dp[capacity]
+        return dp[W]
 ```
 
-Iterate capacity **backward** so `dp[cap - weight]` still holds the value from before the current item was processed. This prevents the same item from being picked twice.
-
-**Time:** O(n × (capacity + 1))  
-**Space:** O(capacity + 1)
+**Time:** O(n × (W + 1))  
+**Space:** O(W + 1)
 
 ## Subsequence DP — Coin Change, Target Sum, and Unbounded Choices
 
@@ -1807,8 +1766,6 @@ For each denomination, we have two choices.
 - **Pick.** Use one coin, subtract its value from the remaining amount, and **stay at the same index** so that denomination can be used again.
 
 Take **`min(pick, skip)`**. Use infinity to represent an amount that cannot be formed.
-
-**1. Memoization**
 
 `solve(i, remaining)` returns the minimum number of coins needed to form `remaining` using denominations at indices `0` through `i`.
 
@@ -1844,8 +1801,6 @@ In `1 + solve(i, remaining - coins[i])`, the `1` counts the coin just used. Keep
 **Time:** O(n × (amount + 1))  
 **Space:** O(n × (amount + 1) + n + amount)
 
-**2. Tabulation**
-
 `dp[i][total]` stores the minimum number of coins needed to form `total` using the first `i` denominations.
 
 ```python
@@ -1877,8 +1832,6 @@ Picking reads from the **current row**, `dp[i]`. Because `total - coin` is small
 
 **Time:** O(n × (amount + 1))  
 **Space:** O(n × (amount + 1))
-
-**3. Space Optimization**
 
 `dp[total]` stores the minimum number of coins needed to form `total` using the denominations processed so far.
 
@@ -1939,8 +1892,6 @@ Here, `total_sum = 23`, so `subset_target = (23 - 9) // 2 = 7`. As in **Problem 
 
 Return `0` if `abs(target) > total_sum` or if `total_sum - target` is odd.
 
-**1. Memoization**
-
 `solve(i, remaining)` counts subsets using indices `0` through `i` that sum to `remaining`.
 
 ```python
@@ -1977,8 +1928,6 @@ The base case waits until `i < 0`. Even when `remaining` reaches `0`, any unproc
 **Time:** O(n × (subset_target + 1))  
 **Space:** O(n × (subset_target + 1) + n)
 
-**2. Tabulation**
-
 `dp[i][total]` counts subsets using the first `i` elements that sum to `total`.
 
 ```python
@@ -2012,8 +1961,6 @@ class Solution:
 
 **Time:** O(n × (subset_target + 1))  
 **Space:** O(n × (subset_target + 1))
-
-**3. Space Optimization**
 
 `dp[total]` counts subsets that sum to `total` using the elements processed so far.
 
@@ -2071,8 +2018,6 @@ For each denomination, we have two choices.
 
 Add the counts with **`pick + skip`**.
 
-**1. Memoization**
-
 `solve(i, remaining)` counts combinations that form `remaining` using denominations at indices `0` through `i`.
 
 ```python
@@ -2105,8 +2050,6 @@ When `remaining == 0`, the coins picked so far form **one valid combination**. O
 **Time:** O(n × (amount + 1))  
 **Space:** O(n × (amount + 1) + n + amount)
 
-**2. Tabulation**
-
 `dp[i][total]` counts combinations that form `total` using the first `i` denominations.
 
 ```python
@@ -2136,8 +2079,6 @@ Picking reads from the **current row** because `dp[i][total - coin]` can already
 
 **Time:** O(n × (amount + 1))  
 **Space:** O(n × (amount + 1))
-
-**3. Space Optimization**
 
 `dp[total]` counts combinations that form `total` using the denominations processed so far.
 
@@ -2190,8 +2131,6 @@ For each item type, we have two choices.
 
 Take **`max(pick, skip)`** to get the best total value.
 
-**1. Memoization**
-
 `solve(i, remaining)` returns the maximum value using item types at indices `0` through `i` with `remaining` capacity.
 
 ```python
@@ -2222,8 +2161,6 @@ The pick call keeps `i`, so the next call can pick another copy of the same item
 **Time:** O(n × (capacity + 1))  
 **Space:** O(n × (capacity + 1) + n + capacity)
 
-**2. Tabulation**
-
 `dp[i][cap]` stores the maximum value using the first `i` item types with capacity `cap`.
 
 ```python
@@ -2251,8 +2188,6 @@ Picking reads from the **current row**, `dp[i]`, because the best value at `cap 
 
 **Time:** O(n × (capacity + 1))  
 **Space:** O(n × (capacity + 1))
-
-**3. Space Optimization**
 
 `dp[cap]` stores the maximum value for capacity `cap` using the item types processed so far.
 
@@ -2309,8 +2244,6 @@ Selling the uncut rod also earns `17`.
 
 For each piece length, **skip** it and consider the next shorter length, or **pick** it, add its price, and keep that length available for the rest of the rod. Take **`max(pick, skip)`**.
 
-**1. Memoization**
-
 `solve(i, remaining)` returns the maximum revenue for exactly `remaining` units of rod using piece lengths `1` through `i + 1`.
 
 ```python
@@ -2345,8 +2278,6 @@ When `i == 0`, only pieces of length `1` are available. Using the entire remaini
 **Time:** O(n²)  
 **Space:** O(n²)
 
-**2. Tabulation**
-
 `dp[i][remaining]` stores the maximum revenue for exactly `remaining` units using piece lengths `1` through `i + 1`.
 
 ```python
@@ -2379,8 +2310,6 @@ Picking reads from the **current row** because the best cut for `remaining - len
 
 **Time:** O(n²)  
 **Space:** O(n²)
-
-**3. Space Optimization**
 
 `dp[remaining]` stores the maximum revenue for exactly `remaining` units using the piece lengths processed so far.
 
@@ -2433,8 +2362,6 @@ Compare the last characters of the two prefixes.
 
 In the complexities below, `m = len(text1)` and `n = len(text2)`.
 
-**1. Memoization**
-
 `solve(i, j)` returns the LCS length for `text1[0..i]` and `text2[0..j]`, with both endpoints included.
 
 ```python
@@ -2466,8 +2393,6 @@ The recursion starts at the last index of each string. If either index goes belo
 **Time:** O(m × n)  
 **Space:** O(m × n + m + n)
 
-**2. Tabulation**
-
 `dp[i][j]` stores the LCS length using the **first `i` characters** of `text1` and the **first `j` characters** of `text2`.
 
 Row `0` and column `0` represent empty prefixes, so they start at `0`. Since `i` and `j` are prefix lengths, the characters being compared are `text1[i - 1]` and `text2[j - 1]`.
@@ -2490,8 +2415,6 @@ class Solution:
 
 **Time:** O(m × n)  
 **Space:** O(m × n)
-
-**3. Space Optimization**
 
 Each cell needs at most three values. `previous[j - 1]` is the diagonal cell, `previous[j]` is the cell above, and `current[j - 1]` is the cell to the left. Two rows are enough to keep all three available.
 
