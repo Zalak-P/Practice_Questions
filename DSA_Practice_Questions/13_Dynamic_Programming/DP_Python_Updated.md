@@ -1,11 +1,17 @@
 # Dynamic Programming
 
-Recursion - try all possible ways, DP either starts from 0 or n-1/(0,0) or (n-1,m-1)
-Notes:
+**RULES**
+- Recursion starts from - return solve(0, 0) -> memo
+- DP Table -> for loop starts from (n-1, m-1) and then return dp[0][0]
+- Space optimized -> two previous states, 1D DP array - for loop starts from (n-1), grid - for loop (n-1, m-1), and then return dp[0]
 
-1. Express the problem in index
+In some cases the Recursion starts from - return solve(n-1), grids - solve(rows-1, cols-1) 
+
+Notes:
+1. Express the problem in index-> 1D array - solve(i), grid - solve(r, c), sometimes - solve(r,c1,c2)
 2. Do all stuffs on that index
-3. Take the minimal of all stuffs
+3. Take the minimum/max/add/subtract on of all stuffs
+
 
 ## 1D DP — Previous States and Non-adjacent Choices
 
@@ -688,30 +694,26 @@ Output: 8
 
 ```python
 class Solution:
-    def uniquePathsWithObstacles(self, obstacleGrid):
-        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
-        memo = [[-1] * cols for _ in range(rows)]
+    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
+        rows = len(obstacleGrid)
+        cols = len(obstacleGrid[0])
+        memo = {}
 
         def solve(r, c):
-            if r < 0 or c < 0:
+            if r >= rows or c >= cols or obstacleGrid[r][c] == 1:
                 return 0
-
-            if obstacleGrid[r][c] == 1:
-                return 0
-
-            if r == 0 and c == 0:
+            if r == rows - 1 and c == cols - 1:
                 return 1
 
-            if memo[r][c] != -1:
-                return memo[r][c]
+            if (r, c) in memo:
+                return memo[(r, c)]
 
-            up = solve(r - 1, c)
-            left = solve(r, c - 1)
-            memo[r][c] = up + left
+            down = solve(r + 1, c)
+            right = solve(r, c + 1)
+            memo[(r, c)] = down + right
+            return memo[(r, c)]
 
-            return memo[r][c]
-
-        return solve(rows - 1, cols - 1)
+        return solve(0, 0)
 ```
 
 **Time:**
@@ -719,22 +721,25 @@ class Solution:
 
 ```python
 class Solution:
-    def uniquePathsWithObstacles(self, obstacleGrid):
-        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
+    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
+        rows = len(obstacleGrid)
+        cols = len(obstacleGrid[0])
         dp = [[0] * cols for _ in range(rows)]
 
-        for r in range(rows):
-            for c in range(cols):
+        for r in range(rows - 1, -1, -1):
+            for c in range(cols - 1, -1, -1):
                 if obstacleGrid[r][c] == 1:
-                    dp[r][c] = 0
-                elif r == 0 and c == 0:
-                    dp[r][c] = 1
-                else:
-                    up = dp[r - 1][c] if r > 0 else 0
-                    left = dp[r][c - 1] if c > 0 else 0
-                    dp[r][c] = up + left
+                    continue
 
-        return dp[rows - 1][cols - 1]
+                if r == rows - 1 and c == cols - 1:
+                    dp[r][c] = 1
+                    continue
+
+                down = dp[r + 1][c] if r + 1 < rows else 0  #r+1 bcoz of python range in for loop
+                right = dp[r][c + 1] if c + 1 < cols else 0 
+                dp[r][c] = down + right
+
+        return dp[0][0]
 ```
 
 **Time:**
@@ -742,19 +747,22 @@ class Solution:
 
 ```python
 class Solution:
-    def uniquePathsWithObstacles(self, obstacleGrid):
-        rows, cols = len(obstacleGrid), len(obstacleGrid[0])
+    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:
+        rows = len(obstacleGrid)
+        cols = len(obstacleGrid[0])
         dp = [0] * cols
-        dp[0] = 1
 
-        for r in range(rows):
-            for c in range(cols):
+        for r in range(rows - 1, -1, -1):
+            for c in range(cols - 1, -1, -1):
                 if obstacleGrid[r][c] == 1:
                     dp[c] = 0
-                elif c > 0:
-                    dp[c] += dp[c - 1]
+                elif r == rows - 1 and c == cols - 1:
+                    dp[c] = 1
+                else:
+                    right = dp[c + 1] if c + 1 < cols else 0
+                    dp[c] = dp[c] + right
 
-        return dp[cols - 1]
+        return dp[0]
 ```
 
 - **Time:**
@@ -790,8 +798,8 @@ class Solution:
                 return float("inf")
 
             if r == rows - 1 and c == cols - 1:
-                return grid[r][c]                
-            
+                return grid[r][c]
+
             if (r,c) in memo:
                 return memo[(r,c)]
 
