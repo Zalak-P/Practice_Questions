@@ -30,10 +30,33 @@ Output: 8
 ```
 
 ```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        memo = {}
 
+        def solve(i):
+            if i == n:
+                return 1    #i == n → 1 because landing exactly on the (end of an array) completes one way.
+            if i > n:
+                return 0
+
+            if i in memo:
+                return memo[i]
+
+            memo[i] = solve(i + 1) + solve(i + 2)
+            return memo[i]
+
+        return solve(0)
 ```
 
 ```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        next = curr = 1
+
+        for i in range(n-2, -1, -1):
+            curr, next = curr, curr + next
+        return next
 ```
 
 - **Time:** O(n)
