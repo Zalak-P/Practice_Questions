@@ -80,26 +80,26 @@ One optimal path uses indices 0 → 1 → 3 → 5 → 6:
 
 ```python
 class Solution:
-    def minCost(self, heights):
+    def minCost(self, heights: list[int]) -> int:
         n = len(heights)
-        memo = [-1] * n
+        memo = {}
 
         def solve(i):
-            if i == 0:
+            if i >= n - 1:
                 return 0
-            if memo[i] != -1:
+
+            if i in memo:
                 return memo[i]
 
-            one_step = solve(i - 1) + abs(heights[i] - heights[i - 1])
+            jump_one = solve(i + 1) + abs(heights[i] - heights[i + 1]) 
+            jump_two = float("inf")
+            if i + 2 < n:  # Check whether the stone two positions ahead exists.
+                jump_two = solve(i + 2) + abs(heights[i] - heights[i + 2])
 
-            two_steps = float("inf")
-            if i > 1:
-                two_steps = solve(i - 2) + abs(heights[i] - heights[i - 2])
-
-            memo[i] = min(one_step, two_steps)
+            memo[i] = min(jump_one, jump_two)
             return memo[i]
 
-        return solve(n - 1)
+        return solve(0)
 ```
 
 **Time:** `O(n)`  
@@ -108,20 +108,21 @@ class Solution:
 
 ```python
 class Solution:
-    def minCost(self, heights):
+    def minCost(self, heights: list[int]) -> int:
         n = len(heights)
-        dp = [0] * n
+        dp = [None] * n
+        dp[n-1] = 0
 
-        for i in range(1, n):
-            one_step = dp[i - 1] + abs(heights[i] - heights[i - 1])
+        for i in range(n - 2, -1, -1):
+            jump_one =  dp[i + 1] + abs(heights[i] - heights[i + 1]) 
+            jump_two = float("inf")
 
-            two_steps = float("inf")
-            if i > 1:
-                two_steps = dp[i - 2] + abs(heights[i] - heights[i - 2])
+            if i + 2 < n:
+                jump_two =  dp[i + 2] + abs(heights[i] - heights[i + 2])
 
-            dp[i] = min(one_step, two_steps)
+            dp[i] = min(jump_one, jump_two)
 
-        return dp[n - 1]
+        return dp[0]
 ```
 
 **Time:** `O(n)`  
@@ -130,26 +131,23 @@ class Solution:
 
 ```python
 class Solution:
-    def minCost(self, heights):
+    def minCost(self, height: list[int]) -> int:
         n = len(heights)
-        previous = 0
-        previous_two = 0
-
-        for i in range(1, n):
-            one_step = previous + abs(heights[i] - heights[i - 1])
-
-            two_steps = float("inf")
-            if i > 1:
-                two_steps = previous_two + abs(heights[i] - heights[i - 2])
-
-            current = min(one_step, two_steps)
-            previous_two = previous
-            previous = current
-
-        return previous
+        next_one = 0   # Cost from the last stone
+        next_two = None
+        
+        for i in range(n-1, -1, -1):
+            current = next_one + abs(heights[i] - heights[i + 1])
+            
+            if i+2 < n:
+            jump_two = abs(heights[i] - heights[i + 2]) + next_two
+            current = min(current, jump_two)
+    
+        next_two = next_one
+        next_one = current
+    
+    return next_one
 ```
-
-Update `previous_two` first so it keeps the old value of `previous` before `previous` is replaced with `current`.
 
 **Time:** `O(n)`  
 **Space:** `O(1)`
