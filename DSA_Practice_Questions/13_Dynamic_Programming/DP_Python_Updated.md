@@ -1315,7 +1315,7 @@ Space: O(target)
 
 Here, n = len(nums) and target = sum(nums) // 2.
 
-### 15. Partition a Set into Two Subsets with Minimum Absolute Sum Difference
+### ★ 15. Partition a Set into Two Subsets with Minimum Absolute Sum Difference
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/minimum-sum-partition3317/1)
 
@@ -1333,66 +1333,63 @@ Subset 2: [6, 5, 3, 7] → sum = 21
 Difference: |20 - 21| = 1
 ```
 
-We find the largest achievable subset sum at most total_sum // 2. This makes the two sums as close as possible.
+Formula: If the smaller subset sums to s, the other sums to total - s, so the difference is total - 2 \* s. To minimize it, find the largest subset sum that fits within total // 2.
 
 ```python
-solve(i, remaining) checks whether the first i + 1 elements can form remaining.
-
 class Solution:
-    def minDifference(self, nums):
-        total_sum = sum(nums)
-        half = total_sum // 2
+    def minDifference(self, arr: list[int]) -> int:
         memo = {}
+        n = len(arr)
+
+        total = sum(arr)  #Formula
+        target = sum(arr)//2
 
         def solve(i, remaining):
-            if remaining == 0:
-                return True
-            if i < 0:
-                return False
+            if i == n:
+                return 0
+
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = False
-            if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
+            take = float("-inf")
+            if arr[i] <= remaining:
+                take = solve(i + 1, remaining - arr[i]) + arr[i]
+            skip = solve(i + 1, remaining)
 
-            memo[(i, remaining)] = pick or skip
+            memo[(i, remaining)] = max(take, skip)
             return memo[(i, remaining)]
 
-        for s in range(half, -1, -1):
-            if solve(len(nums) - 1, s):
-                return total_sum - 2 * s
-```
+        smaller_sum = solve(0, target)    # Formula to solve this problem
+        return total - 2 * smaller_sum
 
-We check sums from half downward and return at the first achievable sum.
+```
 
 Time: O(n × (half + 1))
 Space: O(n × (half + 1) + n)
 
 ```python
-dp[i][s] tells us whether we can form sum s using the first i elements.
 class Solution:
-    def minDifference(self, nums):
-        total_sum = sum(nums)
-        half = total_sum // 2
-        n = len(nums)
-        dp = [[False] * (half + 1) for _ in range(n + 1)]
+    def minDifference(self, arr: list[int]) -> int:
+        n = len(arr)
+        total = sum(arr)
+        target = total // 2
+        dp = [[None] * (target + 1) for _ in range(n + 1)]
 
-        for i in range(n + 1):
-            dp[i][0] = True
+        for remaining in range(target + 1):
+            dp[n][remaining] = 0
 
-        for i in range(1, n + 1):
-            for s in range(1, half + 1):
-                skip = dp[i - 1][s]
-                pick = False
-                if nums[i - 1] <= s:
-                    pick = dp[i - 1][s - nums[i - 1]]
-                dp[i][s] = pick or skip
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target + 1):
+                take = float("-inf")
+                if arr[i] <= remaining:
+                    take = dp[i + 1][remaining - arr[i]] + arr[i]
 
-        for s in range(half, -1, -1):
-            if dp[n][s]:
-                return total_sum - 2 * s
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = max(take, skip)
+
+        smaller_sum = dp[0][target]
+        return total - 2 * smaller_sum
 ```
 
 Time: O(n × (half + 1))
@@ -1400,22 +1397,25 @@ Space: O(n × (half + 1))
 
 ```python
 class Solution:
-    def minDifference(self, nums):
-        total_sum = sum(nums)
-        half = total_sum // 2
-        dp = [False] * (half + 1)
-        dp[0] = True
+    def minDifference(self, arr: list[int]) -> int:
+        n = len(arr)
+        total = sum(arr)
+        target = total // 2
+        dp = [None] * (target + 1)
 
-        for num in nums:
-            for s in range(half, num - 1, -1):
-                dp[s] = dp[s] or dp[s - num]
+        for remaining in range(target + 1):
+            dp[remaining] = 0
 
-        for s in range(half, -1, -1):
-            if dp[s]:
-                return total_sum - 2 * s
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target, arr[i] - 1, -1):
+                take = dp[remaining - arr[i]] + arr[i]
+                skip = dp[remaining]
+
+                dp[remaining] = max(take, skip)
+
+        smaller_sum = dp[target]
+        return total - 2 * smaller_sum
 ```
-
-Iterate sums backward so each element is used at most once.
 
 Time: O(n × (half + 1))
 Space: O(half + 1)
@@ -1505,7 +1505,7 @@ class Solution:
         return dp[target]
 ```
 
-### 17. Count Partitions with Given Difference
+### ★ 17. Count Partitions with Given Difference
 
 Count all ways you can divide the array in two subsets such that sum(group1) - sum(group2) = d. Each element belongs to exactly one group. Array has non-negative integers.
 
