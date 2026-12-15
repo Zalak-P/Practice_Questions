@@ -1141,16 +1141,16 @@ In Knapsack, reaching the end means there’s 0 extra value to gain.
 if i == n:
 return 0
 
-In Count Subsets, reaching the end means you’ve finished building one candidate subset. 
+In Count Subsets, reaching the end means you’ve finished building one candidate subset.
 Return 1 if it hits the target, or 0 if it misses.  
 if i == n:
 return 1 if remaining == 0 else 0
 
 DP Table Rule:-
-dp = [[None] * (target + 1) for _ in range(n + 1)]
+dp = [[None] \* (target + 1) for \_ in range(n + 1)]
 
 for i in range()
-    for remaining in range()
+for remaining in range()
 
 ### 13. Subset Sum Equals Target
 
@@ -1170,17 +1170,17 @@ class Solution:
     def isSubsetSum(self, arr: list[int], sum: int) -> bool:
         memo = {}
         n = len(arr)
-        
+
         def solve(i, remaining):
             if i == n:
                 if remaining == 0:
                     return True
                 else:
                     return False
-                
+
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
-            
+
             take = False
             if arr[i] <= remaining:
                 take = solve(i + 1, remaining - arr[i])
@@ -1188,9 +1188,10 @@ class Solution:
 
             memo[(i, remaining)] = take or skip
             return memo[(i, remaining)]
-    
+
         return solve(0, sum)
 ```
+
 Time and Space: O(nx(sum+1)), O(nx(sum+1))
 
 ```python
@@ -1215,6 +1216,7 @@ class Solution:
 
         return dp[0][sum]
 ```
+
 Time and extra space O(n × (sum + 1)).
 
 ```python
@@ -1235,6 +1237,7 @@ class Solution:
 
         return dp[sum]
 ```
+
 Time: O(n × (sum + 1)), Space: O(sum+1)
 
 ### 14. Partition Equal Subset Sum — 416
@@ -1359,7 +1362,8 @@ Subset 2: [6, 5, 3, 7] → sum = 21
 Difference: |20 - 21| = 1
 ```
 
-Formula: If the smaller subset sums to s, the other sums to total - s, so the difference is total - 2 \* s. To minimize it, find the largest subset sum that fits within total // 2.
+Formula: target = sum//2.
+If the smaller subset sums to s, the other sums to total - s, so the difference is total - 2 \* s. To minimize it, find the largest subset sum that fits within total // 2.
 
 ```python
 class Solution:
@@ -1550,9 +1554,8 @@ Difference = 16 - 7 = 9
 ```
 
 **Core Trick**
-The formula is target = (sum(arr) - d) // 2. If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 \* s2 = total - d. So we count subsets that sum to s2.
-
-Count subsets that sum to target = (sum(arr) - d) // 2
+The formula is target = (sum(arr) - d) // 2.
+If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 \* s2 = total - d. So we count subsets that sum to s2.
 
 ```python
 class Solution:
