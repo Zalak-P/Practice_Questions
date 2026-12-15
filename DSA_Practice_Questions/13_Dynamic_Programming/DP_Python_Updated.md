@@ -1166,6 +1166,34 @@ Output: true
 ```
 
 ```python
+class Solution:
+    def isSubsetSum(self, arr: list[int], sum: int) -> bool:
+        memo = {}
+        n = len(arr)
+        
+        def solve(i, remaining):
+            if i == n:
+                if remaining == 0:
+                    return True
+                else:
+                    return False
+                
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+            
+            take = False
+            if arr[i] <= remaining:
+                take = solve(i + 1, remaining - arr[i])
+            skip = solve(i + 1, remaining)
+
+            memo[(i, remaining)] = take or skip
+            return memo[(i, remaining)]
+    
+        return solve(0, sum)
+```
+Time and Space: O(nx(target+1)), O(nx(target+1)) - target
+
+```python
 
 ```
 
@@ -1522,15 +1550,15 @@ class Solution:
 class Solution:
     def countPartitions(self, arr: list[int], d: int) -> int:
         n = len(arr)
-        difference = sum(arr) - d
 
+        difference = sum(arr) - d
         if difference < 0 or difference % 2 != 0:
             return 0
-
         target = difference // 2
         dp = [[None] * (target + 1) for _ in range(n + 1)]
 
         dp[n][0] = 1
+
         for remaining in range(1, target + 1):
             dp[n][remaining] = 0
 
@@ -1560,7 +1588,7 @@ class Solution:
             return 0
         target = difference // 2
         dp = [None] * (target + 1)
-        
+
         dp[0] = 1
         for remaining in range(1, target + 1):
             dp[remaining] = 0
