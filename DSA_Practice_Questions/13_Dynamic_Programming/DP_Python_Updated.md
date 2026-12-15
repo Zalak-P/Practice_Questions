@@ -1136,18 +1136,24 @@ class Solution:
 ## Subsequence DP — Subset Sum, 0/1 Knapsack, Take-Skip Problems
 
 **RULE:**
-Base Case Rule:-
-In Knapsack, reaching the end means there’s 0 extra value to gain.
-if i == n:
-return 0
+
+Take or Skip
+
+1. Base Case Rule:-
+   In Knapsack, reaching the end means there’s 0 extra value to gain.
+   if i == n:
+   return 0
 
 In Count Subsets, reaching the end means you’ve finished building one candidate subset.
 Return 1 if it hits the target, or 0 if it misses.  
 if i == n:
-return 1 if remaining == 0 else 0
+    return 1 if remaining == 0 else 0
 
-DP Table Rule:-
-dp = [[None] \* (target + 1) for \_ in range(n + 1)]
+2. If count all ways problem -> take + skip
+   If anything else max, min then max(take, skip), min(take, skip), return take or skip
+
+3. DP Table Rule:-
+   dp = [[None] \* (target + 1) for \_ in range(n + 1)]
 
 for i in range()
 for remaining in range()
