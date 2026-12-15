@@ -1191,11 +1191,51 @@ class Solution:
     
         return solve(0, sum)
 ```
-Time and Space: O(nx(target+1)), O(nx(target+1)) - target
+Time and Space: O(nx(sum+1)), O(nx(sum+1))
 
 ```python
+class Solution:
+    def isSubsetSum(self, arr: list[int], sum: int) -> bool:
+        n = len(arr)
+        dp = [[None] * (sum + 1) for _ in range(n + 1)]
 
+        dp[n][0] = True
+        for remaining in range(1, sum + 1):
+            dp[n][remaining] = False
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(sum + 1):
+                take = False
+                if arr[i] <= remaining:
+                    take = dp[i + 1][remaining - arr[i]]
+
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = take or skip
+
+        return dp[0][sum]
 ```
+Time and extra space O(n × (sum + 1)).
+
+```python
+class Solution:
+    def isSubsetSum(self, arr: list[int], sum: int) -> bool:
+        dp = [None] * (sum + 1)
+
+        dp[0] = True
+        for remaining in range(1, sum + 1):
+            dp[remaining] = False
+
+        for i in range(len(arr) - 1, -1, -1):
+            for remaining in range(sum, arr[i] - 1, -1):
+                take = dp[remaining - arr[i]]
+                skip = dp[remaining]
+
+                dp[remaining] = take or skip
+
+        return dp[sum]
+```
+Time: O(n × (sum + 1)), Space: O(sum+1)
 
 ### 14. Partition Equal Subset Sum — 416
 
