@@ -1141,9 +1141,16 @@ In Knapsack, reaching the end means there’s 0 extra value to gain.
 if i == n:
 return 0
 
-In Count Subsets, reaching the end means you’ve finished building one candidate subset. Return 1 if it hits the target, or 0 if it misses.  
+In Count Subsets, reaching the end means you’ve finished building one candidate subset. 
+Return 1 if it hits the target, or 0 if it misses.  
 if i == n:
 return 1 if remaining == 0 else 0
+
+DP Table Rule:-
+dp = [[None] * (target + 1) for _ in range(n + 1)]
+
+for i in range()
+    for remaining in range()
 
 ### 13. Subset Sum Equals Target
 
@@ -1547,14 +1554,13 @@ class Solution:
 class Solution:
     def countPartitions(self, arr: list[int], d: int) -> int:
         n = len(arr)
-        difference = sum(arr) - d
 
+        difference = sum(arr) - d
         if difference < 0 or difference % 2 != 0:
             return 0
-
         target = difference // 2
         dp = [None] * (target + 1)
-
+        
         dp[0] = 1
         for remaining in range(1, target + 1):
             dp[remaining] = 0
@@ -1628,7 +1634,7 @@ class Solution:
 class Solution:
     def knapsack(self, W: int, val: list[int], wt: list[int]) -> int:
         n = len(val)
-        dp = [[None] * (W + 1) for _ in range(n + 1)]
+        dp = [[None] * (W + 1) for _ in range(n + 1)]     # DP table is diff: W is col, arr is row (W x n)
         dp[n] = [0] * (W + 1)
 
         for i in range(n - 1, -1, -1):
@@ -1651,7 +1657,7 @@ class Solution:
 class Solution:
     def knapsack(self, W: int, val: list[int], wt: list[int]) -> int:
         n = len(val)
-        dp = [0] * (W + 1)
+        dp = [0] * (W + 1)  # same here, (W+1)
 
         for i in range(n - 1, -1, -1):
             for remaining in range(W, wt[i] - 1, -1):
