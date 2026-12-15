@@ -1133,7 +1133,7 @@ class Solution:
 - **Time:**
 - **Space:**
 
-## Subsequence DP — Subset Sum, 0/1 Knapsack, Take-Skip Problems
+## Take-Skip Problems: Subset Sum, 0/1 Knapsack
 
 **RULE:**
 
@@ -1147,7 +1147,7 @@ Take or Skip
 In Count Subsets, reaching the end means you’ve finished building one candidate subset.
 Return 1 if it hits the target, or 0 if it misses.  
 if i == n:
-    return 1 if remaining == 0 else 0
+return 1 if remaining == 0 else 0
 
 2. If count all ways problem -> take + skip
    If anything else max, min then max(take, skip), min(take, skip), return take or skip
@@ -1560,8 +1560,11 @@ Difference = 16 - 7 = 9
 ```
 
 **Core Trick**
-The formula is target = (sum(arr) - d) // 2.
-If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 \* s2 = total - d. So we count subsets that sum to s2.
+
+1. The formula is target = (sum(arr) - d) // 2.
+   If s1 + s2 = total and s1 - s2 = d, subtracting the second equation from the first gives 2 \* s2 = total - d. So we count subsets that sum to s2.
+
+2. if difference < 0 or difference % 2 != 0: # For a valid partition, difference % 2 must equal 0
 
 ```python
 class Solution:
@@ -2228,8 +2231,6 @@ Iterate capacity **forward** so the current item can build on an earlier update 
 
 Given a rod of length `n` and an array `price`, where `price[i]` is the selling price of a piece of length `i + 1`, return the **maximum revenue**.
 
-You can use the same piece length **unlimited times**. The chosen pieces must use the **entire rod**. You can also sell the rod whole.
-
 **Input/Output**
 
 ```plaintext
@@ -2237,114 +2238,96 @@ Input: price = [2, 5, 7, 8, 10, 13, 17], n = 7
 Output: 17
 ```
 
-**One optimal cutting**
-
-```plaintext
-Piece lengths: [2, 2, 3] → total length = 7
-Piece prices:  [5, 5, 7] → total revenue = 17
+```text
+Temp Note to understand both base cases.
+- solve(0, 0) returns 0. You used up the rod, so there’s no extra money to earn. The earlier calls already add the prices of the pieces you cut.
+- solve(5, 4) returns -inf. You still have 4 units of rod, but i == n means you’ve run out of piece lengths to try. This branch can’t finish the rod, so max() discards it.
 ```
-
-Selling the uncut rod also earns `17`.
-
-| Unbounded Knapsack | Rod Cutting                                |
-| ------------------ | ------------------------------------------ |
-| Item weight        | Piece length `i + 1`                       |
-| Item value         | Piece price `price[i]`                     |
-| Capacity           | Rod length `n`, which must be used in full |
-| Reuse an item      | Cut another piece of the same length       |
-
-For each piece length, **skip** it and consider the next shorter length, or **pick** it, add its price, and keep that length available for the rest of the rod. Take **`max(pick, skip)`**.
-
-`solve(i, remaining)` returns the maximum revenue for exactly `remaining` units of rod using piece lengths `1` through `i + 1`.
 
 ```python
 class Solution:
-    def cutRod(self, price):
+    def cutRod(self, price: list[int]) -> int:
         n = len(price)
         memo = {}
 
         def solve(i, remaining):
             if remaining == 0:
                 return 0
-            if i == 0:
-                return remaining * price[0]
+
+            if i == n:
+                return float("-inf")
 
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = float("-inf")
             length = i + 1
-            if length <= remaining:
-                pick = price[i] + solve(i, remaining - length)
 
-            memo[(i, remaining)] = max(pick, skip)
+            take = float("-inf")
+            if length <= remaining:
+                take = solve(i, remaining - length) + price[i]
+
+            skip = solve(i + 1, remaining)
+
+            memo[(i, remaining)] = max(take, skip)
             return memo[(i, remaining)]
 
-        return solve(n - 1, n)
+        return solve(0, n)
 ```
 
-When `i == 0`, only pieces of length `1` are available. Using the entire remaining rod requires exactly `remaining` such pieces, for a revenue of `remaining * price[0]`.
-
-**Time:** O(n²)  
+**Time:** O(n²)
 **Space:** O(n²)
-
-`dp[i][remaining]` stores the maximum revenue for exactly `remaining` units using piece lengths `1` through `i + 1`.
 
 ```python
 class Solution:
-    def cutRod(self, price):
+    def cutRod(self, price: list[int]) -> int:
         n = len(price)
-        if n == 0:
-            return 0
+        dp = [[None] * (n + 1) for _ in range(n + 1)]
 
-        dp = [[None] *  (n + 1) for _ in range(n)]
+        for i in range(n + 1):
+            dp[i][0] = 0
 
-        for remaining in range(n + 1):
-            dp[0][remaining] = remaining * price[0]
+        for remaining in range(1, n + 1):
+            dp[n][remaining] = float("-inf")
 
-        for i in range(1, n):
+        for i in range(n - 1, -1, -1):
             length = i + 1
 
-            for remaining in range(n + 1):
-                skip = dp[i - 1][remaining]
-                pick = float("-inf")
+            for remaining in range(1, n + 1):
+                take = float("-inf")
                 if length <= remaining:
-                    pick = price[i] + dp[i][remaining - length]
+                    take = dp[i][remaining - length] + price[i]
+                skip = dp[i + 1][remaining]
 
-                dp[i][remaining] = max(pick, skip)
+                dp[i][remaining] = max(take, skip)
 
-        return dp[n - 1][n]
+        return dp[0][n]
 ```
-
-Picking reads from the **current row** because the best cut for `remaining - length` can already include the current piece length.
-
-**Time:** O(n²)  
-**Space:** O(n²)
-
-`dp[remaining]` stores the maximum revenue for exactly `remaining` units using the piece lengths processed so far.
 
 ```python
 class Solution:
-    def cutRod(self, price):
+    def cutRod(self, price: list[int]) -> int:
         n = len(price)
-        if n == 0:
-            return 0
+        dp = [[None] * (n + 1) for _ in range(n + 1)]
 
-        dp = [remaining * price[0] for remaining in range(n + 1)]
+        for i in range(n + 1):
+            dp[i][0] = 0
 
-        for i in range(1, n):
+        for remaining in range(1, n + 1):
+            dp[n][remaining] = float("-inf")
+
+        for i in range(n - 1, -1, -1):
             length = i + 1
 
-            for remaining in range(length, n + 1):
-                skip = dp[remaining]
-                pick = price[i] + dp[remaining - length]
-                dp[remaining] = max(pick, skip)
+            for remaining in range(1, n + 1):
+                take = float("-inf")
+                if length <= remaining:
+                    take = dp[i][remaining - length] + price[i]
+                skip = dp[i + 1][remaining]
 
-        return dp[n]
+                dp[i][remaining] = max(take, skip)
+
+        return dp[0][n]
 ```
-
-Iterate lengths **forward** so `dp[remaining - length]` can already include the current piece length. For example, while processing length `2`, the update for a rod of length `4` can use `dp[2]` to sell two pieces of length `2` for `10`.
 
 **Time:** O(n²)  
 **Space:** O(n)
@@ -2372,8 +2355,6 @@ Compare the last characters of the two prefixes.
 - **Mismatch.** Try skipping the last character of `text1` or the last character of `text2`. Keep the larger result.
 
 In the complexities below, `m = len(text1)` and `n = len(text2)`.
-
-`solve(i, j)` returns the LCS length for `text1[0..i]` and `text2[0..j]`, with both endpoints included.
 
 ```python
 class Solution:
