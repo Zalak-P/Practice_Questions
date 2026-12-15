@@ -1754,11 +1754,14 @@ class Solution:
 
 ## Subsequence DP — Coin Change, Target Sum, and Unbounded Choices
 
+**RULE**
+
+1. take(i, remaining)
+   skip(i+1, remaining)
+
 ### 19. Minimum Coins — 322
 
-Given positive coin denominations and an `amount`, return the **minimum number of coins** needed to make that amount.
-
-You can use each denomination **unlimited times**. Return `-1` if the amount cannot be formed. An amount of `0` requires `0` coins.
+Given positive coin denominations and an `amount`, return the **minimum number of coins** needed to make that amount. You can use each denomination **unlimited times**. Return `-1` if the amount cannot be formed. An amount of `0` requires `0` coins.
 
 **Input/Output**
 
@@ -1766,109 +1769,6 @@ You can use each denomination **unlimited times**. Return `-1` if the amount can
 Input: coins = [1, 2, 5, 7, 10, 12, 15], amount = 29
 Output: 3
 ```
-
-**One optimal selection**
-
-```plaintext
-Coins used: [15, 12, 2]
-Total: 29
-```
-
-For each denomination, we have two choices.
-
-- **Skip.** Move to the previous denomination with the same remaining amount.
-- **Pick.** Use one coin, subtract its value from the remaining amount, and **stay at the same index** so that denomination can be used again.
-
-Take **`min(pick, skip)`**. Use infinity to represent an amount that cannot be formed.
-
-`solve(i, remaining)` returns the minimum number of coins needed to form `remaining` using denominations at indices `0` through `i`.
-
-```python
-class Solution:
-    def coinChange(self, coins, amount):
-        memo = {}
-        impossible = float("inf")
-
-        def solve(i, remaining):
-            if remaining == 0:
-                return 0
-            if i < 0:
-                return impossible
-
-            if (i, remaining) in memo:
-                return memo[(i, remaining)]
-
-            skip = solve(i - 1, remaining)
-            pick = impossible
-            if coins[i] <= remaining:
-                pick = 1 + solve(i, remaining - coins[i])
-
-            memo[(i, remaining)] = min(pick, skip)
-            return memo[(i, remaining)]
-
-        answer = solve(len(coins) - 1, amount)
-        return -1 if answer == impossible else answer
-```
-
-In `1 + solve(i, remaining - coins[i])`, the `1` counts the coin just used. Keeping `i` lets the next call use the same denomination again.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(n × (amount + 1) + n + amount)
-
-`dp[i][total]` stores the minimum number of coins needed to form `total` using the first `i` denominations.
-
-```python
-class Solution:
-    def coinChange(self, coins, amount):
-        n = len(coins)
-        impossible = float("inf")
-        dp = [[impossible] * (amount + 1) for _ in range(n + 1)]
-
-        for i in range(n + 1):
-            dp[i][0] = 0
-
-        for i in range(1, n + 1):
-            coin = coins[i - 1]
-
-            for total in range(1, amount + 1):
-                skip = dp[i - 1][total]
-                pick = impossible
-                if coin <= total:
-                    pick = 1 + dp[i][total - coin]
-
-                dp[i][total] = min(pick, skip)
-
-        answer = dp[n][amount]
-        return -1 if answer == impossible else answer
-```
-
-Picking reads from the **current row**, `dp[i]`. Because `total - coin` is smaller than `total`, that entry has already been computed and can include the current denomination.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(n × (amount + 1))
-
-`dp[total]` stores the minimum number of coins needed to form `total` using the denominations processed so far.
-
-```python
-class Solution:
-    def coinChange(self, coins, amount):
-        impossible = float("inf")
-        dp = [impossible] * (amount + 1)
-        dp[0] = 0
-
-        for coin in coins:
-            for total in range(coin, amount + 1):
-                skip = dp[total]
-                pick = 1 + dp[total - coin]
-                dp[total] = min(pick, skip)
-
-        return -1 if dp[amount] == impossible else dp[amount]
-```
-
-Iterate totals **forward** so `dp[total - coin]` can already include the current coin. For example, when processing coin `5`, the update for `10` can use the updated `dp[5]` to form `10` with two `5` coins.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(amount + 1)
 
 ### 20. Target Sum — 494
 
@@ -1883,125 +1783,6 @@ Input: nums = [1, 2, 2, 3, 4, 5, 6], target = 9
 Output: 7
 ```
 
-**One valid expression**
-
-```plaintext
-+1 -2 -2 -3 +4 +5 +6 = 9
-```
-
-**Reduce to Count Subsets with Sum K**
-
-Let `positive` be the sum of the elements assigned `+` and `negative` be the sum of the original values of the elements assigned `-`.
-
-```plaintext
-positive + negative = total_sum
-positive - negative = target
-
-2 × negative = total_sum - target
-```
-
-Count subsets with sum **`subset_target = (total_sum - target) // 2`**. Every element in the chosen subset receives `-`, and every remaining element receives `+`.
-
-Here, `total_sum = 23`, so `subset_target = (23 - 9) // 2 = 7`. As in **Problem 16**, there are seven subsets with that sum.
-
-Return `0` if `abs(target) > total_sum` or if `total_sum - target` is odd.
-
-`solve(i, remaining)` counts subsets using indices `0` through `i` that sum to `remaining`.
-
-```python
-class Solution:
-    def findTargetSumWays(self, nums, target):
-        total_sum = sum(nums)
-        difference = total_sum - target
-        if abs(target) > total_sum or difference % 2 != 0:
-            return 0
-
-        subset_target = difference // 2
-        memo = {}
-
-        def solve(i, remaining):
-            if i < 0:
-                return 1 if remaining == 0 else 0
-
-            if (i, remaining) in memo:
-                return memo[(i, remaining)]
-
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
-
-            memo[(i, remaining)] = pick + skip
-            return memo[(i, remaining)]
-
-        return solve(len(nums) - 1, subset_target)
-```
-
-The base case waits until `i < 0`. Even when `remaining` reaches `0`, any unprocessed zeros still contribute two sign choices.
-
-**Time:** O(n × (subset_target + 1))  
-**Space:** O(n × (subset_target + 1) + n)
-
-`dp[i][total]` counts subsets using the first `i` elements that sum to `total`.
-
-```python
-class Solution:
-    def findTargetSumWays(self, nums, target):
-        total_sum = sum(nums)
-        difference = total_sum - target
-        if abs(target) > total_sum or difference % 2 != 0:
-            return 0
-
-        subset_target = difference // 2
-        n = len(nums)
-        dp = [[None] *  (subset_target + 1) for _ in range(n + 1)]
-        dp[0][0] = 1
-
-        for i in range(1, n + 1):
-            num = nums[i - 1]
-
-            for total in range(subset_target + 1):
-                skip = dp[i - 1][total]
-                pick = 0
-                if num <= total:
-                    pick = dp[i - 1][total - num]
-
-                dp[i][total] = pick + skip
-
-        return dp[n][subset_target]
-```
-
-`dp[0][0] = 1` counts the empty subset. Starting the inner loop at `0` lets zeros contribute to the count for sum `0`.
-
-**Time:** O(n × (subset_target + 1))  
-**Space:** O(n × (subset_target + 1))
-
-`dp[total]` counts subsets that sum to `total` using the elements processed so far.
-
-```python
-class Solution:
-    def findTargetSumWays(self, nums, target):
-        total_sum = sum(nums)
-        difference = total_sum - target
-        if abs(target) > total_sum or difference % 2 != 0:
-            return 0
-
-        subset_target = difference // 2
-        dp = [None] *  (subset_target + 1)
-        dp[0] = 1
-
-        for num in nums:
-            for total in range(subset_target, num - 1, -1):
-                dp[total] += dp[total - num]
-
-        return dp[subset_target]
-```
-
-Iterate totals **backward** so each element is used at most once. When `num = 0`, each count doubles because `+0` and `-0` produce distinct expressions.
-
-**Time:** O(n × (subset_target + 1))  
-**Space:** O(subset_target + 1)
-
 ### 21. Coin Change II — 518
 
 Given distinct positive coin denominations and an `amount`, return the **number of combinations** that make that amount.
@@ -2015,110 +1796,11 @@ Input: coins = [1, 2, 3, 5, 7, 8, 10], amount = 12
 Output: 41
 ```
 
-**Some valid combinations**
+### 22. Knapsack With Duplicates/ Unbounded Knapsack
 
-```plaintext
-[10, 2]
-[10, 1, 1]
-[8, 3, 1]
-[7, 5]
-[5, 5, 2]
-```
+Given item weights, item values, and a bag capacity, return the **maximum total value** you can carry without exceeding the capacity. Each item has a positive weight, and each item type can be picked **unlimited times**.
 
-For each denomination, we have two choices.
-
-- **Skip.** Move to the previous denomination with the same remaining amount.
-- **Pick.** Use one coin, subtract its value from the remaining amount, and stay at the same index so it can be used again.
-
-Add the counts with **`pick + skip`**.
-
-`solve(i, remaining)` counts combinations that form `remaining` using denominations at indices `0` through `i`.
-
-```python
-class Solution:
-    def change(self, amount, coins):
-        memo = {}
-
-        def solve(i, remaining):
-            if remaining == 0:
-                return 1
-            if i < 0:
-                return 0
-
-            if (i, remaining) in memo:
-                return memo[(i, remaining)]
-
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if coins[i] <= remaining:
-                pick = solve(i, remaining - coins[i])
-
-            memo[(i, remaining)] = pick + skip
-            return memo[(i, remaining)]
-
-        return solve(len(coins) - 1, amount)
-```
-
-When `remaining == 0`, the coins picked so far form **one valid combination**. Once we skip a denomination, that branch can only use denominations at lower indices. This fixed order counts each combination once.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(n × (amount + 1) + n + amount)
-
-`dp[i][total]` counts combinations that form `total` using the first `i` denominations.
-
-```python
-class Solution:
-    def change(self, amount, coins):
-        n = len(coins)
-        dp = [[None] *  (amount + 1) for _ in range(n + 1)]
-
-        for i in range(n + 1):
-            dp[i][0] = 1
-
-        for i in range(1, n + 1):
-            coin = coins[i - 1]
-
-            for total in range(1, amount + 1):
-                skip = dp[i - 1][total]
-                pick = 0
-                if coin <= total:
-                    pick = dp[i][total - coin]
-
-                dp[i][total] = pick + skip
-
-        return dp[n][amount]
-```
-
-Picking reads from the **current row** because `dp[i][total - coin]` can already include the current denomination.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(n × (amount + 1))
-
-`dp[total]` counts combinations that form `total` using the denominations processed so far.
-
-```python
-class Solution:
-    def change(self, amount, coins):
-        dp = [None] *  (amount + 1)
-        dp[0] = 1
-
-        for coin in coins:
-            for total in range(coin, amount + 1):
-                dp[total] += dp[total - coin]
-
-        return dp[amount]
-```
-
-Keep **coins in the outer loop** so each combination is counted in a fixed denomination order. Iterate totals **forward** so `dp[total - coin]` can already include the current coin, allowing repeated use.
-
-**Time:** O(n × (amount + 1))  
-**Space:** O(amount + 1)
-
-### 22. Unbounded Knapsack
-
-Given item weights, item values, and a bag capacity, return the **maximum total value** you can carry without exceeding the capacity.
-
-Each item has a positive weight, and each item type can be picked **unlimited times**.
+[GFG](https://www.geeksforgeeks.org/problems/knapsack-with-duplicate-items4201/1)
 
 **Input/Output**
 
@@ -2131,105 +1813,77 @@ capacity = 15
 Output: 42
 ```
 
-**One optimal selection**
-
-```plaintext
-Selected weights: [5, 5, 5]    → total weight = 15
-Selected values:  [14, 14, 14] → total value = 42
-```
-
-For each item type, we have two choices.
-
-- **Skip.** Move to the previous item type with the same remaining capacity.
-- **Pick.** If the item fits, add its value, subtract its weight from the remaining capacity, and **stay at the same index** so it can be picked again.
-
-Take **`max(pick, skip)`** to get the best total value.
-
-`solve(i, remaining)` returns the maximum value using item types at indices `0` through `i` with `remaining` capacity.
-
 ```python
 class Solution:
-    def unboundedKnapsack(self, weights, values, capacity):
+    def knapSack(self, val: list[int], wt: list[int], capacity: int) -> int:
+        n = len(val)
         memo = {}
 
         def solve(i, remaining):
-            if i < 0 or remaining == 0:
+            if i == n:
                 return 0
 
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = 0
-            if weights[i] <= remaining:
-                pick = values[i] + solve(i, remaining - weights[i])
+            take = float("-inf")
+            if wt[i] <= remaining:
+                take = solve(i, remaining - wt[i]) + val[i]
+            skip = solve(i + 1, remaining)
 
-            memo[(i, remaining)] = max(pick, skip)
+            memo[(i, remaining)] = max(take, skip)
             return memo[(i, remaining)]
 
-        return solve(len(weights) - 1, capacity)
+        return solve(0, capacity)
 ```
-
-The pick call keeps `i`, so the next call can pick another copy of the same item.
-
-**Time:** O(n × (capacity + 1))  
-**Space:** O(n × (capacity + 1) + n + capacity)
-
-`dp[i][cap]` stores the maximum value using the first `i` item types with capacity `cap`.
 
 ```python
 class Solution:
-    def unboundedKnapsack(self, weights, values, capacity):
-        n = len(weights)
-        dp = [[None] *  (capacity + 1) for _ in range(n + 1)]
+    def knapSack(self, val: list[int], wt: list[int], capacity: int) -> int:
+        n = len(val)
+        dp = [[None] * (capacity + 1) for _ in range(n + 1)]    # DP table - capacity will be col0
 
-        for i in range(1, n + 1):
-            weight = weights[i - 1]
-            value = values[i - 1]
+        # With no items left, the extra value is 0 at every capacity. Base case.
+        for remaining in range(capacity + 1):
+            dp[n][remaining] = 0
 
-            for cap in range(capacity + 1):
-                skip = dp[i - 1][cap]
-                pick = 0
-                if weight <= cap:
-                    pick = value + dp[i][cap - weight]
+        for i in range(n - 1, -1, -1):
+            for remaining in range(capacity + 1):
+                take = float("-inf")
+                if wt[i] <= remaining:
+                    take = dp[i][remaining - wt[i]] + val[i]
 
-                dp[i][cap] = max(pick, skip)
+                skip = dp[i + 1][remaining]
 
-        return dp[n][capacity]
+                dp[i][remaining] = max(take, skip)
+
+        return dp[0][capacity]
 ```
-
-Picking reads from the **current row**, `dp[i]`, because the best value at `cap - weight` can already include the current item type.
-
-**Time:** O(n × (capacity + 1))  
-**Space:** O(n × (capacity + 1))
-
-`dp[cap]` stores the maximum value for capacity `cap` using the item types processed so far.
 
 ```python
 class Solution:
-    def unboundedKnapsack(self, weights, values, capacity):
-        dp = [None] *  (capacity + 1)
+    def knapSack(self, val: list[int], wt: list[int], capacity: int) -> int:
+        n = len(val)
+        dp = [None] * (capacity + 1)
 
-        for i in range(len(weights)):
-            weight = weights[i]
-            value = values[i]
+        for remaining in range(capacity + 1):
+            dp[remaining] = 0
 
-            for cap in range(weight, capacity + 1):
-                skip = dp[cap]
-                pick = value + dp[cap - weight]
-                dp[cap] = max(pick, skip)
+        for i in range(n - 1, -1, -1):
+            for remaining in range(wt[i], capacity + 1):
+                take = dp[remaining - wt[i]] + val[i]
+                skip = dp[remaining]
+
+                dp[remaining] = max(take, skip)
 
         return dp[capacity]
 ```
 
-Iterate capacity **forward** so the current item can build on an earlier update from the same pass. For the item with weight `5` and value `14`, the update at capacity `10` can use `dp[5]` to get `28`, and the update at capacity `15` can use `dp[10]` to get `42`.
-
-**Time:** O(n × (capacity + 1))  
-**Space:** O(capacity + 1)
-
 ### 23. Rod Cutting Problem
 
 Given a rod of length `n` and an array `price`, where `price[i]` is the selling price of a piece of length `i + 1`, return the **maximum revenue**.
+
+[GFG](https://www.geeksforgeeks.org/problems/rod-cutting0840/1)
 
 **Input/Output**
 
