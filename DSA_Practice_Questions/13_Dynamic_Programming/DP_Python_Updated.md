@@ -1159,151 +1159,102 @@ Output: true
 ```
 
 ```python
-class Solution:
-    def isSubsetSum(self, nums, target):
-        memo = {}
 
-        def solve(i, remaining):
-            if remaining == 0:
-                return True
-            if i < 0:
-                return False
-            if (i, remaining) in memo:
-                return memo[(i, remaining)]
-
-            skip = solve(i - 1, remaining)
-            pick = False
-            if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
-
-            memo[(i, remaining)] = pick or skip
-            return memo[(i, remaining)]
-
-        return solve(len(nums) - 1, target)
 ```
-
-```python
-class Solution:
-    def isSubsetSum(self, nums, target):
-        n = len(nums)
-        dp = [[False] * (target + 1) for _ in range(n + 1)]
-
-        for i in range(n + 1):
-            dp[i][0] = True
-
-        for i in range(1, n + 1):
-            for total in range(1, target + 1):
-                skip = dp[i - 1][total]
-                pick = False
-                if nums[i - 1] <= total:
-                    pick = dp[i - 1][total - nums[i - 1]]
-                dp[i][total] = pick or skip
-
-        return dp[n][target]
-```
-
-```python
-class Solution:
-    def isSubsetSum(self, nums, target):
-        dp = [False] * (target + 1)
-        dp[0] = True
-
-        for num in nums:
-            for total in range(target, num - 1, -1):
-                dp[total] = dp[total] or dp[total - num]
-
-        return dp[target]
-```
-
-We iterate totals backward so the current element is used at most once.
-
-Time: O(n × target)
-Space: O(target)
 
 ### 14. Partition Equal Subset Sum — 416
 
 [LeetCode/GFG Link](https://leetcode.com/problems/partition-equal-subset-sum/)
 
-Given an array of positive integers, return True if you can divide it into two subsets with equal sums. Every element must belong to one subset.
+Given an array of positive integers, return **True** if you can divide it into two subsets with equal sums. Every element must belong to one subset.
 
 **Input/Output**
 
 ```text
 Input: nums = [1, 5, 11, 5, 2, 4, 4]
 Output: True
-
-Subset 1: [11, 5]          → sum = 16
-Subset 2: [1, 5, 2, 4, 4] → sum = 16
 ```
 
 ```python
 class Solution:
-    def canPartition(self, nums):
-        total_sum = sum(nums)
-        if total_sum % 2 != 0:
+    def canPartition(self, nums: list[int]) -> bool:
+        memo = {}
+        n = len(nums)
+
+        total = sum(nums)
+        target = total // 2
+        if total % 2 != 0:    # Formula: If total is odd, return False
             return False
 
-        target = total_sum // 2
-        memo = {}
-
         def solve(i, remaining):
-            if remaining == 0:
-                return True
-            if i < 0:
-                return False
+            if i == n:
+                return remaining == 0
+
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            skip = solve(i - 1, remaining)
-            pick = False
+            take = False   # take or skip
             if nums[i] <= remaining:
-                pick = solve(i - 1, remaining - nums[i])
+                take = solve(i + 1, remaining - nums[i])
+            skip = solve(i + 1, remaining)
 
-            memo[(i, remaining)] = pick or skip
+            memo[(i, remaining)] = take or skip    # storing TRUE or FALSE
             return memo[(i, remaining)]
 
-        return solve(len(nums) - 1, target)
+        return solve(0, target)
 ```
 
 ```python
 class Solution:
-    def canPartition(self, nums):
-        total_sum = sum(nums)
-        if total_sum % 2 != 0:
-            return False
-
-        target = total_sum // 2
+    def canPartition(self, nums: list[int]) -> bool:
         n = len(nums)
-        dp = [[False] * (target + 1) for _ in range(n + 1)]
 
-        for i in range(n + 1):
-            dp[i][0] = True
+        total = sum(nums)
+        if total % 2 != 0:
+            return False
+        target = total // 2
 
-        for i in range(1, n + 1):
-            for total in range(1, target + 1):
-                skip = dp[i - 1][total]
-                pick = False
-                if nums[i - 1] <= total:
-                    pick = dp[i - 1][total - nums[i - 1]]
-                dp[i][total] = pick or skip
+        dp = [[None] * (target + 1) for _ in range(n + 1)]   # only need half DP
 
-        return dp[n][target]
+        dp[n][0] = True
+        for remaining in range(1, target + 1):
+            dp[n][remaining] = False
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target + 1):
+                take = False
+                if nums[i] <= remaining:
+                    take = dp[i + 1][remaining - nums[i]]
+
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = take or skip
+
+        return dp[0][target]
 ```
 
 ```python
 class Solution:
-    def canPartition(self, nums):
-        total_sum = sum(nums)
-        if total_sum % 2 != 0:
-            return False
-
-        target = total_sum // 2
-        dp = [False] * (target + 1)
+    def canPartition(self, nums: list[int]) -> bool:
+        n = len(nums)
         dp[0] = True
 
-        for num in nums:
-            for total in range(target, num - 1, -1):
-                dp[total] = dp[total] or dp[total - num]
+        total = sum(nums)
+        target = total // 2
+        if total % 2 != 0:
+            return False
+
+        dp = [None] * (target + 1)   # only need half DP
+
+        for remaining in range(1, target + 1):
+            dp[remaining] = False
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(target, nums[i] - 1, -1):
+                take = dp[remaining - nums[i]]
+                skip = dp[remaining]
+
+                dp[remaining] = take or skip
 
         return dp[target]
 ```
@@ -1559,8 +1510,6 @@ class Solution:
 
 **Time:** O(n × (target + 1))  
 **Space:** O(n × (target + 1) + n)
-
-`dp[i][total]` counts the subsets using the first `i` elements that sum to `total`.
 
 ```python
 class Solution:
