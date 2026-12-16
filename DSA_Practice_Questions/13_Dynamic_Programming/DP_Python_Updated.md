@@ -1789,11 +1789,82 @@ Given distinct positive coin denominations and an `amount`, return the **number 
 
 Each denomination can be used **unlimited times**. `[2, 5]` and `[5, 2]` count as the same combination. There is one way to make amount `0`, using no coins.
 
+[Leetcode](https://leetcode.com/problems/coin-change-ii/)
 **Input/Output**
 
 ```plaintext
 Input: coins = [1, 2, 3, 5, 7, 8, 10], amount = 12
 Output: 41
+```
+
+```python
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        n = len(coins)
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return 1
+            if i == n:
+                return 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            take = 0
+            if coins[i] <= remaining:
+                take = solve(i, remaining - coins[i])
+            skip = solve(i + 1, remaining)
+            memo[(i, remaining)] = take + skip
+            return memo[(i, remaining)]
+
+        return solve(0, amount)
+```
+
+```python
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        n = len(coins)
+        dp = [[None] * (amount + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = 1
+
+        for remaining in range(1, amount + 1):
+            dp[n][remaining] = 0
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(1, amount + 1):
+                take = 0
+                if coins[i] <= remaining:
+                    take = dp[i][remaining - coins[i]]
+
+                skip = dp[i + 1][remaining]
+
+                dp[i][remaining] = take + skip
+
+        return dp[0][amount]
+```
+
+```python
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        n = len(coins)
+        dp = [None] * (amount + 1)
+
+        dp[0] = 1
+        for remaining in range(1, amount + 1):
+            dp[remaining] = 0
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(coins[i], amount + 1):
+                take = dp[remaining - coins[i]]
+                skip = dp[remaining]
+
+                dp[remaining] = take + skip
+
+        return dp[amount]
 ```
 
 ### 22. Knapsack With Duplicates/ Unbounded Knapsack
@@ -1881,7 +1952,7 @@ class Solution:
 
 ### 23. Rod Cutting Problem
 
-Given a rod of length `n` and an array `price`, where `price[i]` is the selling price of a piece of length `i + 1`, return the **maximum revenue**.
+Given a rod of length n inches and an array price[], where price[i] denotes the value of a piece of length i (1-based Index). Determine the maximum value obtainable by cutting up the rod and selling the pieces.
 
 [GFG](https://www.geeksforgeeks.org/problems/rod-cutting0840/1)
 
@@ -1914,7 +1985,7 @@ class Solution:
             if (i, remaining) in memo:
                 return memo[(i, remaining)]
 
-            length = i + 1
+            length = i + 1  # i + 1 gives you the piece length because i is a zero-based index.
 
             take = float("-inf")
             if length <= remaining:
