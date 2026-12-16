@@ -2230,9 +2230,9 @@ class Solution:
 
 ### 24. Longest Common Subsequence — 1143
 
-Given two strings, return the **length of their longest common subsequence (LCS)**.
+Given two strings, return the **length** of their longest common subsequence (LCS). A subsequence keeps the characters in their original order. You can skip characters between them.
 
-A subsequence keeps the characters in their original order. You can skip characters between them.
+[LC](https://leetcode.com/problems/longest-common-subsequence/description/?utm_source=chatgpt.com)
 
 **Input/Output**
 
@@ -2242,13 +2242,6 @@ Output: 5
 
 Longest common subsequence: "abcef"
 ```
-
-Compare the last characters of the two prefixes.
-
-- **Match.** Count the matching character and move back one position in both strings.
-- **Mismatch.** Try skipping the last character of `text1` or the last character of `text2`. Keep the larger result.
-
-In the complexities below, `m = len(text1)` and `n = len(text2)`.
 
 ```python
 class Solution:
@@ -2268,20 +2261,13 @@ class Solution:
                 skip_first = solve(i - 1, j)
                 skip_second = solve(i, j - 1)
                 memo[(i, j)] = max(skip_first, skip_second)
-
             return memo[(i, j)]
 
         return solve(len(text1) - 1, len(text2) - 1)
 ```
 
-The recursion starts at the last index of each string. If either index goes below `0`, one prefix is empty and its LCS length is `0`.
-
 **Time:** O(m × n)  
 **Space:** O(m × n + m + n)
-
-`dp[i][j]` stores the LCS length using the **first `i` characters** of `text1` and the **first `j` characters** of `text2`.
-
-Row `0` and column `0` represent empty prefixes, so they start at `0`. Since `i` and `j` are prefix lengths, the characters being compared are `text1[i - 1]` and `text2[j - 1]`.
 
 ```python
 class Solution:
@@ -2301,8 +2287,6 @@ class Solution:
 
 **Time:** O(m × n)  
 **Space:** O(m × n)
-
-Each cell needs at most three values. `previous[j - 1]` is the diagonal cell, `previous[j]` is the cell above, and `current[j - 1]` is the cell to the left. Two rows are enough to keep all three available.
 
 ```python
 class Solution:
@@ -2324,12 +2308,10 @@ class Solution:
         return previous[n]
 ```
 
-Process each row **left to right** so `current[j - 1]` is ready when computing `current[j]`. After finishing the row, it becomes the previous row for the next iteration.
-
 **Time:** O(m × n)  
 **Space:** O(n)
 
-### 25. Print Longest Common Subsequence
+### ★ 25. Print Longest Common Subsequence
 
 Given two strings, return **one longest common subsequence (LCS)**. The characters must appear in the same order in both strings and can have gaps between them.
 
@@ -2341,39 +2323,48 @@ Output: "abcef"
 Length: 5
 ```
 
-**Approach: DP Tabulation + Backtracking**
-
-1. **Tabulation.** Build the full LCS length table from Problem 24. `dp[i][j]` stores the LCS length for the first `i` characters of `text1` and the first `j` characters of `text2`.
-2. **Backtracking.** Start at `dp[m][n]`. If the characters match, collect the character and move diagonally. If they differ, move up or left toward the larger LCS length. A tie allows either move. This code chooses up.
-3. **Reverse.** Backtracking collects the characters from last to first, so reverse them before returning the result.
-
 ```python
 class Solution:
-    def printLCS(self, text1, text2):
-        m, n = len(text1), len(text2)
-        dp = [[None] *  (n + 1) for _ in range(m + 1)]
+    def printLCS(self, s1: str, s2: str) -> str:
+        n, m = len(s1), len(s2)
+        memo = {}
 
-        for i in range(1, m + 1):
-            for j in range(1, n + 1):
-                if text1[i - 1] == text2[j - 1]:
-                    dp[i][j] = 1 + dp[i - 1][j - 1]
-                else:
-                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+        def solve(i, j):
+            if i == n or j == m:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if s1[i] == s2[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                skip_s1 = solve(i + 1, j)
+                skip_s2 = solve(i, j + 1)
+                memo[(i, j)] = max(skip_s1, skip_s2)
+            return memo[(i, j)]
 
         result = []
-        i, j = m, n
-
-        while i > 0 and j > 0:
-            if text1[i - 1] == text2[j - 1]:
-                result.append(text1[i - 1])
-                i -= 1
-                j -= 1
-            elif dp[i - 1][j] >= dp[i][j - 1]:
-                i -= 1
+        i, j = 0, 0
+        while i < n and j < m:
+            if s1[i] == s2[j]:
+                result.append(s1[i])
+                i += 1
+                j += 1
+            elif solve(i + 1, j) >= solve(i, j + 1):    # When the characters differ, this line compares which character is better to skip.
+                i += 1
             else:
-                j -= 1
+                j += 1
 
-        return "".join(reversed(result))
+        return "".join(result)
+```
+
+```python
+
+```
+
+```python
+
 ```
 
 **Time:** O(m × n)  
@@ -2413,6 +2404,14 @@ class Solution:
 ```
 
 Time O(n × m) · Extra space O(n × m)
+
+```python
+
+```
+
+```python
+
+```
 
 ## String DP — Palindromes and Insertions / Deletions
 
