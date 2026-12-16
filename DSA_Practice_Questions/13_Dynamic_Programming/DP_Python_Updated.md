@@ -1756,8 +1756,14 @@ class Solution:
 
 **RULE**
 
-1. take(i, remaining)
+1. take(i, remaining) for duplicated choices allowed
    skip(i+1, remaining)
+2. if you are counting min/max (take, skip), then the base case will be +inf/-inf accordingly:
+   if i==n:
+   return float("inf")
+   OR
+   if i==n:
+   return float("-inf")
 
 ### 19. Minimum Coins — 322
 
@@ -1779,7 +1785,6 @@ class Solution:
         def solve(i, remaining):
             if remaining == 0:
                 return 0
-
             if i == n:
                 return float("inf")    # if you reached n with r>0, that means this branch can't finish, also instead of 0 we use +inf bcoz min() is being used in bottom
 
@@ -1826,8 +1831,8 @@ class Solution:
 class Solution:
     def coinChange(self, coins: list[int], amount: int) -> int:
         dp = [None] * (amount + 1)
-        dp[0] = 0
 
+        dp[0] = 0
         for remaining in range(1, amount + 1):
             dp[remaining] = float("inf")
 
@@ -1841,7 +1846,7 @@ class Solution:
         return -1 if answer == float("inf") else answer
 ```
 
-### 20. Target Sum — 494
+### ★ 20. Target Sum — 494
 
 Given an array of **nonnegative integers**, place either `+` or `-` before **every element**. Return the number of expressions that evaluate to `target`. Elements at different indices count as separate choices, even if their values are equal. You cannot repeat any same index.
 
@@ -1865,6 +1870,7 @@ Output: 7
 class Solution:
     def findTargetSumWays(self, nums: list[int], target: int) -> int:
         n = len(nums)
+
         # Formula
         total = sum(nums)
         difference = total - target
@@ -1884,9 +1890,7 @@ class Solution:
             take = 0
             if nums[i] <= remaining:
                 take = solve(i + 1, remaining - nums[i])
-
             skip = solve(i + 1, remaining)
-
             memo[(i, remaining)] = take + skip
             return memo[(i, remaining)]
 
@@ -1971,6 +1975,7 @@ class Solution:
         def solve(i, remaining):
             if remaining == 0:
                 return 1
+
             if i == n:
                 return 0
 
@@ -2079,7 +2084,6 @@ class Solution:
         n = len(val)
         dp = [[None] * (capacity + 1) for _ in range(n + 1)]    # DP table - capacity will be col0
 
-        # With no items left, the extra value is 0 at every capacity. Base case.
         for remaining in range(capacity + 1):
             dp[n][remaining] = 0
 
@@ -2115,7 +2119,7 @@ class Solution:
         return dp[capacity]
 ```
 
-### 23. Rod Cutting Problem
+### ★ 23. Rod Cutting Problem
 
 Given a rod of length n inches and an array price[], where price[i] denotes the value of a piece of length i (1-based Index). Determine the maximum value obtainable by cutting up the rod and selling the pieces.
 
