@@ -1770,17 +1770,182 @@ Input: coins = [1, 2, 5, 7, 10, 12, 15], amount = 29
 Output: 3
 ```
 
+```python
+class Solution:
+    def coinChange(self, coins: list[int], amount: int) -> int:
+        n = len(coins)
+        memo = {}
+
+        def solve(i, remaining):
+            if remaining == 0:
+                return 0
+
+            if i == n:
+                return float("inf")    # if you reached n with r>0, that means this branch can't finish, also instead of 0 we use +inf bcoz min() is being used in bottom
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            take = float("inf")
+            if coins[i] <= remaining:
+                take = solve(i, remaining - coins[i]) + 1   # +1
+            skip = solve(i + 1, remaining)
+            memo[(i, remaining)] = min(take, skip)
+            return memo[(i, remaining)]
+
+        answer = solve(0, amount)
+        return -1 if answer == float("inf") else answer
+```
+
+```python
+class Solution:
+    def coinChange(self, coins: list[int], amount: int) -> int:
+        n = len(coins)
+        dp = [[None] * (amount + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):  #base case
+            dp[i][0] = 0
+
+        for remaining in range(1, amount + 1):  #base case
+            dp[n][remaining] = float("inf")
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(1, amount + 1):
+
+                take = float("inf")
+                if coins[i] <= remaining:
+                    take = dp[i][remaining - coins[i]] + 1
+                skip = dp[i + 1][remaining]
+                dp[i][remaining] = min(take, skip)
+
+        answer = dp[0][amount]
+        return -1 if answer == float("inf") else answer
+```
+
+```python
+class Solution:
+    def coinChange(self, coins: list[int], amount: int) -> int:
+        dp = [None] * (amount + 1)
+        dp[0] = 0
+
+        for remaining in range(1, amount + 1):
+            dp[remaining] = float("inf")
+
+        for i in range(len(coins) - 1, -1, -1):
+            for remaining in range(coins[i], amount + 1):
+                take = dp[remaining - coins[i]] + 1
+                skip = dp[remaining]
+                dp[remaining] = min(take, skip)
+
+        answer = dp[amount]
+        return -1 if answer == float("inf") else answer
+```
+
 ### 20. Target Sum — 494
 
-Given an array of **nonnegative integers**, place either `+` or `-` before **every element**. Return the number of expressions that evaluate to `target`.
+Given an array of **nonnegative integers**, place either `+` or `-` before **every element**. Return the number of expressions that evaluate to `target`. Elements at different indices count as separate choices, even if their values are equal. You cannot repeat any same index.
 
-Elements at different indices count as separate choices, even if their values are equal.
+**Formula**
+total = sum(nums)
+difference = total - target
+if abs(target) > total or difference % 2 != 0:
+return 0
+subset_sum = difference // 2
+
+subset_sum = difference // 2 tells you how much the numbers you give a - sign must sum up to.
 
 **Input/Output**
 
 ```plaintext
 Input: nums = [1, 2, 2, 3, 4, 5, 6], target = 9
 Output: 7
+```
+
+```python
+class Solution:
+    def findTargetSumWays(self, nums: list[int], target: int) -> int:
+        n = len(nums)
+        # Formula
+        total = sum(nums)
+        difference = total - target
+        if abs(target) > total or difference % 2 != 0:
+            return 0
+        subset_sum = difference // 2
+
+        memo = {}
+
+        def solve(i, remaining):
+            if i == n:
+                return 1 if remaining == 0 else 0
+
+            if (i, remaining) in memo:
+                return memo[(i, remaining)]
+
+            take = 0
+            if nums[i] <= remaining:
+                take = solve(i + 1, remaining - nums[i])
+
+            skip = solve(i + 1, remaining)
+
+            memo[(i, remaining)] = take + skip
+            return memo[(i, remaining)]
+
+        return solve(0, subset_sum)
+```
+
+Time and Space: O(n × (subset_sum + 1))
+
+```python
+class Solution:
+    def findTargetSumWays(self, nums: list[int], target: int) -> int:
+        n = len(nums)
+        total = sum(nums)
+        difference = total - target
+        if abs(target) > total or difference % 2 != 0:
+            return 0
+        subset_sum = difference // 2
+
+        dp = [[None] * (subset_sum + 1) for _ in range(n + 1)]
+        dp[n][0] = 1
+
+        for remaining in range(1, subset_sum + 1):
+            dp[n][remaining] = 0
+
+        for i in range(n - 1, -1, -1):
+            for remaining in range(subset_sum + 1):
+
+                take = 0
+                if nums[i] <= remaining:
+                    take = dp[i + 1][remaining - nums[i]]
+                skip = dp[i + 1][remaining]
+                dp[i][remaining] = take + skip
+
+        return dp[0][subset_sum]
+```
+
+```python
+class Solution:
+    def findTargetSumWays(self, nums: list[int], target: int) -> int:
+        total = sum(nums)
+        difference = total - target
+        if abs(target) > total or difference % 2 != 0:
+            return 0
+        subset_sum = difference // 2
+
+        dp = [None] * (subset_sum + 1)
+        dp[0] = 1
+
+        for remaining in range(1, subset_sum + 1):
+            dp[remaining] = 0
+
+        for i in range(len(nums) - 1, -1, -1):
+            for remaining in range(subset_sum, nums[i] - 1, -1):
+
+                take = dp[remaining - nums[i]]
+                skip = dp[remaining]
+                dp[remaining] = take + skip
+
+        return dp[subset_sum]
 ```
 
 ### 21. Coin Change II — 518
