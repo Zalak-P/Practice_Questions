@@ -1569,12 +1569,12 @@ Difference = 16 - 7 = 9
 ```python
 class Solution:
     def countPartitions(self, arr: list[int], d: int) -> int:
-        difference = sum(arr) - d
 
+        difference = sum(arr) - d
         if difference < 0 or difference % 2 != 0: # For a valid partition, difference % 2 must equal 0
             return 0
-
         target = difference // 2   # formula
+
         memo = {}
 
         def solve(i, remaining):
@@ -2380,6 +2380,39 @@ class Solution:
 **Space:** O(m × n)
 
 ### 26. Longest Common Substring
+
+Find the longest run of consecutive characters shared by two strings. For s1 = "abc" and s2 = "xbc", the answer is 2 because both contain "bc".
+
+[GFG](https://www.geeksforgeeks.org/problems/longest-common-substring1452/1)
+
+```python
+class Solution:
+    def longestCommonSubstr(self, s1: str, s2: str) -> int:
+        n, m = len(s1), len(s2)
+        memo = {}
+
+        def solve(i, j):
+            if i == n or j == m:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if s1[i] == s2[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                memo[(i, j)] = 0
+            return memo[(i, j)]
+
+        best = 0
+        for i in range(n):
+            for j in range(m):
+                best = max(best, solve(i, j))
+
+        return best
+```
+
+Time O(n × m) · Extra space O(n × m)
 
 ## String DP — Palindromes and Insertions / Deletions
 
