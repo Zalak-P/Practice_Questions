@@ -2245,25 +2245,27 @@ Longest common subsequence: "abcef"
 
 ```python
 class Solution:
-    def longestCommonSubsequence(self, text1, text2):
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        n = len(text1)
+        m = len(text2)
         memo = {}
 
         def solve(i, j):
-            if i < 0 or j < 0:
+            if i == n or j == m:
                 return 0
 
             if (i, j) in memo:
                 return memo[(i, j)]
 
             if text1[i] == text2[j]:
-                memo[(i, j)] = 1 + solve(i - 1, j - 1)
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
             else:
-                skip_first = solve(i - 1, j)
-                skip_second = solve(i, j - 1)
-                memo[(i, j)] = max(skip_first, skip_second)
+                skip_text1 = solve(i + 1, j)
+                skip_text2 = solve(i, j + 1)
+                memo[(i, j)] = max(skip_text1, skip_text2)
             return memo[(i, j)]
 
-        return solve(len(text1) - 1, len(text2) - 1)
+        return solve(0, 0)
 ```
 
 **Time:** O(m × n)  
@@ -2271,41 +2273,34 @@ class Solution:
 
 ```python
 class Solution:
-    def longestCommonSubsequence(self, text1, text2):
-        m, n = len(text1), len(text2)
-        dp = [[None] *  (n + 1) for _ in range(m + 1)]
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        n = len(text1)
+        m = len(text2)
+        dp = [[None] * (m + 1) for _ in range(n + 1)]    # dp table size (mxn)
 
-        for i in range(1, m + 1):
-            for j in range(1, n + 1):
-                if text1[i - 1] == text2[j - 1]:
-                    dp[i][j] = 1 + dp[i - 1][j - 1]
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                if text1[i] == text2[j]:
+                    dp[i][j] = dp[i + 1][j + 1] + 1
                 else:
-                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+                    skip_text1 = dp[i + 1][j]
+                    skip_text2 = dp[i][j + 1]
+                    dp[i][j] = max(skip_text1, skip_text2)
 
-        return dp[m][n]
+        return dp[0][0]
 ```
 
 **Time:** O(m × n)  
 **Space:** O(m × n)
 
 ```python
-class Solution:
-    def longestCommonSubsequence(self, text1, text2):
-        m, n = len(text1), len(text2)
-        previous = [None] *  (n + 1)
 
-        for i in range(1, m + 1):
-            current = [None] *  (n + 1)
-
-            for j in range(1, n + 1):
-                if text1[i - 1] == text2[j - 1]:
-                    current[j] = 1 + previous[j - 1]
-                else:
-                    current[j] = max(previous[j], current[j - 1])
-
-            previous = current
-
-        return previous[n]
 ```
 
 **Time:** O(m × n)  
@@ -2360,14 +2355,49 @@ class Solution:
 ```
 
 ```python
+class Solution:
+    def printLCS(self, s1: str, s2: str) -> str:
+        n = len(s1)
+        m = len(s2)
+        dp = [[None]*(m+1) for _ in range(n+1)]
 
+        for i in range(n+1):
+            dp[i][m] = 0
+        for i in range(m+1):
+            dp[n][i] = 0
+
+        for i in range(n-1, -1, -1):
+            for j in range(m-1, -1, -1):
+                if s1[i] == s2[j]:
+                    dp[i][j] = dp[i+1][j+1] + 1
+                else:
+                    skip_text1 = dp[i + 1][j]
+                    skip_text2 = dp[i][j + 1]
+                    dp[i][j] = max(skip_text1, skip_text2)
+
+        # Start at dp[0][0] and collect the matching characters.
+        result = []
+        i, j = 0, 0
+
+        while i < n and j < m:
+            if text1[i] == text2[j]:
+                result.append(text1[i])
+                i += 1
+                j += 1
+            elif dp[i + 1][j] >= dp[i][j + 1]:
+                i += 1
+            else:
+                j += 1
+        return "".join(result)
+
+print(Solution().printLCS("abcde", "ace"))
 ```
 
 ```python
 
 ```
 
-**Time:** O(m × n)  
+**Time:** O(m × n)
 **Space:** O(m × n)
 
 ### 26. Longest Common Substring
@@ -2375,6 +2405,16 @@ class Solution:
 Find the longest run of consecutive characters shared by two strings. For s1 = "abc" and s2 = "xbc", the answer is 2 because both contain "bc".
 
 [GFG](https://www.geeksforgeeks.org/problems/longest-common-substring1452/1)
+
+```text
+Input:
+s1 = "abcdxyzp"
+s2 = "zzbcdxqr"
+
+Output: 4
+
+The longest common substring is "bcdx". It appears consecutively in both strings.
+```
 
 ```python
 class Solution:
@@ -2774,3 +2814,7 @@ Output: 30
 
 - **Time:**
 - **Space:**
+
+```
+
+```
