@@ -2459,7 +2459,65 @@ Time O(n × m) · Extra space O(n × m)
 
 ### 28. Minimum Insertions to Make a String Palindrome — 1312
 
-### 29. Minimum Insertions or Deletions to Convert String A to String B
+[LC](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/)
+
+```python
+class Solution:
+    def minInsertions(self, s: str) -> int:
+        n = len(s)
+        memo = {}
+
+        def solve(i, j):
+            if i == n or j == n:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if s[i] == reversed_s[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                skip_A = solve(i + 1, j)
+                skip_B = solve(i, j + 1)
+                memo[(i, j)] = max(skip_A, skip_B)
+            return memo[(i, j)]
+
+        reversed_s = s[::-1]
+        lcs_length = solve(0, 0)
+        return n - lcs_length
+```
+
+### ★ 29. Minimum Insertions or Deletions to Convert String A to String B
+
+[GFG](https://www.geeksforgeeks.org/problems/minimum-number-of-deletions-and-insertions0209/1)
+
+```python
+class Solution:
+    def minOperations(self, A: str, B: str) -> int:
+        n, m = len(A), len(B)
+        memo = {}
+
+        def solve(i, j):
+            if i == n or j == m:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if A[i] == B[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                skip_A = solve(i + 1, j)
+                skip_B = solve(i, j + 1)
+                memo[(i, j)] = max(skip_A, skip_B)
+
+            return memo[(i, j)]
+
+        lcs_length = solve(0, 0)
+        deletions = n - lcs_length
+        insertions = m - lcs_length
+        return deletions + insertions
+```
 
 ### 30. Shortest Common Supersequence — 1092
 
@@ -2467,6 +2525,7 @@ Time O(n × m) · Extra space O(n × m)
 Input: str1 = "abac", str2 = "cab"
 Output: "cabac"
 ```
+
 [LC](https://leetcode.com/problems/shortest-common-supersequence/)
 
 ```python
@@ -2507,7 +2566,7 @@ class Solution:
         result.append(str1[i:])     # append the remaining str1 if left
         result.append(str2[j:])     # append the remaining str2 if left
 
-        return "".join(result) if 
+        return "".join(result) if
 ```
 
 ## String DP — Counting, Editing, and Matching
