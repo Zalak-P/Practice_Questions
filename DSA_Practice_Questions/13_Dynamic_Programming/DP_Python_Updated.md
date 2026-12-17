@@ -2463,6 +2463,53 @@ Time O(n × m) · Extra space O(n × m)
 
 ### 30. Shortest Common Supersequence — 1092
 
+```text
+Input: str1 = "abac", str2 = "cab"
+Output: "cabac"
+```
+[LC](https://leetcode.com/problems/shortest-common-supersequence/)
+
+```python
+class Solution:
+    def printLCS(self, s1: str, s2: str) -> str:
+        n, m = len(s1), len(s2)
+        memo = {}
+
+        def solve(i, j):
+            if i == n or j == m:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if s1[i] == s2[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                skip_s1 = solve(i + 1, j)
+                skip_s2 = solve(i, j + 1)
+                memo[(i, j)] = max(skip_s1, skip_s2)
+            return memo[(i, j)]
+
+        result = []
+        i, j = 0, 0
+        while i < n and j < m:
+            if s1[i] == s2[j]:
+                result.append(s1[i])
+                i += 1
+                j += 1
+            elif solve(i + 1, j) >= solve(i, j + 1):    # When the characters differ, this line compares which character is better to skip.
+                result.append(str1[i])
+                i += 1
+            else:
+                result.append(str1[j])
+                j += 1
+
+        result.append(str1[i:])     # append the remaining str1 if left
+        result.append(str2[j:])     # append the remaining str2 if left
+
+        return "".join(result) if 
+```
+
 ## String DP — Counting, Editing, and Matching
 
 ### 31. Distinct Subsequences — 115
