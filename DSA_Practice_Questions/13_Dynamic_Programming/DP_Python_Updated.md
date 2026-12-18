@@ -2747,9 +2747,125 @@ class Solution:
 
 ### 31. Distinct Subsequences — 115
 
+Count how many ways you can pick characters from s to form t while keeping their original order.
+
+[Leetcode](https://leetcode.com/problems/distinct-subsequences/description/)
+
+```python
+class Solution:
+    def numDistinct(self, s: str, t: str) -> int:
+        n, m = len(s), len(t)
+        memo = {}
+
+        def solve(i, j):
+            if j == m:
+                return 1  # We formed all of t.
+
+            if i == n:
+                return 0  # We ran out of s before forming t.
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            take = 0
+            if s[i] == t[j]:
+                take = solve(i + 1, j + 1)
+            skip = solve(i + 1, j)
+            memo[(i, j)] = take + skip
+            return memo[(i, j)]
+
+        return solve(0, 0)
+```
+
 ### 32. Edit Distance — 72
 
+Given two strings word1 and word2, return the minimum number of operations required to convert word1 to word2.
+You have the following three operations permitted on a word:
+Insert a character
+Delete a character
+Replace a character
+
+[Leetcode](https://leetcode.com/problems/edit-distance/description/)
+
+```text
+Input: word1 = "xabcde", word2 = "abydez"
+Output: 3
+```
+
+```python
+class Solution:
+    def minDistance(self, word1: str, word2: str) -> int:
+        n, m = len(word1), len(word2)
+        memo = {}
+
+        def solve(i, j):
+            if i == n:
+                return m - j  # Insert the remaining characters of word2.
+
+            if j == m:
+                return n - i  # Delete the remaining characters of word1.
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if word1[i] == word2[j]:
+                memo[(i, j)] = solve(i + 1, j + 1)
+            else:
+                replace = solve(i + 1, j + 1) + 1
+                delete = solve(i + 1, j) + 1
+                insert = solve(i, j + 1) + 1
+                memo[(i, j)] = min(replace, delete, insert)
+
+            return memo[(i, j)]
+
+        return solve(0, 0)
+```
+
 ### 33. Wildcard Matching — 44
+
+```text
+Input: s = "ab", p = "a*b"
+Output: true
+
+Input: s = "ab", p = "a*c"
+Output: false
+```
+
+[Leetcode](https://leetcode.com/problems/wildcard-matching/)
+
+```python
+class Solution:
+    def isMatch(self, s: str, p: str) -> bool:
+        n, m = len(s), len(p)
+        memo = {}
+
+        def solve(i, j):
+            if j == m:
+                return i == n
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if p[j] == "*":
+                skip_star = solve(i, j + 1)
+
+                take_star = False
+                if i < n:
+                    take_star = solve(i + 1, j)
+
+                matches = skip_star or take_star
+            elif i == n:
+                matches = False
+            elif p[j] == "?" or p[j] == s[i]:
+                matches = solve(i + 1, j + 1)
+            else:
+                matches = False
+
+            memo[(i, j)] = matches
+            return memo[(i, j)]
+
+        return solve(0, 0)
+```
 
 ## Stock DP — Buy / Sell States and Transaction Limits
 
