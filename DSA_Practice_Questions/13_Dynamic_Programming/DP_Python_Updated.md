@@ -2432,11 +2432,11 @@ class Solution:
             if s1[i] == s2[j]:
                 memo[(i, j)] = solve(i + 1, j + 1) + 1
             else:
-                memo[(i, j)] = 0
+                memo[(i, j)] = 0       # you cannot do skipA,skipB because we want continous string
             return memo[(i, j)]
 
         best = 0
-        for i in range(n):
+        for i in range(n):   # we run solve(i,j) on every pair
             for j in range(m):
                 best = max(best, solve(i, j))
 
@@ -2446,7 +2446,27 @@ class Solution:
 Time O(n × m) · Extra space O(n × m)
 
 ```python
+class Solution:
+    def longestCommonSubstr(self, A: str, B: str) -> int:
+        n, m = len(A), len(B)
+        dp = [[None] * (m + 1) for _ in range(n + 1)]
 
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        best = 0
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                if A[i] == B[j]:
+                    dp[i][j] = dp[i + 1][j + 1] + 1
+                else:
+                    dp[i][j] = 0
+
+                best = max(best, dp[i][j])
+        return best
 ```
 
 ```python
@@ -2455,11 +2475,68 @@ Time O(n × m) · Extra space O(n × m)
 
 ## String DP — Palindromes and Insertions / Deletions
 
+[Leetcode](https://leetcode.com/problems/longest-palindromic-subsequence/)
+
 ### 27. Longest Palindromic Subsequence — 516
+
+```python
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        n = len(s)
+        memo = {}
+
+        def solve(i, j):
+            if i == n or j == n:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            if s[i] == reversed_s[j]:
+                memo[(i, j)] = solve(i + 1, j + 1) + 1
+            else:
+                skip_A = solve(i + 1, j)
+                skip_B = solve(i, j + 1)
+                memo[(i, j)] = max(skip_A, skip_B)
+            return memo[(i, j)]
+
+        return solve(0,0)
+
+```
+
+```python
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        n, m = len(A), len(B)
+        dp = [[None] * (m + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                if A[i] == B[j]:
+                    dp[i][j] = dp[i + 1][j + 1] + 1
+                else:
+                    skip_A = dp[i + 1][j]
+                    skip_B = dp[i][j + 1]
+                    dp[i][j] = max(skip_A, skip_B)
+
+        return dp[0][0]
+```
 
 ### 28. Minimum Insertions to Make a String Palindrome — 1312
 
-[LC](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/)
+[Leetcode/GFG](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/)
+
+**Formula:**
+For minimum insertions, you used len(s) - solve(0, 0) because that problem asks how many insertions are needed.
+n = len(str)
+lcs = solve(0,0)
+insertions = n-lcs
 
 ```python
 class Solution:
@@ -2485,6 +2562,33 @@ class Solution:
         reversed_s = s[::-1]
         lcs_length = solve(0, 0)
         return n - lcs_length
+```
+
+```python
+class Solution:
+    def minOperations(self, A: str, B: str) -> int:
+        n, m = len(A), len(B)
+        dp = [[None] * (m + 1) for _ in range(n + 1)]
+
+        # Base case: an empty string has an LCS length of 0 with any string.
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                if A[i] == B[j]:
+                    dp[i][j] = dp[i + 1][j + 1] + 1
+                else:
+                    skip_A = dp[i + 1][j]
+                    skip_B = dp[i][j + 1]
+                    dp[i][j] = max(skip_A, skip_B)
+
+        lcs_length = dp[0][0]
+        insertions = n - lcs_length
+        return insertions
 ```
 
 ### ★ 29. Minimum Insertions or Deletions to Convert String A to String B
@@ -2519,14 +2623,41 @@ class Solution:
         return deletions + insertions
 ```
 
-### 30. Shortest Common Supersequence — 1092
+```python
+class Solution:
+	def minOperations(self, s1, s2):
+	    n, m = len(s1), len(s2)
+	    dp = [[None]*(m+1) for _ in range(n+1)]
+
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+        	    if s1[i] == s2[j]:
+        	        dp[i][j] = dp[i+1][j+1] + 1
+        	    else:
+        	        skipA = dp[i+1][j]
+        	        skipB = dp[i][j+1]
+        	        dp[i][j] = max(skipA, skipB)
+
+        lcs_length = dp[0][0]
+        deletions = n - lcs_length
+        insertions = m - lcs_length
+        return deletions + insertions
+```
+
+### ★ 30. Print Shortest Common Supersequence — 1092
 
 ```text
 Input: str1 = "abac", str2 = "cab"
 Output: "cabac"
 ```
 
-[LC](https://leetcode.com/problems/shortest-common-supersequence/)
+[Leetcode/gfg](https://leetcode.com/problems/shortest-common-supersequence/)
 
 ```python
 class Solution:
@@ -2566,7 +2697,50 @@ class Solution:
         result.append(str1[i:])     # append the remaining str1 if left
         result.append(str2[j:])     # append the remaining str2 if left
 
-        return "".join(result) if
+        return "".join(result)
+```
+
+```python
+class Solution:
+    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:
+        n, m = len(str1), len(str2)
+        dp = [[None] * (m + 1) for _ in range(n + 1)]
+
+        # If either string is exhausted, the LCS length is 0.
+        for i in range(n + 1):
+            dp[i][m] = 0
+
+        for j in range(m + 1):
+            dp[n][j] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                if str1[i] == str2[j]:
+                    dp[i][j] = dp[i + 1][j + 1] + 1
+                else:
+                    skip_A = dp[i + 1][j]
+                    skip_B = dp[i][j + 1]
+                    dp[i][j] = max(skip_A, skip_B)
+
+        result = []
+        i, j = 0, 0
+
+        while i < n and j < m:
+            if str1[i] == str2[j]:
+                result.append(str1[i])
+                i += 1
+                j += 1
+            elif dp[i + 1][j] > dp[i][j + 1]:
+                result.append(str1[i])
+                i += 1
+            else:
+                result.append(str2[j])
+                j += 1
+
+        result.append(str1[i:])
+        result.append(str2[j:])
+
+        return "".join(result)
 ```
 
 ## String DP — Counting, Editing, and Matching
