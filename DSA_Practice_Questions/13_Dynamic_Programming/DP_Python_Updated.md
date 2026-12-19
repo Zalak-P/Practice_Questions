@@ -2781,9 +2781,9 @@ class Solution:
 
 Given two strings word1 and word2, return the minimum number of operations required to convert word1 to word2.
 You have the following three operations permitted on a word:
-Insert a character
-Delete a character
-Replace a character
+Insert a character,
+Delete a character,
+Replace a character.
 
 [Leetcode](https://leetcode.com/problems/edit-distance/description/)
 
@@ -2871,15 +2871,199 @@ class Solution:
 
 ### 34. Best Time to Buy and Sell Stock I — 121
 
+One transaction. Selling completes the transaction, so that branch ends at sell = prices[i].
+
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        memo = {}
+
+        def solve(i, can_buy):
+            if i >= n:
+                return 0 if can_buy else float("-inf")
+
+            if (i, can_buy) in memo:
+                return memo[(i, can_buy)]
+
+            skip = solve(i + 1, can_buy)
+
+            if can_buy:
+                buy = solve(i + 1, False) - prices[i]
+                memo[(i, can_buy)] = max(buy, skip)
+            else:
+                sell = prices[i]
+                memo[(i, can_buy)] = max(sell, skip)
+
+            return memo[(i, can_buy)]
+
+        return solve(0, True)
+```
+
 ### 35. Best Time to Buy and Sell Stock II — 122
+
+Unlimited transactions.
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        memo = {}
+
+        def solve(i, can_buy):
+            if i >= n:
+                return 0 if can_buy else float("-inf")
+
+            if (i, can_buy) in memo:
+                return memo[(i, can_buy)]
+
+            skip = solve(i + 1, can_buy)
+
+            if can_buy:
+                buy = solve(i + 1, False) - prices[i]
+                memo[(i, can_buy)] = max(buy, skip)
+            else:
+                sell = solve(i + 1, True) + prices[i]
+                memo[(i, can_buy)] = max(sell, skip)
+
+            return memo[(i, can_buy)]
+
+        return solve(0, True)
+```
 
 ### 36. Best Time to Buy and Sell Stock III — 123
 
+At most two transactions. Start with remaining = 2. Decrease it when you sell, because that completes one transaction.
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/)
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        memo = {}
+
+        def solve(i, can_buy, remaining):
+            if i >= n or remaining == 0:
+                return 0 if can_buy else float("-inf")
+
+            if (i, can_buy, remaining) in memo:
+                return memo[(i, can_buy, remaining)]
+
+            skip = solve(i + 1, can_buy, remaining)
+
+            if can_buy:
+                buy = solve(i + 1, False, remaining) - prices[i]
+                memo[(i, can_buy, remaining)] = max(buy, skip)
+            else:
+                sell = solve(i + 1, True, remaining - 1) + prices[i]
+                memo[(i, can_buy, remaining)]
+
+        return solve(0, True, k)
+```
+
 ### 37. Best Time to Buy and Sell Stock IV — 188
+
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/)
+
+```python
+class Solution:
+    def maxProfit(self, k: int, prices: list[int]) -> int:
+        n = len(prices)
+        k = min(k, n // 2)
+        memo = {}
+
+        def solve(i, can_buy, remaining):
+            if i == n or remaining == 0:
+                return 0
+
+            if (i, can_buy, remaining) in memo:
+                return memo[(i, can_buy, remaining)]
+
+            skip = solve(i + 1, can_buy, remaining)
+
+            if can_buy:
+                buy = solve(i + 1, False, remaining) - prices[i]
+                profit = max(buy, skip)
+            else:
+                sell = solve(i + 1, True, remaining - 1) + prices[i]
+                profit = max(sell, skip)
+
+            memo[(i, can_buy, remaining)] = profit
+            return profit
+
+        return solve(0, True, k)
+```
 
 ### 38. Buy and Sell Stocks with Cooldown — 309
 
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/)
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        memo = {}
+
+        def solve(i, can_buy):
+            if i >= n:
+                return 0
+
+            if (i, can_buy) in memo:
+                return memo[(i, can_buy)]
+
+            skip = solve(i + 1, can_buy)
+
+            if can_buy:
+                buy = solve(i + 1, False) - prices[i]
+                profit = max(buy, skip)
+            else:
+                sell = solve(i + 2, True) + prices[i]
+                profit = max(sell, skip)
+
+            memo[(i, can_buy)] = profit
+            return profit
+
+        return solve(0, True)
+```
+
 ### 39. Buy and Sell Stocks with Transaction Fee — 714
+
+```text
+Input: prices = [1, 3, 2, 8, 4, 9], fee = 2
+Output: 8
+```
+
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/)
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int], fee: int) -> int:
+        n = len(prices)
+        memo = {}
+
+        def solve(i, can_buy):
+            if i == n:
+                return 0
+
+            if (i, can_buy) in memo:
+                return memo[(i, can_buy)]
+
+            skip = solve(i + 1, can_buy)
+
+            if can_buy:
+                buy = solve(i + 1, False) - prices[i]
+                profit = max(buy, skip)
+            else:
+                sell = solve(i + 1, True) + prices[i] - fee
+                profit = max(sell, skip)
+
+            memo[(i, can_buy)] = profit
+            return profit
+
+        return solve(0, True)
+```
 
 ## Sequence DP — Increasing Subsequences and Reconstruction
 
