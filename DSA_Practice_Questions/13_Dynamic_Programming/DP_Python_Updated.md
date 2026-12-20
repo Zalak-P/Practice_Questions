@@ -2902,9 +2902,34 @@ class Solution:
         return solve(0, True)
 ```
 
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        dp = [[None]*(2) for _ in range (n+1)]
+
+        dp[n][True] = 0
+        dp[n][False] = 0
+
+        for i in range(n-1, -1, -1):
+            skip = dp[i+1][True]
+            buy = dp[i+1][False] - prices[i]
+            dp[i][True] = max(skip, buy)
+
+            skip = dp[i+1][False]
+            sell = prices[i]
+            dp[i][False] = max(skip, sell)
+
+        return dp[0][True]
+```
+
 ### 35. Best Time to Buy and Sell Stock II — 122
 
 Unlimited transactions.
+
+On each day, you may decide to buy and/or sell the stock. You can only hold at most one share of the stock at any time. However, you can sell and buy the stock multiple times on the same day, ensuring you never hold more than one share of the stock.
+
+[Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/)
 
 ```python
 class Solution:
@@ -2933,9 +2958,31 @@ class Solution:
         return solve(0, True)
 ```
 
-### 36. Best Time to Buy and Sell Stock III — 123
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        dp = [[None]*(2) for _ in range (n+1)]
+
+        dp[n][True] = 0
+        dp[n][False] = 0
+
+        for i in range(n-1, -1, -1):
+            skip = dp[i+1][True]
+            buy = dp[i+1][False] - prices[i]
+            dp[i][True] = max(skip, buy)
+
+            skip = dp[i+1][False]
+            sell = dp[i+1][True] + prices[i]
+            dp[i][False] = max(skip, sell)
+
+        return dp[0][True]
+```
+
+### ★ 36. Best Time to Buy and Sell Stock III — 123
 
 At most two transactions. Start with remaining = 2. Decrease it when you sell, because that completes one transaction.
+
 [Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/)
 
 ```python
@@ -2963,7 +3010,38 @@ class Solution:
         return solve(0, True, k)
 ```
 
-### 37. Best Time to Buy and Sell Stock IV — 188
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        dp = [[[None]*(3) for _ in range (n+1)] for _ in range(n+1)]
+
+        # no days/transaction left
+        dp[n][True] = [0, 0, 0]
+        dp[n][False] = [0, 0, 0]
+
+        for i in range(n):
+            dp[i][True][0] = 0
+            dp[i][False][0] = 0
+
+        for i in range(n-1, -1, -1):
+            for remaining in range(1, 3):
+                skip = dp[i+1][True][remaining]
+                buy = dp[i+1][False][remaining] - prices[i]
+                dp[i][True][remaining] = max(skip, buy)
+
+                skip = dp[i+1][False][remaining]
+                sell = dp[i+1][True][remaining - 1] + prices[i]
+                dp[i][False][remaining] = max(skip, sell)
+
+        return dp[0][True][2]
+```
+
+```python
+
+```
+
+### ★ 37. Best Time to Buy and Sell Stock IV — 188
 
 [Leetcode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/)
 
@@ -2971,7 +3049,7 @@ class Solution:
 class Solution:
     def maxProfit(self, k: int, prices: list[int]) -> int:
         n = len(prices)
-        k = min(k, n // 2)
+        k = min(k, n // 2)     #One transaction uses two days in our code.
         memo = {}
 
         def solve(i, can_buy, remaining):
@@ -2994,6 +3072,35 @@ class Solution:
             return profit
 
         return solve(0, True, k)
+```
+
+```python
+class Solution:
+    def maxProfit(self, k: int, prices: list[int]) -> int:
+        n = len(prices)
+        k = min(k, n//2)
+        dp = [[[None]*(k+1) for _ in range (2)] for _ in range(n+1)]
+
+        # no days left
+        dp[n][True] = [0]*(k+1)
+        dp[n][False] = [0]*(k+1)
+
+        # no transaction left
+        for i in range(n):
+            dp[i][True][0] = 0
+            dp[i][False][0] = 0
+
+        for i in range(n-1, -1, -1):
+            for remaining in range(1, k+1):
+                skip = dp[i+1][True][remaining]
+                buy = dp[i+1][False][remaining] - prices[i]
+                dp[i][True][remaining] = max(skip, buy)
+
+                skip = dp[i+1][False][remaining]
+                sell = dp[i+1][True][remaining - 1] + prices[i]
+                dp[i][False][remaining] = max(skip, sell)
+
+        return dp[0][True][k]
 ```
 
 ### 38. Buy and Sell Stocks with Cooldown — 309
@@ -3026,6 +3133,27 @@ class Solution:
             return profit
 
         return solve(0, True)
+```
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+        dp = [[None]*2 for _ in range (n+2)]
+
+        dp[n] =[0, 0]
+        dp[n+1] = [0, 0]
+
+        for i in range(n-1, -1, -1):
+            skip = dp[i+1][True]
+            buy = dp[i+1][False] - prices[i]
+            dp[i][True] = max(skip, buy)
+
+            skip = dp[i+1][False]
+            sell = dp[i+2][True] + prices[i]
+            dp[i][False] = max(skip, sell)
+
+        return dp[0][True]
 ```
 
 ### 39. Buy and Sell Stocks with Transaction Fee — 714
