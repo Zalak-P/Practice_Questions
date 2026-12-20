@@ -3195,11 +3195,76 @@ class Solution:
 
 ## Sequence DP — Increasing Subsequences and Reconstruction
 
-### 40. Longest Increasing Subsequence — 300
+### 40. (Length) Longest Increasing Subsequence — 300
+
+```text
+Input: nums = [10,9,2,5,3,7,101,18]
+Output: 4
+Explanation: The longest increasing subsequence is [2,3,7,101], therefore the length is 4.
+```
+
+[Leetcode](https://leetcode.com/problems/longest-increasing-subsequence/)
+
+```python
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        n = len(nums)
+        memo = {}
+
+        def solve(i, prev):
+            if i == n:
+                return 0
+
+            if (i, prev) in memo:
+                return memo[(i, prev)]
+
+            take = 0
+            if prev == -1 or nums[i] > nums[prev]:
+                take = solve(i+1, i) + 1
+            skip = solve(i+1, prev)
+
+            memo[(i, prev)] = max(take, skip)
+            return memo[(i, prev)]
+
+        return solve(0, -1)
+```
 
 ### 41. Printing Longest Increasing Subsequence
 
-### 42. Longest Increasing Subsequence — Binary Search Approach — 300
+```python
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        n = len(nums)
+        memo = {}
+
+        def solve(i, prev):
+            if i == n:
+                return 0
+
+            if (i, prev) in memo:
+                return memo[(i, prev)]
+
+            take = 0
+            if prev == -1 or nums[i] > nums[prev]:
+                take = solve(i+1, i) + 1
+            skip = solve(i+1, prev)
+            memo[(i, prev)] = max(take, skip)
+            return memo[(i, prev)]
+
+    result = []
+    prev = -1
+    for i in range(n):
+        if prev == -1 or nums[i] > nums[prev]:
+            take = solve(i+1, i) + 1
+
+            if take == solve(i, prev):
+                result.append(nums[i])
+                prev = i
+
+        return result   #numbered list
+```
+
+### ★ 42. (Length) Longest Increasing Subsequence — Binary Search Approach — 300
 
 [LeetCode/GFG Link](https://leetcode.com/problems/longest-increasing-subsequence/)
 
@@ -3216,12 +3281,9 @@ Output: 4
 
 ```
 
-**Time Space Complexity**
+Time O(n log n) · Extra space O(n)
 
-- **Time:**
-- **Space:**
-
-### 43. Largest Divisible Subset — 368
+### 43. Print Largest Divisible Subset — 368
 
 [LeetCode/GFG Link](https://leetcode.com/problems/largest-divisible-subset/)
 
@@ -3235,15 +3297,45 @@ Output: [1,2,4,8,16]
 ```
 
 ```python
+class Solution:
+    def largestDivisibleSubset(self, nums: list[int]) -> list[int]:
+        nums = sorted(nums)
+        n = len(nums)
+        memo = {}
 
+        def solve(i, prev):
+            if i == n:
+                return 0
+
+            if (i, prev) in memo:
+                return memo[(i, prev)]
+
+            take = 0
+            if prev == -1 or nums[i] % nums[prev] == 0:
+                take = solve(i + 1, i) + 1
+
+            skip = solve(i + 1, prev)
+
+            memo[(i, prev)] = max(take, skip)
+            return memo[(i, prev)]
+
+        result = []
+        prev = -1
+
+        for i in range(n):
+            if prev == -1 or nums[i] % nums[prev] == 0:
+                take = solve(i + 1, i) + 1
+
+                if take == solve(i, prev):
+                    result.append(nums[i])
+                    prev = i
+
+        return result
 ```
 
-**Time Space Complexity**
+Time and extra space for both O(n²). The memoized version can hit Python’s default recursion limit on long inputs.
 
-- **Time:**
-- **Space:**
-
-### 44. Longest String Chain — 1048
+### 44. (Length) Longest String Chain — 1048
 
 [LeetCode/GFG Link](https://leetcode.com/problems/longest-string-chain/)
 
@@ -3254,10 +3346,44 @@ A word is a predecessor of another if inserting exactly one character produces t
 ```text
 Input: words = ["abcdefgh","abcdefghi","abcdefghij","abcdefghijk","abcdefghijkl","abcdefghijklm","abcdefghijklmn","mnopqrst"]
 Output: 7
+
+Input: words = ["abc", "a", "abdc", "ac"]
+Output: 4
 ```
 
 ```python
+class Solution:
+    def longestStrChain(self, words: list[str]) -> int:
+        words = sorted(words, key=len)
+        n = len(words)
+        memo = {}
 
+        def can_extend(shorter, longer):
+            if len(longer) != len(shorter) + 1:
+                return False
+            index = 0
+            for char in longer:
+                if index < len(shorter) and char == shorter[index]:
+                    index += 1
+            return index == len(shorter)
+
+        def solve(i, prev):
+            if i == n:
+                return 0
+
+            if (i, prev) in memo:
+                return memo[(i, prev)]
+
+            take = 0
+            if prev == -1 or can_extend(words[prev], words[i]):
+                take = solve(i + 1, i) + 1
+
+            skip = solve(i + 1, prev)
+
+            memo[(i, prev)] = max(take, skip)
+            return memo[(i, prev)]
+
+        return solve(0, -1)
 ```
 
 **Time Space Complexity**
@@ -3265,7 +3391,7 @@ Output: 7
 - **Time:**
 - **Space:**
 
-### 45. Longest Bitonic Subsequence
+### ★ 45. (Length) Longest Bitonic Subsequence
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/longest-bitonic-subsequence0824/1)
 
@@ -3279,19 +3405,38 @@ Output: 6
 ```
 
 ```python
+class Solution:
+    def LongestBitonicSequence(self, n: int, nums: list[int]) -> int:
+        memo = {}
 
+        def solve(i, prev, phase):
+            if i == n:
+                return 0 if phase == 2 else float("-inf")
+
+            if (i, prev, phase) in memo:
+                return memo[(i, prev, phase)]
+
+            take = float("-inf")
+            if prev == -1:
+                take = solve(i + 1, i, 0) + 1
+            elif nums[i] > nums[prev] and phase < 2:
+                take = solve(i + 1, i, 1) + 1
+            elif nums[i] < nums[prev] and phase >= 1:
+                take = solve(i + 1, i, 2) + 1
+
+            skip = solve(i + 1, prev, phase)
+
+            memo[(i, prev, phase)] = max(take, skip)
+            return memo[(i, prev, phase)]
+
+        return max(0, solve(0, -1, 0))
 ```
 
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
-
-### 46. Number of Longest Increasing Subsequences — 673
+### 46. (Number) of Longest Increasing Subsequences — 673
 
 [LeetCode/GFG Link](https://leetcode.com/problems/number-of-longest-increasing-subsequence/)
 
-Count the strictly increasing subsequences whose length equals the maximum possible length. Different selections of indices count separately.
+Given an integer array nums, return the number of longest increasing subsequences.
 
 **Input/Output**
 
@@ -3301,13 +3446,39 @@ Output: 4
 ```
 
 ```python
+class Solution:
+    def findNumberOfLIS(self, nums: list[int]) -> int:
+        n = len(nums)
+        memo = {}
 
+        def solve(i, prev):
+            if i == n:
+                return (0, 1)
+
+            if (i, prev) in memo:
+                return memo[(i, prev)]
+
+            take_length, take_count = 0, 0
+            if prev == -1 or nums[i] > nums[prev]:
+                take_length, take_count = solve(i + 1, i)
+                take_length += 1
+
+            skip_length, skip_count = solve(i + 1, prev)
+
+            if take_length > skip_length:
+                memo[(i, prev)] = (take_length, take_count)
+            elif skip_length > take_length:
+                memo[(i, prev)] = (skip_length, skip_count)
+            else:
+                memo[(i, prev)] = (take_length, take_count + skip_count)
+
+            return memo[(i, prev)]
+
+        longest_length, count = solve(0, -1)  # longest_length = 3, count = 2
+        return count
 ```
 
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
+Time and extra space O(n²)
 
 ## Interval DP — Splits, Cuts, and Parenthesization
 
