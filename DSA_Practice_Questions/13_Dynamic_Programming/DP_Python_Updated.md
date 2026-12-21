@@ -3480,13 +3480,13 @@ class Solution:
 
 Time and extra space O(n²)
 
-## Interval DP — Splits, Cuts, and Parenthesization
+## ★ Interval DP — Splits, Cuts, and Parenthesization
 
 ### 47. Matrix Chain Multiplication
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/matrix-chain-multiplication0303/1)
 
-For dimensions arr, matrix i has dimensions arr[i - 1] × arr[i]. Find the minimum scalar multiplication count for the whole chain without changing matrix order. Practice recursion with memoization.
+Given an array arr[] which represents the dimensions of a sequence of matrices where the ith matrix has the dimensions (arr[i-1] x arr[i]) for i>=1, find the most efficient way to multiply these matrices together. The efficient way is the one that involves the least number of multiplications.
 
 **Input/Output**
 
@@ -3496,7 +3496,31 @@ Output: 38000
 ```
 
 ```python
+class Solution:
+    def matrixMultiplication(self, arr: list[int]) -> int:
+        n = len(arr) - 1
+        memo = {}
 
+        def solve(i, j):
+            if i >= j:
+                return 0
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            best = float("inf")
+
+            for k in range(i, j):
+                left = solve(i, k)
+                right = solve(k + 1, j)
+                merge = arr[i] * arr[k + 1] * arr[j + 1]
+
+                best = min(best, left + right + merge)
+
+            memo[(i, j)] = best
+            return memo[(i, j)]
+
+        return solve(0, n - 1)
 ```
 
 **Time Space Complexity**
@@ -3518,7 +3542,32 @@ Output: 38000
 ```
 
 ```python
+class Solution:
+    def matrixMultiplication(self, arr: list[int]) -> int:
+        n = len(arr) - 1
+        if n <= 1:
+            return 0
 
+        dp = [[None] * n for _ in range(n)]
+
+        for i in range(n):
+            dp[i][i] = 0
+
+        for length in range(2, n + 1):
+            for i in range(n - length + 1):
+                j = i + length - 1
+                best = float("inf")
+
+                for k in range(i, j):
+                    left = dp[i][k]
+                    right = dp[k + 1][j]
+                    merge = arr[i] * arr[k + 1] * arr[j + 1]
+
+                    best = min(best, left + right + merge)
+
+                dp[i][j] = best
+
+        return dp[0][n - 1]
 ```
 
 **Time Space Complexity**
@@ -3532,6 +3581,7 @@ Output: 38000
 
 Cut a stick of length n at every requested position. Each cut costs the length of the current piece being cut. Choose the cut order minimizing total cost.
 
+Sort the cuts and add the stick’s endpoints: positions = [0] + sorted(cuts) + [n].
 **Input/Output**
 
 ```text
@@ -3540,13 +3590,31 @@ Output: 36
 ```
 
 ```python
+class Solution:
+    def minCost(self, n: int, cuts: list[int]) -> int:
+        positions = [0] + sorted(cuts) + [n]
+        memo = {}
 
+        def solve(i, j):
+            if j == i + 1:
+                return 0  # No cuts between these endpoints.
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            best = float("inf")
+            cut_cost = positions[j] - positions[i]
+
+            for k in range(i + 1, j):
+                left = solve(i, k)
+                right = solve(k, j)
+                best = min(best, left + right + cut_cost)
+
+            memo[(i, j)] = best
+            return memo[(i, j)]
+
+        return solve(0, len(positions) - 1)
 ```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 50. Burst Balloons — 312
 
@@ -3562,13 +3630,32 @@ Output: 625
 ```
 
 ```python
+class Solution:
+    def maxCoins(self, nums: list[int]) -> int:
+        values = [1] + nums + [1]
+        memo = {}
 
+        def solve(i, j):
+            if j == i + 1:
+                return 0  # No balloons between the boundaries.
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            best = 0
+
+            for k in range(i + 1, j):
+                left = solve(i, k)
+                right = solve(k, j)
+                coins = values[i] * values[k] * values[j]
+
+                best = max(best, left + right + coins)
+
+            memo[(i, j)] = best
+            return memo[(i, j)]
+
+        return solve(0, len(values) - 1)
 ```
-
-**Time Space Complexity**
-
-- **Time:**
-- **Space:**
 
 ### 51. Evaluate Boolean Expression to True
 
@@ -3584,7 +3671,40 @@ Output: 12
 ```
 
 ```python
+class Solution:
+    def countWays(self, s: str) -> int:
+        memo = {}
 
+        def solve(i, j):
+            if i == j:
+                return (1, 0) if s[i] == "T" else (0, 1)
+
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            true_count = 0
+            false_count = 0
+
+            for k in range(i + 1, j, 2):
+                left_true, left_false = solve(i, k - 1)
+                right_true, right_false = solve(k + 1, j)
+                total = (left_true + left_false) * (right_true + right_false)
+
+                if s[k] == "&":
+                    true_ways = left_true * right_true
+                elif s[k] == "|":
+                    true_ways = total - left_false * right_false
+                else:  # XOR
+                    true_ways = left_true * right_false + left_false * right_true
+
+                true_count += true_ways
+                false_count += total - true_ways
+
+            memo[(i, j)] = (true_count, false_count)
+            return memo[(i, j)]
+
+        true_count, _ = solve(0, len(s) - 1)
+        return true_count
 ```
 
 **Time Space Complexity**
@@ -3608,7 +3728,38 @@ Output: 3
 ```
 
 ```python
+class Solution:
+    def minCut(self, s: str) -> int:
+        n = len(s)
+        memo = {}
+        palindrome_memo = {}
 
+        def is_palindrome(i, j):
+            if i >= j:
+                return True
+
+            if (i, j) not in palindrome_memo:
+                palindrome_memo[(i, j)] = (s[i] == s[j] and is_palindrome(i + 1, j - 1))
+            return palindrome_memo[(i, j)]
+
+        def solve(i):
+            if i == n:
+                return 0
+
+            if i in memo:
+                return memo[i]
+
+            best = n - i  # Each remaining character can be its own piece.
+
+            for j in range(i, n):
+                if is_palindrome(i, j):
+                    pieces = solve(j + 1) + 1
+                    best = min(best, pieces)
+
+            memo[i] = best
+            return memo[i]
+
+        return solve(0) - 1
 ```
 
 **Time Space Complexity**
