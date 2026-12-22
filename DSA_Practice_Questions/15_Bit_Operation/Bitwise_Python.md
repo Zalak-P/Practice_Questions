@@ -2,7 +2,7 @@
 
 ## Bit manipulation fundamentals
 
-### 1. ★ Number of 1 Bits
+### 1. Number of 1 Bits
 
 [LeetCode Link](https://leetcode.com/problems/number-of-1-bits/)
 
@@ -31,7 +31,7 @@ class Solution:
 
 Time: O(s), where s is the number of set bits. Space: O(1) for a fixed-width integer.
 
-### 2. ★ Counting Bits
+### 2. Counting Bits
 
 [LeetCode Link](https://leetcode.com/problems/counting-bits/)
 
@@ -59,7 +59,7 @@ class Solution:
 
 Time: O(n). Auxiliary space: O(1), excluding the O(n) output.
 
-### 3. ★ Power of Two
+### 3. Power of Two
 
 [LeetCode Link](https://leetcode.com/problems/power-of-two/)
 
@@ -143,7 +143,7 @@ class Solution:
 
 Time: O(b), where b is the significant bit width. Space: O(1) under 32-bit constraints.
 
-### 6. ★ Minimum Bit Flips to Convert Number
+### 6. Minimum Bit Flips to Convert Number
 
 [LeetCode Link](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/)
 
@@ -175,7 +175,7 @@ Time: O(s), where s is the number of differing bits. Space: O(1).
 
 ## XOR patterns
 
-### 7. ★ Single Number
+### 7. Single Number
 
 [LeetCode Link](https://leetcode.com/problems/single-number/)
 
@@ -203,7 +203,7 @@ class Solution:
 
 Time: O(n). Space: O(1).
 
-### 8. ★ Missing Number
+### 8. Missing Number
 
 [LeetCode Link](https://leetcode.com/problems/missing-number/)
 
@@ -231,7 +231,7 @@ class Solution:
 
 Time: O(n). Space: O(1).
 
-### 9. ★ Single Number II
+### 9. Single Number II
 
 [LeetCode Link](https://leetcode.com/problems/single-number-ii/)
 
@@ -261,7 +261,7 @@ class Solution:
 
 Time: O(32n) = O(n). Space: O(1).
 
-### 10. ★ Single Number III
+### 10. Single Number III
 
 [LeetCode Link](https://leetcode.com/problems/single-number-iii/)
 
@@ -326,7 +326,7 @@ Time: O(n). Auxiliary space: O(1), excluding the O(n) output.
 
 ## Bitwise AND, OR, and arithmetic
 
-### 12. ★ Bitwise AND of Numbers Range
+### 12. Bitwise AND of Numbers Range
 
 [LeetCode Link](https://leetcode.com/problems/bitwise-and-of-numbers-range/)
 
@@ -356,7 +356,7 @@ class Solution:
 
 Time: O(b), where b is the input bit width. Space: O(1).
 
-### 13. ★ Sum of Two Integers
+### 13. Sum of Two Integers
 
 [LeetCode Link](https://leetcode.com/problems/sum-of-two-integers/)
 
@@ -450,7 +450,7 @@ Expected time: O(nb). Space: O(nb) including all distinct results; the current s
 
 ## Bitmasking and subsets
 
-### 16. ★ Subsets
+### 16. Subsets
 
 [LeetCode Link](https://leetcode.com/problems/subsets/)
 
@@ -482,7 +482,7 @@ class Solution:
 
 Time: O(n × 2^n). Auxiliary space: O(n) for a current subset; output space: O(n × 2^n).
 
-### 17. ★ Maximum Product of Word Lengths
+### 17. Maximum Product of Word Lengths
 
 [LeetCode Link](https://leetcode.com/problems/maximum-product-of-word-lengths/)
 
@@ -584,7 +584,7 @@ Time: O(n × 2^n). Space: O(2^n).
 
 ## Prefix XOR and counting
 
-### 20. ★ Count Subarrays with Given XOR
+### 20. Count Subarrays with Given XOR
 
 [GFG Link](https://www.geeksforgeeks.org/problems/count-subarray-with-given-xor/1)
 
@@ -686,7 +686,7 @@ Time: O(n). Space: O(32) = O(1).
 
 ## XOR with a binary trie
 
-### 23. ★ Maximum XOR of Two Numbers in an Array
+### 23. Maximum XOR of Two Numbers in an Array
 
 [LeetCode Link](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/)
 

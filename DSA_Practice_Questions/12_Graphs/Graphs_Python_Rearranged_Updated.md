@@ -6,7 +6,7 @@ Video series and approaches follwed - https://www.youtube.com/playlist?list=PLgU
 
 ## Basic Grid — Explore One Connected Component at a Time
 
-### 1. ★ Number of Islands — 200
+### 1. Number of Islands — 200
 
 [LeetCode/GFG Link](https://leetcode.com/problems/number-of-islands/)
 
@@ -53,7 +53,7 @@ class Solution:
 - **Time:** O(R × C)
 - **Space:** O(R × C) for the DFS stack.
 
-### 2. ★ Flood Fill — 733
+### 2. Flood Fill — 733
 
 [LeetCode/GFG Link](https://leetcode.com/problems/flood-fill/)
 
@@ -130,7 +130,7 @@ Output: 1
 
 ## Multi-source BFS — Expand Level by Level
 
-### 4. ★ Rotting Oranges — 994
+### 4. Rotting Oranges — 994
 
 [LeetCode/GFG Link](https://leetcode.com/problems/rotting-oranges/)
 
@@ -189,7 +189,7 @@ class Solution:
 - **Time:** O(R × C)
 - **Space:** O(R × C) for the BFS queue.
 
-### 5. ★ 01 Matrix — 542
+### 5. 01 Matrix — 542
 
 [LeetCode/GFG Link](https://leetcode.com/problems/01-matrix/)
 
@@ -249,7 +249,7 @@ class Solution:
 
 ## Boundary Exploration
 
-### 6. ★ Surrounded Regions — 130
+### 6. Surrounded Regions — 130
 
 [LeetCode/GFG Link](https://leetcode.com/problems/surrounded-regions/)
 
@@ -345,7 +345,7 @@ Output: 6
 
 ## BFS / DFS — adj Traversal
 
-### 9. ★ BFS Traversal of a adj
+### 9. BFS Traversal of a adj
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/bfs-traversal-of-adj/1)
 
@@ -385,7 +385,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V), excluding the input adjacency list.
 
-### 10. ★ DFS Traversal of a adj
+### 10. DFS Traversal of a adj
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/depth-first-traversal-for-a-adj/1)
 
@@ -431,7 +431,7 @@ class Solution:
 - result can contain V vertices: O(V) output space.
 - Auxiliary space is O(V). Including the output, it remains O(V).
 
-### 11. ★ Number of Provinces — 547
+### 11. Number of Provinces — 547
 
 [LeetCode/GFG Link](https://leetcode.com/problems/number-of-provinces/)
 
@@ -480,7 +480,7 @@ class Solution:
 
 ## Cycle Detection — Parent Tracking / DFS Recursion Stack / State Tracking
 
-### 12. ★ Detect Cycle in an Undirected adj — BFS and DFS
+### 12. Detect Cycle in an Undirected adj — BFS and DFS
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-adj/1)
 
@@ -553,7 +553,7 @@ def has_cycle_undirected(vertices, edges):
     return False
 ```
 
-### 13. ★ Detect Cycle in a Directed adj — DFS
+### 13. Detect Cycle in a Directed adj — DFS
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-adj/1)
 
@@ -610,7 +610,7 @@ Observations:- 10
    7 - 9
 - Any adj with even cycle **length** is also bipartite.
 
-### 14. ★ Is adj Bipartite? — 785
+### 14. Is adj Bipartite? — 785
 
 [LeetCode/GFG Link](https://leetcode.com/problems/is-adj-bipartite/)
 
@@ -757,7 +757,7 @@ The dependency edges are:
 Topological sort gives a valid execution order:
 Create database → Build API → Prepare test data → Run integration tests
 
-### 17. ★ Detect Cycle in a Directed adj
+### 17. Detect Cycle in a Directed adj
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-adj/1)
 
@@ -806,7 +806,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V + E)
 
-### 18. ★ Find Eventual Safe States — 802
+### 18. Find Eventual Safe States — 802
 
 [LeetCode/GFG Link](https://leetcode.com/problems/find-eventual-safe-states/)
 
@@ -851,7 +851,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V + E), including the reversed adj.
 
-### 19. ★ Topological Sort — Kahn’s Algorithm
+### 19. Topological Sort — Kahn’s Algorithm
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/topological-sort/1)
 
@@ -898,7 +898,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V + E), including the adjacency list.
 
-### 19. ★ Course Schedule — 207
+### 19. Course Schedule — 207
 
 [LeetCode/GFG Link](https://leetcode.com/problems/course-schedule/)
 
@@ -943,7 +943,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V + E), including the adjacency list.
 
-### 20. ★ Course Schedule II — 210
+### 20. Course Schedule II — 210
 
 [LeetCode/GFG Link](https://leetcode.com/problems/course-schedule-ii/)
 
@@ -991,7 +991,7 @@ class Solution:
 - **Time:** O(V + E)
 - **Space:** O(V + E), including the adjacency list.
 
-### 21. ★ Alien Dictionary — 269
+### 21. Alien Dictionary — 269
 
 [LeetCode/GFG Link](https://leetcode.com/problems/alien-dictionary/)
 
@@ -1045,7 +1045,7 @@ class Solution:
 
 ## DAG Shortest Path — Topological Order and Edge Relaxation
 
-### 22. ★ Shortest Path in a Directed Acyclic adj
+### 22. Shortest Path in a Directed Acyclic adj
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-adj/1)
 
@@ -1096,7 +1096,7 @@ class Solution:
 
 ## Shortest Path BFS — Explicit Graph
 
-### 23. ★ Shortest Path in an Undirected Graph with Unit Weights
+### 23. Shortest Path in an Undirected Graph with Unit Weights
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/dsa/shortest-path-in-undirected-adj-having-unit-distance/)
 
@@ -1140,7 +1140,7 @@ class Solution:
 
 ## Shortest Path BFS — Generate the Next States
 
-### 24. ★ Word Ladder — 127
+### 24. Word Ladder — 127
 
 [LeetCode/GFG Link](https://leetcode.com/problems/word-ladder/)
 
@@ -1245,7 +1245,7 @@ class Solution:
 
 ## Dijkstra’s Algorithm
 
-### 27. ★ Dijkstra’s Algorithm
+### 27. Dijkstra’s Algorithm
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1)
 
@@ -1352,7 +1352,7 @@ class Solution:
 - **Time:** O(V + E log(E + 2))
 - **Space:** O(V + E)
 
-### 29. ★ Path With Minimum Effort — 1631
+### 29. Path With Minimum Effort — 1631
 
 [LeetCode/GFG Link](https://leetcode.com/problems/path-with-minimum-effort/)
 
@@ -1464,7 +1464,7 @@ class Solution:
 
 ## Bellman–Ford — Repeated Edge Relaxation
 
-### 31. ★ Bellman–Ford Algorithm
+### 31. Bellman–Ford Algorithm
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1)
 
@@ -1505,7 +1505,7 @@ class Solution:
 - **Time:** O(V + VE)
 - **Space:** O(V), excluding the input edge list.
 
-### 32. ★ Cheapest Flights Within K Stops — 787
+### 32. Cheapest Flights Within K Stops — 787
 
 [LeetCode/GFG Link](https://leetcode.com/problems/cheapest-flights-within-k-stops/)
 
@@ -1541,7 +1541,7 @@ class Solution:
 
 ## Floyd–Warshall — All-pairs Shortest Paths
 
-### 33. ★ Floyd–Warshall Algorithm
+### 33. Floyd–Warshall Algorithm
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/implementing-floyd-warshall2042/1)
 
@@ -1589,7 +1589,7 @@ class Solution:
 - **Time:** O(V³)
 - **Space:** O(1) auxiliary; the O(V²) input distance matrix is updated in place.
 
-### 34. ★ Find the City With the Smallest Number of Neighbors at a Threshold Distance — 1334
+### 34. Find the City With the Smallest Number of Neighbors at a Threshold Distance — 1334
 
 [LeetCode/GFG Link](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/)
 
@@ -1642,7 +1642,7 @@ class Solution:
 **MST:**
 We can draw multiple Spanning Trees from a graph. Spanning Tree means - A tree in which we have N nodes and N-1 edges, and all nodes are reachable from each other. Total sum of all the edges have to be the least from all the spanning trees. That is called MST.
 
-### 35. ★ Prim’s Algorithm
+### 35. Prim’s Algorithm
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1)
 
@@ -1701,7 +1701,7 @@ Two functionalites of Disjoint Sets:
 1. Finding Parent()
 2. Union() [rank, size] - will connect the edges
 
-### 36. ★ Implement DSU — Path Compression and Union by Rank and Size
+### 36. Implement DSU — Path Compression and Union by Rank and Size
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/disjoint-set-union-find/1)
 
@@ -1793,7 +1793,7 @@ print(dsu.union(0, 2))           # False: already connected
 - **Space:** O(n) for parent and size arrays.
 - With path compression, rank is a height bound, not necessarily the tree’s current height.
 
-### 37. ★ Find Minimum Spanning Tree using DSU (Kruskal’s Algorithm)
+### 37. Find Minimum Spanning Tree using DSU (Kruskal’s Algorithm)
 
 1. Sort all edges according to weight
 2. DSU Data structure
@@ -1869,7 +1869,7 @@ class Solution:
 - **Space:** O(V + E), including DSU and the sorted edge copy.
 - Why u < v? An undirected edge appears in both nodes’ lists. This keeps only one copy.
 
-### 38. ★ DSU - Number of Provinces — 547
+### 38. DSU - Number of Provinces — 547
 
 ```text
 Input: isConnected = [
@@ -1934,7 +1934,7 @@ Space: O(n)
 
 ## DSU — Count Components and Redundant Connections
 
-### 39. ★ Minimum of Number of Operations to Make Network Connected — 1319
+### 39. Minimum of Number of Operations to Make Network Connected — 1319
 
 [LeetCode/GFG Link](https://leetcode.com/problems/number-of-operations-to-make-network-connected/)
 
@@ -1997,7 +1997,7 @@ class Solution:
 
 ## DSU — Merge Entities through Shared Identifiers
 
-### 40. ★ Accounts Merge — 721
+### 40. Accounts Merge — 721
 
 [LeetCode/GFG Link](https://leetcode.com/problems/accounts-merge/)
 
@@ -2246,7 +2246,7 @@ class Solution:
         return answer
 ```
 
-### 43. ★ Most Stones Removed with Same Row or Column — 947
+### 43. Most Stones Removed with Same Row or Column — 947
 
 [LeetCode/GFG Link](https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/)
 
@@ -2318,7 +2318,7 @@ class Solution:
 
 ## Advanced DFS — Finishing Order and Reversed adj
 
-### 44. ★ Strongly connected components (Kosaraju’s Algorithm)
+### 44. Strongly connected components (Kosaraju’s Algorithm)
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1)
 
@@ -2342,6 +2342,7 @@ Output: 2
 The components are {0, 1, 2} and {3, 4}. The first group can reach the second through 2 → 3, but the second cannot reach the first.
 
 Kosaraju’s algorithm has three steps:
+
 1. Run DFS and record each vertex after finishing all its neighbors.
 2. Reverse every edge.
 3. Process vertices in reverse finishing order on the reversed graph. Each new DFS identifies one SCC.
@@ -2400,7 +2401,7 @@ class Solution:
 
 ## Advanced DFS — Discovery Times and Low-link Values
 
-### 45. ★ Critical Connections in a Network — 1192
+### 45. Critical Connections in a Network — 1192
 
 [LeetCode/GFG Link](https://leetcode.com/problems/critical-connections-in-a-network/)
 
@@ -2415,6 +2416,7 @@ Output: [[1,3]] (edge endpoints may be reversed)
 ```
 
 Code — DFS with discovery times and low-link values
+
 - discovery[node]: When DFS first visits this node.
 - low[node]: The earliest discovery time reachable from its DFS subtree using tree edges and at most one back edge.
 - An edge from a DFS parent node to its child neighbor is a bridge when low[neighbor] > discovery[node].
@@ -2521,12 +2523,12 @@ class Solution:
 
         result = [node for node in range(V) if marked[node]]
         return result if result else [-1]
-        
+
 ```
 
 ## Additional Problems — Not in the Agreed List
 
-### 46. ★ Find if Path Exists in adj — 1971
+### 46. Find if Path Exists in adj — 1971
 
 [LeetCode/GFG Link](https://leetcode.com/problems/find-if-path-exists-in-graph/)
 
@@ -2546,7 +2548,7 @@ Output: false
 - **Time:**
 - **Space:**
 
-### 47. ★ Clone adj — 133
+### 47. Clone adj — 133
 
 [LeetCode/GFG Link](https://leetcode.com/problems/clone-graph/)
 
@@ -2566,7 +2568,7 @@ Output: A deep copy with adj = [[2,3],[1,3],[1,2,4],[3,5],[4]], sharing no nodes
 - **Time:**
 - **Space:**
 
-### 48. ★ Keys and Rooms — 841
+### 48. Keys and Rooms — 841
 
 [LeetCode/GFG Link](https://leetcode.com/problems/keys-and-rooms/)
 
@@ -2586,7 +2588,7 @@ Output: true
 - **Time:**
 - **Space:**
 
-### 49. ★ Number of Connected Components in an Undirected adj — 323
+### 49. Number of Connected Components in an Undirected adj — 323
 
 [LeetCode/GFG Link](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/)
 
@@ -2606,7 +2608,7 @@ Output: 3
 - **Time:**
 - **Space:**
 
-### 50. ★ Shortest Bridge — 934
+### 50. Shortest Bridge — 934
 
 [LeetCode/GFG Link](https://leetcode.com/problems/shortest-bridge/)
 
@@ -2631,7 +2633,7 @@ Output: 5
 - **Time:**
 - **Space:**
 
-### 51. ★ Max Area of Island — 695
+### 51. Max Area of Island — 695
 
 [LeetCode/GFG Link](https://leetcode.com/problems/max-area-of-island/)
 
@@ -2656,7 +2658,7 @@ Output: 5
 - **Time:**
 - **Space:**
 
-### 52. ★ Pacific Atlantic Water Flow — 417
+### 52. Pacific Atlantic Water Flow — 417
 
 [LeetCode/GFG Link](https://leetcode.com/problems/pacific-atlantic-water-flow/)
 
@@ -2681,7 +2683,7 @@ Output: [[0,3],[1,3],[2,3],[3,0],[3,1],[3,2],[3,3]] (any order)
 - **Time:**
 - **Space:**
 
-### 53. ★ Possible Bipartition — 886
+### 53. Possible Bipartition — 886
 
 [LeetCode/GFG Link](https://leetcode.com/problems/possible-bipartition/)
 
@@ -2701,7 +2703,7 @@ Output: true
 - **Time:**
 - **Space:**
 
-### 54. ★ Topological Sort — DFS
+### 54. Topological Sort — DFS
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/topological-sort/1)
 
@@ -2721,7 +2723,7 @@ Output: [0,2,1,3,4] (one valid order)
 - **Time:**
 - **Space:**
 
-### 55. ★ Find All Possible Recipes from Given Supplies — 2115
+### 55. Find All Possible Recipes from Given Supplies — 2115
 
 [LeetCode/GFG Link](https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/)
 
@@ -2745,7 +2747,7 @@ Output: ["bread","toast","sandwich","burger","meal"] (any order)
 - **Time:**
 - **Space:**
 
-### 56. ★ Shortest Path in Binary Matrix — 1091
+### 56. Shortest Path in Binary Matrix — 1091
 
 [LeetCode/GFG Link](https://leetcode.com/problems/shortest-path-in-binary-matrix/)
 
@@ -2770,7 +2772,7 @@ Output: 4
 - **Time:**
 - **Space:**
 
-### 57. ★ Open the Lock — 752
+### 57. Open the Lock — 752
 
 [LeetCode/GFG Link](https://leetcode.com/problems/open-the-lock/)
 
@@ -2790,7 +2792,7 @@ Output: 6
 - **Time:**
 - **Space:**
 
-### 58. ★ Snakes and Ladders — 909
+### 58. Snakes and Ladders — 909
 
 [LeetCode/GFG Link](https://leetcode.com/problems/snakes-and-ladders/)
 
@@ -2815,7 +2817,7 @@ Output: 3
 - **Time:**
 - **Space:**
 
-### 59. ★ Network Delay Time — 743
+### 59. Network Delay Time — 743
 
 [LeetCode/GFG Link](https://leetcode.com/problems/network-delay-time/)
 
@@ -2835,7 +2837,7 @@ Output: 7
 - **Time:**
 - **Space:**
 
-### 60. ★ Negative Cycle Detection
+### 60. Negative Cycle Detection
 
 [LeetCode/GFG Link](https://www.geeksforgeeks.org/problems/negative-weight-cycle3504/1)
 
@@ -2855,7 +2857,7 @@ Output: 1
 - **Time:**
 - **Space:**
 
-### 61. ★ Redundant Connection — 684
+### 61. Redundant Connection — 684
 
 [LeetCode/GFG Link](https://leetcode.com/problems/redundant-connection/)
 
@@ -2875,7 +2877,7 @@ Output: [1,5]
 - **Time:**
 - **Space:**
 
-### 62. ★ Min Cost to Connect All Points — 1584
+### 62. Min Cost to Connect All Points — 1584
 
 [LeetCode/GFG Link](https://leetcode.com/problems/min-cost-to-connect-all-points/)
 
@@ -2895,7 +2897,7 @@ Output: 4
 - **Time:**
 - **Space:**
 
-### 63. ★ Evaluate Division — 399
+### 63. Evaluate Division — 399
 
 [LeetCode/GFG Link](https://leetcode.com/problems/evaluate-division/)
 
@@ -2919,7 +2921,7 @@ Output: [720.0,0.001388888888888889,12.0,1.0,-1.0]
 - **Time:**
 - **Space:**
 
-### 64. ★ All Paths From Source to Target — 797
+### 64. All Paths From Source to Target — 797
 
 [LeetCode/GFG Link](https://leetcode.com/problems/all-paths-from-source-to-target/)
 
@@ -2939,7 +2941,7 @@ Output: [[0,1,3,4],[0,2,3,4],[0,2,4]] (any order)
 - **Time:**
 - **Space:**
 
-### 65. ★ Longest Increasing Path in a Matrix — 329
+### 65. Longest Increasing Path in a Matrix — 329
 
 [LeetCode/GFG Link](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/)
 

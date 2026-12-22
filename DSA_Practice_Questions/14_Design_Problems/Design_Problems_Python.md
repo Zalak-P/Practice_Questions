@@ -4,7 +4,7 @@ Hash-map bounds assume average-case hashing. Dynamic-array append is amortized. 
 
 ## Stack and Queue Design
 
-### 1. ★ Min Stack
+### 1. Min Stack
 
 [LeetCode 155](https://leetcode.com/problems/min-stack/)
 
@@ -41,7 +41,7 @@ class MinStack:
 
 Each operation: O(1). Space: O(n) for n stored values.
 
-### 2. ★ Implement Queue using Stacks
+### 2. Implement Queue using Stacks
 
 [LeetCode 232](https://leetcode.com/problems/implement-queue-using-stacks/)
 
@@ -289,7 +289,7 @@ Each operation: O(1). Stored space: O(m), where m is current size, at most maxSi
 
 ## Hash Map and Set Design
 
-### 7. ★ Design HashMap
+### 7. Design HashMap
 
 [LeetCode 706](https://leetcode.com/problems/design-hashmap/)
 
@@ -375,7 +375,7 @@ class MyHashSet:
 
 With B buckets: expected O(1+n/B) per operation under uniform hashing, worst O(n). Space: O(B+n). Rehashing is needed to maintain expected O(1) as n grows without bound.
 
-### 9. ★ Insert Delete GetRandom O(1)
+### 9. Insert Delete GetRandom O(1)
 
 [LeetCode 380](https://leetcode.com/problems/insert-delete-getrandom-o1/)
 
@@ -477,7 +477,7 @@ insert/remove/getRandom: average O(1). Space: O(n) for n occurrences. Random sel
 
 ## Cache Design
 
-### 11. ★ LRU Cache
+### 11. LRU Cache
 
 [LeetCode 146](https://leetcode.com/problems/lru-cache/)
 
@@ -542,7 +542,7 @@ class LRUCache:
 
 get/put: average O(1). Space: O(capacity).
 
-### 12. ★ LFU Cache
+### 12. LFU Cache
 
 [LeetCode 460](https://leetcode.com/problems/lfu-cache/)
 
@@ -671,7 +671,7 @@ addAtHead: O(1). get/addAtIndex/deleteAtIndex/addAtTail: O(n) worst case. Space:
 
 Python 3. NestedInteger for problem 341 and the underlying Iterator for problem 284 are supplied by LeetCode.
 
-### 14. ★ Flatten Nested List Iterator
+### 14. Flatten Nested List Iterator
 
 [LeetCode 341](https://leetcode.com/problems/flatten-nested-list-iterator/)
 
@@ -809,7 +809,7 @@ visit: O(1) pointer work; back/forward: O(min(steps, traversable pages)). Space:
 
 ## Trie and Dictionary Design
 
-### 17. ★ Implement Trie (Prefix Tree)
+### 17. Implement Trie (Prefix Tree)
 
 [LeetCode 208](https://leetcode.com/problems/implement-trie-prefix-tree/)
 
@@ -857,7 +857,7 @@ class Trie:
 
 insert/search/startsWith: O(L) for input length L. Space: O(S), where S is total inserted characters, with shared prefixes reusing nodes.
 
-### 18. ★ Design Add and Search Words Data Structure
+### 18. Design Add and Search Words Data Structure
 
 [LeetCode 211](https://leetcode.com/problems/design-add-and-search-words-data-structure/)
 
@@ -1013,7 +1013,7 @@ Let S be total historical sentence characters, L maximum sentence length, and P 
 
 ## Time-Based and Streaming Structures
 
-### 21. ★ Time Based Key-Value Store
+### 21. Time Based Key-Value Store
 
 [LeetCode 981](https://leetcode.com/problems/time-based-key-value-store/)
 
@@ -1051,7 +1051,7 @@ class TimeMap:
 
 set: amortized O(1); get: O(log m), where m is versions for that key. Space: O(N) records, plus stored string contents. Hashing a fresh key also depends on key length.
 
-### 22. ★ Find Median from Data Stream
+### 22. Find Median from Data Stream
 
 [LeetCode 295](https://leetcode.com/problems/find-median-from-data-stream/)
 
@@ -1089,7 +1089,7 @@ class MedianFinder:
 
 addNum: O(log n); findMedian: O(1). Space: O(n).
 
-### 23. ★ Kth Largest Element in a Stream
+### 23. Kth Largest Element in a Stream
 
 [LeetCode 703](https://leetcode.com/problems/kth-largest-element-in-a-stream/)
 
@@ -1206,7 +1206,7 @@ next: O(1) amortized, O(n) worst case for a single call. Space: O(n). Each price
 
 ## Application-Style Design
 
-### 26. ★ Design Twitter
+### 26. Design Twitter
 
 [LeetCode 355](https://leetcode.com/problems/design-twitter/)
 
