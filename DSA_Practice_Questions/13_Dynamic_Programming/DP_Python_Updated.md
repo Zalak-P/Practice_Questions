@@ -3781,7 +3781,32 @@ Output: 84
 ```
 
 ```python
+class Solution:
+    def maxSumAfterPartitioning(self, arr: list[int], k: int) -> int:
+        n = len(arr)
+        memo = {}
 
+        def solve(i):
+            if i == n:
+                return 0
+
+            if i in memo:
+                return memo[i]
+
+            best = 0
+            block_max = 0
+
+            for j in range(i, min(i + k, n)):
+                block_max = max(block_max, arr[j])
+                block_sum = block_max * (j - i + 1)
+
+                total = solve(j + 1) + block_sum
+                best = max(best, total)
+
+            memo[i] = best
+            return memo[i]
+
+        return solve(0)
 ```
 
 **Time Space Complexity**
@@ -3810,7 +3835,44 @@ Output: 8
 ```
 
 ```python
+class Solution:
+    def maximalRectangle(self, matrix: list[list[str]]) -> int:
+        if not matrix or not matrix[0]:
+            return 0
 
+        rows, cols = len(matrix), len(matrix[0])
+        memo = {}
+
+        def height(r, c):
+            if r < 0 or matrix[r][c] == "0":
+                return 0
+
+            if (r, c) not in memo:
+                memo[(r, c)] = height(r - 1, c) + 1
+
+            return memo[(r, c)]
+
+        def largest_area(heights):
+            stack = []
+            best = 0
+
+            for i, current_height in enumerate(heights + [0]):
+                while stack and heights[stack[-1]] > current_height:
+                    bar_height = heights[stack.pop()]
+                    left = stack[-1] if stack else -1
+                    width = i - left - 1
+                    best = max(best, bar_height * width)
+
+                stack.append(i)
+
+            return best
+
+        answer = 0
+        for r in range(rows):
+            heights = [height(r, c) for c in range(cols)]
+            answer = max(answer, largest_area(heights))
+
+        return answer
 ```
 
 **Time Space Complexity**
@@ -3837,7 +3899,31 @@ Output: 30
 ```
 
 ```python
+class Solution:
+    def countSquares(self, matrix: list[list[int]]) -> int:
+        rows, cols = len(matrix), len(matrix[0])
+        memo = {}
 
+        def solve(r, c):
+            if r == rows or c == cols or matrix[r][c] == 0:
+                return 0
+
+            if (r, c) in memo:
+                return memo[(r, c)]
+
+            down = solve(r + 1, c)
+            right = solve(r, c + 1)
+            diagonal = solve(r + 1, c + 1)
+
+            memo[(r, c)] = min(down, right, diagonal) + 1
+            return memo[(r, c)]
+
+        total = 0
+        for r in range(rows):
+            for c in range(cols):
+                total += solve(r, c)
+
+        return total
 ```
 
 **Time Space Complexity**
