@@ -3875,10 +3875,9 @@ class Solution:
         return answer
 ```
 
-**Time Space Complexity**
+```python
 
-- **Time:**
-- **Space:**
+```
 
 ### 55. Count Square Submatrices with All Ones — 1277
 
@@ -3914,7 +3913,6 @@ class Solution:
             down = solve(r + 1, c)
             right = solve(r, c + 1)
             diagonal = solve(r + 1, c + 1)
-
             memo[(r, c)] = min(down, right, diagonal) + 1
             return memo[(r, c)]
 
@@ -3926,11 +3924,29 @@ class Solution:
         return total
 ```
 
-**Time Space Complexity**
+```python
+class Solution:
+    def countSquares(self, matrix: list[list[int]]) -> int:
+        rows, cols = len(matrix), len(matrix[0])
+        dp = [[None]*(cols+1) for _ in range(rows+1)]
 
-- **Time:**
-- **Space:**
+        dp[rows] = [0] * (cols + 1)
+        for r in range(rows):
+            dp[r][cols] = 0
 
+        total = 0
+        for i in range(rows - 1, -1, -1):
+            for j in range(cols - 1, -1, -1):
+                if matrix[i][j] == 0:
+                    dp[i][j] = 0
+                else:
+                    down = dp[r + 1][c]
+                    right = dp[r][c + 1]
+                    diagonal = dp[r + 1][c + 1]
+                    dp[r][c] = min(down, right, diagonal) + 1
+                total += dp[r][c]
+
+        return total
 ```
 
-```
+Time and extra space O(rows × cols) for both.
