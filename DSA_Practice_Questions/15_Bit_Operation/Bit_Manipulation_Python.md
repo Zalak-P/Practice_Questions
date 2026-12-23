@@ -48,20 +48,47 @@ Output: ["11111111", "00000000"]
 ```python
 class Solution:
     def complements(self, s):
-        width = len(s)
-        num = int(s, 2)
-        mask = (1 << width) - 1
+        # Input: s = "0101"
 
-        ones = (~num) & mask
-        twos = (ones + 1) & mask
+        # Find the number of bits
+        width = len(s)                  # 4
 
+        # Convert binary string to decimal integer
+        num = int(s, 2)                 # 5
+
+        # Create a mask of 4 bits containing all 1s
+        # (10000 - 1) = 1111
+        mask = (1 << width) - 1          # 15
+
+        # Flip all bits using NOT (~)
+        # Use AND (&) with mask to keep only 4 bits
+        # 0101 -> 1010
+        ones = (~num) & mask             # 10
+
+        # Add 1 to the 1's complement
+        # 1010 + 1 = 1011
+        # Use mask to remove any extra carry bit
+        twos = (ones + 1) & mask         # 11
+
+        # Convert decimal to binary and remove "0b"
+        # "0b1010" -> "1010"
         first = bin(ones)[2:]
-        first = first.zfill(width)
 
+        # Add leading zeros if necessary
+        # Maintain the original width of 4 bits
+        first = first.zfill(width)       # "1010"
+
+        # Convert decimal to binary and remove "0b"
+        # "0b1011" -> "1011"
         second = bin(twos)[2:]
-        second = second.zfill(width)
 
+        # Add leading zeros if necessary
+        second = second.zfill(width)    # "1011"
+
+        # Store both complements in a list
         result = [first, second]
+
+        # Return ["1010", "1011"]
         return result
 ```
 
