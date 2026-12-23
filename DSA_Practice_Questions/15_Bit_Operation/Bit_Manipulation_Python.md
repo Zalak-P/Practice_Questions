@@ -17,11 +17,11 @@
 
 **The most important pattern**
 
-| Operator | With 0           | With 1            |
-|----------|------------------|-------------------|
-| AND (&)  | Clears the bit   | Preserves the bit |
-| OR  `n \| (1 << i)`  | Preserves the bit| Sets the bit      |
-| XOR (^)  | Preserves the bit| Flips the bit     |
+| Operator           | With 0            | With 1            |
+| ------------------ | ----------------- | ----------------- |
+| AND (&)            | Clears the bit    | Preserves the bit |
+| OR `n \| (1 << i)` | Preserves the bit | Sets the bit      |
+| XOR (^)            | Preserves the bit | Flips the bit     |
 
 ### 1. One's and Two's Complement
 
@@ -164,7 +164,7 @@ class Solution:
         # goal  = 108 = 01101100
         #             --------
         # XOR         = 11011011
-        
+
         # Find all the different bits (XOR gives 1 wherever two bits are different.)
         diff = start ^ goal
         count = 0
@@ -183,7 +183,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(b), where b is the maximum bit length
-
 **Space Complexity:** O(1)
 
 #### Optimized approach
@@ -210,13 +209,10 @@ class Solution:
 ```text
 Given an array of distinct integers nums, return every possible subset, including the empty subset. Subsets can appear in any order.
 
-Example 1:
-Input: nums = [1, 3, 5, 7, 9]
-Output: [[], [1], [3], [1, 3], [5], [1, 5], [3, 5], [1, 3, 5], [7], [1, 7], [3, 7], [1, 3, 7], [5, 7], [1, 5, 7], [3, 5, 7], [1, 3, 5, 7], [9], [1, 9], [3, 9], [1, 3, 9], [5, 9], [1, 5, 9], [3, 5, 9], [1, 3, 5, 9], [7, 9], [1, 7, 9], [3, 7, 9], [1, 3, 7, 9], [5, 7, 9], [1, 5, 7, 9], [3, 5, 7, 9], [1, 3, 5, 7, 9]]
+Input: nums = [10, 20, 30]
 
-Example 2:
-Input: nums = [-4, -2, 0, 2, 4]
-Output: [[], [-4], [-2], [-4, -2], [0], [-4, 0], [-2, 0], [-4, -2, 0], [2], [-4, 2], [-2, 2], [-4, -2, 2], [0, 2], [-4, 0, 2], [-2, 0, 2], [-4, -2, 0, 2], [4], [-4, 4], [-2, 4], [-4, -2, 4], [0, 4], [-4, 0, 4], [-2, 0, 4], [-4, -2, 0, 4], [2, 4], [-4, 2, 4], [-2, 2, 4], [-4, -2, 2, 4], [0, 2, 4], [-4, 0, 2, 4], [-2, 0, 2, 4], [-4, -2, 0, 2, 4]]
+Output: [[], [10], [20], [10,20], [30],
+         [10,30], [20,30], [10,20,30]]
 ```
 
 [LeetCode](https://leetcode.com/problems/subsets/)
@@ -226,19 +222,30 @@ Output: [[], [-4], [-2], [-4, -2], [0], [-4, 0], [-2, 0], [-4, -2, 0], [2], [-4,
 ```python
 class Solution:
     def subsets(self, nums):
-        n = len(nums)
-        limit = 1 << n
+
+        # nums = [10, 20, 30]
+        n = len(nums)              # 3
         result = []
 
-        for mask in range(limit):
+        # Total possible subsets = 2^3 = 8
+        total = 1 << n
+
+        # Generate every mask from 0 to 7
+        for mask in range(total):
+
+            # Create a new empty subset
             subset = []
 
+            # Visit each element of nums
             for i in range(n):
-                bit = 1 << i
 
-                if mask & bit:
+                # Check if the ith bit is set
+                if mask & (1 << i):
+
+                    # If set, include that element
                     subset.append(nums[i])
 
+            # Store the completed subset
             result.append(subset)
 
         return result
@@ -266,30 +273,6 @@ Output: -19
 
 **Pattern:** XOR cancellation
 
-#### Straightforward approach
-
-```python
-class Solution:
-    def singleNumber(self, nums):
-        counts = {}
-
-        for num in nums:
-            if num not in counts:
-                counts[num] = 0
-
-            counts[num] = counts[num] + 1
-
-        for num in counts:
-            if counts[num] == 1:
-                return num
-```
-
-**Time Complexity:** O(n)
-
-**Space Complexity:** O(n)
-
-#### Optimized approach
-
 ```python
 class Solution:
     def singleNumber(self, nums):
@@ -302,10 +285,9 @@ class Solution:
 ```
 
 **Time Complexity:** O(n)
-
 **Space Complexity:** O(1)
 
-### 6. Single Number II — 137
+### \* 6. Single Number II — 137
 
 ```text
 Every integer in nums appears three times except for one integer that appears once. Return that integer. Values are signed 32-bit integers.
@@ -323,47 +305,30 @@ Output: -123456
 
 **Pattern:** Count set bits modulo 3
 
-#### Straightforward approach
-
-```python
-class Solution:
-    def singleNumber(self, nums):
-        counts = {}
-
-        for num in nums:
-            if num not in counts:
-                counts[num] = 0
-
-            counts[num] = counts[num] + 1
-
-        for num in counts:
-            if counts[num] == 1:
-                return num
-```
-
-**Time Complexity:** O(n)
-
-**Space Complexity:** O(n)
-
-#### Optimized approach
-
 ```python
 class Solution:
     def singleNumber(self, nums):
         result = 0
 
+        # Visit each of the 32 bit positions, the input allows 32 bit signed integers
         for i in range(32):
-            bit = 1 << i
             count = 0
 
+            # Visit every number
             for num in nums:
-                if num & bit:
-                    count = count + 1
 
+                # Check if the ith bit is set
+                if num & (1 << i):
+                    count += 1
+
+            # Remove the contribution of repeated numbers
             if count % 3 != 0:
-                result = result | bit
 
-        if result & (1 << 31):
+                # Set the ith bit in result
+                result = result | (1 << i)
+
+        # Handle negative numbers in Python
+        if result >= (1 << 31):
             result = result - (1 << 32)
 
         return result
@@ -396,20 +361,29 @@ Output: [-19, 3]
 ```python
 class Solution:
     def singleNumber(self, nums):
-        counts = {}
-        result = []
+        xor = 0
+
+        # Cancel all duplicate numbers
+        for num in nums:
+            xor = xor ^ num
+
+        # Extract the rightmost set bit
+        mask = xor & -xor
+
+        first = 0
+        second = 0
 
         for num in nums:
-            if num not in counts:
-                counts[num] = 0
 
-            counts[num] = counts[num] + 1
+            # Group A: Bit is set
+            if num & mask:
+                first = first ^ num
 
-        for num in counts:
-            if counts[num] == 1:
-                result.append(num)
+            # Group B: Bit is not set
+            else:
+                second = second ^ num
 
-        return result
+        return [first, second]
 ```
 
 **Time Complexity:** O(n)
