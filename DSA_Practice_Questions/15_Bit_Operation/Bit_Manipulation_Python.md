@@ -15,6 +15,14 @@
 | Right shift                   | `n >> i`                         |
 | NOT                           | `~n` (equals `-n - 1` in Python) |
 
+The most important pattern
+
+# | Operator | With 0           | With 1            |
+# |----------|------------------|-------------------|
+# | AND (&)  | Clears the bit   | Preserves the bit |
+# | OR  (|)  | Preserves the bit| Sets the bit      |
+# | XOR (^)  | Preserves the bit| Flips the bit     |
+
 ### 1. One's and Two's Complement
 
 ```text
