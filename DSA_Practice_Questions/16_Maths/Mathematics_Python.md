@@ -8,7 +8,7 @@
 
 ## Part 1 — Striver's Mathematics Fundamentals (8)
 
-### 1. Euclidean Algorithm (GCD / LCM) — GFG
+### 1. Find GCD / LCM (Euclidean Algorithm)
 
 ```text
 Given two positive integers a and b, find their greatest common divisor (the largest positive integer dividing both) and their least common multiple (the smallest positive integer divisible by both). Return the values as [LCM, GCD], in that order.
@@ -23,10 +23,6 @@ Output: [78976187, 1]
 ```
 
 [GeeksforGeeks](https://www.geeksforgeeks.org/problems/lcm-and-gcd4516/1)
-
-**Pattern:** Euclidean algorithm
-
-**Approach:** Check possible common divisors one at a time. Once the GCD is known, LCM = original product / GCD. Euclid's algorithm replaces repeated divisibility tests with remainders.
 
 #### Straightforward approach
 
@@ -47,7 +43,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(min(a, b))
-
 **Space Complexity:** O(1)
 
 #### Optimized approach
@@ -71,12 +66,9 @@ class Solution:
 ```
 
 **Time Complexity:** O(log(min(a, b) + 1)) for the original inputs
-
 **Space Complexity:** O(1)
 
-**Recognize the pattern:** Always save the original inputs before changing a and b. The remainder loop is reused in Max Points on a Line.
-
-### 2. Print All Divisors of a Number — GFG
+### 2. Print All Divisors of a Number
 
 ```text
 Return all positive divisors of a positive integer n in ascending order.
@@ -89,12 +81,6 @@ Example 2:
 Input: n = 144
 Output: [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144]
 ```
-
-[GeeksforGeeks](https://www.geeksforgeeks.org/problems/all-divisors-of-a-number/1)
-
-**Pattern:** Square-root traversal
-
-**Approach:** Test every candidate first. Because divisors arrive in pairs (divisor, n // divisor), you only need to test until the square root. The large partners are found in descending order; reverse them and append to the smaller partners. Avoid duplicating the square root of a perfect square.
 
 #### Straightforward approach
 
@@ -143,7 +129,7 @@ class Solution:
 
 **Recognize the pattern:** The `divisor * divisor <= n` and `n % divisor == 0` lines are the key template. Check Prime and Prime Factorization reuse them.
 
-### 3. Check if a Number Is Prime — GFG
+### 3. Check if a Number Is Prime
 
 ```text
 Given a non-negative integer n, return whether it is prime. A prime has exactly two positive divisors.
@@ -161,13 +147,24 @@ Input: n = 1
 Output: false
 ```
 
-[GeeksforGeeks](https://www.geeksforgeeks.org/dsa/check-for-prime-number/)
-
-**Pattern:** Square-root traversal
-
-**Approach:** Start by trying every possible proper divisor from 2 onward. If a composite number has a factor greater than its square root, the paired factor must be smaller. Only one factor is needed to reject it, so stop as soon as it is found.
+[GeeksforGeeks](https://www.geeksforgeeks.org/problems/prime-number2314/1)
 
 #### Straightforward approach
+
+```python
+class Solution:
+    def isPrime(self, n: int) -> bool:
+        count = 0
+
+        for num in range(1, n + 1):
+            if n % num == 0:
+                count += 1
+
+        return count == 2
+```
+
+**Time Complexity:** O(n)
+**Space Complexity:** O(1)
 
 ```python
 class Solution:
@@ -175,15 +172,12 @@ class Solution:
         if n < 2:
             return False
 
-        for divisor in range(2, n):
-            if n % divisor == 0:
+        for num in range(2, n):
+            if n % num == 0:
                 return False
 
         return True
 ```
-
-**Time Complexity:** O(n)
-**Space Complexity:** O(1)
 
 #### Optimized approach
 
