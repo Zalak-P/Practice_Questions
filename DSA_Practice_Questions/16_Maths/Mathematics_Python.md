@@ -203,7 +203,7 @@ class Solution:
 
 **Recognize the pattern:** Exactly the same divisor loop as Print All Divisors, but start at 2 and return False rather than appending a divisor.
 
-### 4. Print All Prime Factors — GFG
+### 4. Print All Prime Factors —
 
 ```text
 Given an integer n greater than one, return its prime factors in ascending order with multiplicity. For example, each repeated factor appears separately.
@@ -218,10 +218,6 @@ Output: [2, 2, 7, 7]
 ```
 
 [GeeksforGeeks](https://www.geeksforgeeks.org/problems/prime-factorization/1)
-
-**Pattern:** Square-root traversal / trial division
-
-**Approach:** Test candidate divisors in order, repeatedly removing each divisor that fits. Any composite divisor would already have had its smaller prime factors removed. After the square-root loop, a remaining number greater than one is prime.
 
 #### Straightforward approach
 
@@ -270,8 +266,6 @@ class Solution:
 **Time Complexity:** O(sqrt(n)) worst case
 **Space Complexity:** O(log n) returned factors; O(1) auxiliary
 
-**Recognize the pattern:** Same square-root condition as Check Prime. Replace the single divisibility test with a loop that divides out each factor. For the earlier [unique-prime-factors variant](https://www.geeksforgeeks.org/problems/prime-factors5052/1), append once before removing all repetitions.
-
 ### 5. Power Exponentiation (Pow(x, n)) — 50
 
 ```text
@@ -290,18 +284,16 @@ Output: -0.001953125
 
 **Pattern:** Binary exponentiation
 
-**Approach:** Multiply the base abs(n) times. For a negative exponent, first replace the base with its reciprocal and make the exponent positive. Repeated squaring reduces the number of iterations from linear to logarithmic.
-
 #### Straightforward approach
 
 ```python
 class Solution:
     def myPow(self, x, n):
+        result = 1.0
+
         if n < 0:
             x = 1 / x
             n = -n
-
-        result = 1.0
 
         for i in range(n):
             result = result * x
@@ -310,7 +302,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(|n| + 1)
-
 **Space Complexity:** O(1)
 
 #### Optimized approach
@@ -318,11 +309,11 @@ class Solution:
 ```python
 class Solution:
     def myPow(self, x, n):
+        result = 1.0
+
         if n < 0:
             x = 1 / x
             n = -n
-
-        result = 1.0
 
         while n > 0:
             if n % 2 == 1:
@@ -335,12 +326,11 @@ class Solution:
 ```
 
 **Time Complexity:** O(log(|n| + 1)) for nonzero n; O(1) for n = 0
-
 **Space Complexity:** O(1)
 
 **Recognize the pattern:** The initialization is identical to repeated multiplication. Only the loop changes: consume one binary digit of the exponent, square the base, then divide the exponent by 2.
 
-### 6. Sieve of Eratosthenes — GFG
+### 6. Sieve of Eratosthenes
 
 ```text
 Given a positive integer n, use the Sieve of Eratosthenes to generate all prime numbers up to and including n. Return the primes in increasing order.
@@ -358,60 +348,27 @@ Output: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67,
 
 **Pattern:** Prime numbers
 
-**Approach:** A basic solution checks each candidate for divisibility up to its square root. The sieve avoids repeating the same work: mark every multiple of each prime, then collect the remaining numbers.
-
-#### Straightforward approach
-
 ```python
 class Solution:
     def sieve(self, n):
-        result = []
-
-        for num in range(2, n + 1):
-            is_prime = True
-            divisor = 2
-
-            while divisor * divisor <= num:
-                if num % divisor == 0:
-                    is_prime = False
-                    break
-
-                divisor = divisor + 1
-
-            if is_prime:
-                result.append(num)
-
-        return result
-```
-
-**Time Complexity:** O(n sqrt(n)) worst-case upper bound
-**Space Complexity:** O(1) auxiliary; O(n) output upper bound
-
-#### Optimized approach
-
-```python
-class Solution:
-    def sieve(self, n):
-        limit = n
-
-        if limit < 2:
+        if n < 2:
             return []
 
-        prime = [True] * (limit + 1)
+        prime = [True] * (n + 1)
         prime[0] = False
         prime[1] = False
 
         num = 2
 
-        while num * num <= limit:
+        while num * num <= n:
             if prime[num]:
-                for multiple in range(num * num, limit + 1, num):
+                for multiple in range(num * num, n + 1, num):
                     prime[multiple] = False
 
             num = num + 1
 
         result = []
-        for num in range(2, limit + 1):
+        for num in range(2, n + 1):
             if prime[num]:
                 result.append(num)
 
@@ -423,7 +380,7 @@ class Solution:
 
 **Recognize the pattern:** This is the main sieve template. Count Primes uses exactly the same marking loop, with a different limit and final result.
 
-### 7. Count Primes in Range [L, R] — GFG
+### 7. Count Primes in Range [L, R]
 
 ```text
 Given an array queries of inclusive positive ranges [left, right], return the number of primes in each range in the original query order.
@@ -532,7 +489,7 @@ class Solution:
 
 **Recognize the pattern:** Sieve marking is unchanged. Add a prefix-count loop, then subtract prefix[left - 1] from prefix[right]. Here q is number of queries and limit is the maximum right endpoint.
 
-### 8. Smallest Prime Factor (SPF) — GFG
+### 8. Smallest Prime Factor (SPF) —
 
 ```text
 Build an array spf for integers from 0 through n, where spf[num] is the smallest prime factor of num. Use spf[0] = 0 and spf[1] = 1 as sentinel values. The returned array is zero-indexed by the number itself.
@@ -1197,7 +1154,7 @@ Output: 216
 
 **Space Complexity:**
 
-### 25. Segmented Sieve — GFG
+### 25. Segmented Sieve —
 
 ```text
 Given inclusive bounds low and high, return all primes in that interval in increasing order without allocating a sieve from 0 to high when the interval is narrow.
@@ -1249,7 +1206,7 @@ Output: 1086
 
 **Space Complexity:**
 
-### 27. Matrix Exponentiation — GFG
+### 27. Matrix Exponentiation —
 
 ```text
 Return the nth Fibonacci number modulo 1000000007 using 2 by 2 matrix exponentiation. Use F(0) = 0 and F(1) = 1.
@@ -1275,7 +1232,7 @@ Output: 687995182
 
 **Space Complexity:**
 
-### 28. Extended Euclidean Algorithm — GFG
+### 28. Extended Euclidean Algorithm —
 
 ```text
 For positive integers a and b, return [gcd, x, y] such that a*x + b*y = gcd(a,b). Multiple valid coefficient pairs may exist; the outputs below are examples.
@@ -1301,7 +1258,7 @@ Output: [120, 1, -2]
 
 **Space Complexity:**
 
-### 29. Modular Inverse — GFG
+### 29. Modular Inverse —
 
 ```text
 Given positive integers a and m, with m greater than one, return the smallest non-negative integer x satisfying (a * x) % m = 1. Return -1 if no inverse exists.
@@ -1379,7 +1336,7 @@ Output: "358926471"
 
 **Space Complexity:**
 
-### 32. Catalan Numbers — GFG
+### 32. Catalan Numbers —
 
 ```text
 Find the nth Catalan number C(n), where C(0) is 1. Return the exact integer, without applying a modulus.
@@ -1405,7 +1362,7 @@ Output: 9694845
 
 **Space Complexity:**
 
-### 33. Inclusion-Exclusion Principle — GFG
+### 33. Inclusion-Exclusion Principle —
 
 ```text
 Given a list arr of distinct primes and a positive integer m, count integers from 1 through m that are divisible by at least one of the primes. Count each qualifying integer once.
