@@ -117,12 +117,19 @@ Output: [246810, -98567]
 ```python
 class Solution:
     def swap(self, a, b):
-        a = a ^ b
-        b = a ^ b
-        a = a ^ b
 
-        result = [a, b]
-        return result
+        # Initially: a = 12, b = 10
+
+        a = a ^ b    # 12 ^ 10 = 6
+                     # a = 6, b = 10
+
+        b = a ^ b    # 6 ^ 10 = 12
+                     # a = 6, b = 12
+
+        a = a ^ b    # 6 ^ 12 = 10
+                     # a = 10, b = 12
+
+        return [a, b]
 ```
 
 **Time Complexity:** O(1)
@@ -152,17 +159,25 @@ Output: 15
 ```python
 class Solution:
     def minBitFlips(self, start, goal):
+
+        # start = 183 = 10110111
+        # goal  = 108 = 01101100
+        #             --------
+        # XOR         = 11011011
+        
+        # Find all the different bits (XOR gives 1 wherever two bits are different.)
+        diff = start ^ goal
         count = 0
 
-        while start > 0 or goal > 0:
-            first = start & 1
-            second = goal & 1
+        # Now we just need to count the three 1s.
+        while diff > 0:
 
-            if first != second:
+            # Check if the last bit is set
+            if diff & 1:
                 count = count + 1
 
-            start = start >> 1
-            goal = goal >> 1
+            # Move to the next bit
+            diff = diff >> 1
 
         return count
 ```
