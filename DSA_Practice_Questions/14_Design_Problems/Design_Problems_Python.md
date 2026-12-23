@@ -1,103 +1,115 @@
-# Design Problems for DSA Interviews — Python
+# Design Problems
 
-Hash-map bounds assume average-case hashing. Dynamic-array append is amortized. Space includes the designed data structure. String costs are called out where relevant.
-
-## Stack and Queue Design
-
-### 1. Min Stack
-
-[LeetCode 155](https://leetcode.com/problems/min-stack/)
-
-Support push, pop, top, and minimum lookup. Store the minimum so far alongside each value.
-
-**Input/Output**
+### 1. Min Stack — 155
 
 ```text
-MinStack(); push(4); push(2); push(2); getMin() → 2; pop(); getMin() → 2; top() → 2
+Design a stack that supports push, pop, top and getMin in constant time.
+
+Input:
+["MinStack","push","push","push","getMin","push","top","pop","getMin","pop","getMin"]
+[[],[8],[3],[5],[],[1],[],[],[],[],[]]
+Output:
+[null,null,null,null,3,null,1,null,3,null,3]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/min-stack/)
+
+**Pattern:** Main stack + auxiliary minimum stack
 
 ```python
 class MinStack:
     def __init__(self):
         self.stack = []
+        self.min_stack = []
 
-    def push(self, val: int) -> None:
-        minimum = min(val, self.stack[-1][1]) if self.stack else val
-        self.stack.append((val, minimum))
+    def push(self, val):
+        self.stack.append(val)
 
-    def pop(self) -> None:
-        self.stack.pop()
+        if not self.min_stack or val <= self.min_stack[-1]:
+            self.min_stack.append(val)
 
-    def top(self) -> int:
-        return self.stack[-1][0]
+    def pop(self):
+        val = self.stack.pop()
 
-    def getMin(self) -> int:
-        return self.stack[-1][1]
+        if val == self.min_stack[-1]:
+            self.min_stack.pop()
+
+    def top(self):
+        return self.stack[-1]
+
+    def getMin(self):
+        return self.min_stack[-1]
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1) amortized per operation
 
-Each operation: O(1). Space: O(n) for n stored values.
+**Space Complexity:** O(n)
 
-### 2. Implement Queue using Stacks
-
-[LeetCode 232](https://leetcode.com/problems/implement-queue-using-stacks/)
-
-Implement a FIFO queue using two stacks. Move incoming elements only when the outgoing stack is empty.
-
-**Input/Output**
+### 2. Implement Queue using Stacks — 232
 
 ```text
-MyQueue(); push(7); push(9); peek() → 7; pop() → 7; empty() → false
+Implement a FIFO queue using two stacks. Support push, pop, peek and empty.
+
+Input:
+["MyQueue","push","push","push","peek","pop","push","pop","pop","empty","pop","empty"]
+[[],[10],[20],[30],[],[],[40],[],[],[],[],[]]
+Output:
+[null,null,null,null,10,10,null,20,30,false,40,true]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/implement-queue-using-stacks/)
+
+**Pattern:** Two stacks + transfer only when output stack is empty
 
 ```python
 class MyQueue:
     def __init__(self):
-        self.incoming = []
-        self.outgoing = []
+        self.input_stack = []
+        self.output_stack = []
 
-    def push(self, x: int) -> None:
-        self.incoming.append(x)
+    def push(self, x):
+        self.input_stack.append(x)
 
-    def _transfer(self):
-        if not self.outgoing:
-            while self.incoming:
-                self.outgoing.append(self.incoming.pop())
+    def transfer(self):
+        if not self.output_stack:
+            while self.input_stack:
+                val = self.input_stack.pop()
+                self.output_stack.append(val)
 
-    def pop(self) -> int:
-        self._transfer()
-        return self.outgoing.pop()
+    def pop(self):
+        self.transfer()
+        return self.output_stack.pop()
 
-    def peek(self) -> int:
-        self._transfer()
-        return self.outgoing[-1]
+    def peek(self):
+        self.transfer()
+        return self.output_stack[-1]
 
-    def empty(self) -> bool:
-        return not self.incoming and not self.outgoing
+    def empty(self):
+        if not self.input_stack and not self.output_stack:
+            return True
+
+        return False
 ```
 
-**Time Space Complexity**
+**Time Complexity:** push, empty O(1); pop, peek O(1) amortized, O(n) worst case
 
-push/empty: O(1). pop/peek: O(1) amortized, O(n) worst case during a transfer. Space: O(n).
+**Space Complexity:** O(n)
 
-### 3. Implement Stack using Queues
-
-[LeetCode 225](https://leetcode.com/problems/implement-stack-using-queues/)
-
-Implement a LIFO stack using a queue. Rotate the existing elements after each insertion so the newest element reaches the front.
-
-**Input/Output**
+### 3. Implement Stack using Queues — 225
 
 ```text
-MyStack(); push(7); push(9); top() → 9; pop() → 9; empty() → false
+Implement a LIFO stack using queue operations. Support push, pop, top and empty.
+
+Input:
+["MyStack","push","push","push","top","pop","push","top","pop","pop","pop","empty"]
+[[],[10],[20],[30],[],[],[40],[],[],[],[],[]]
+Output:
+[null,null,null,null,30,30,null,40,40,20,10,true]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/implement-stack-using-queues/)
+
+**Pattern:** One queue + rotate older elements behind the newest element
 
 ```python
 from collections import deque
@@ -106,1038 +118,800 @@ class MyStack:
     def __init__(self):
         self.queue = deque()
 
-    def push(self, x: int) -> None:
+    def push(self, x):
         self.queue.append(x)
-        for _ in range(len(self.queue) - 1):
-            self.queue.append(self.queue.popleft())
 
-    def pop(self) -> int:
+        for i in range(len(self.queue) - 1):
+            val = self.queue.popleft()
+            self.queue.append(val)
+
+    def pop(self):
         return self.queue.popleft()
 
-    def top(self) -> int:
+    def top(self):
         return self.queue[0]
 
-    def empty(self) -> bool:
-        return not self.queue
+    def empty(self):
+        if not self.queue:
+            return True
+
+        return False
 ```
 
-**Time Space Complexity**
+**Time Complexity:** push O(n); pop, top, empty O(1)
 
-push: O(n). pop/top/empty: O(1). Space: O(n).
+**Space Complexity:** O(n)
 
-### 4. Design Circular Queue
-
-[LeetCode 622](https://leetcode.com/problems/design-circular-queue/)
-
-Build a bounded FIFO queue with an array, a front index, and a size counter. Use modulo arithmetic to wrap around.
-
-**Input/Output**
+### 4. Design Circular Queue — 622
 
 ```text
-MyCircularQueue(2); enQueue(5) → true; enQueue(8) → true; enQueue(9) → false; deQueue() → true; enQueue(9) → true; Front() → 8; Rear() → 9
+Design a fixed-capacity queue that reuses positions when elements are removed.
+Support enQueue, deQueue, Front, Rear, isEmpty and isFull.
+
+Input:
+["MyCircularQueue","enQueue","enQueue","enQueue","enQueue","enQueue","deQueue","enQueue","Front","Rear","isFull","isEmpty"]
+[[4],[10],[20],[30],[40],[50],[],[60],[],[],[],[]]
+Output:
+[null,true,true,true,true,false,true,true,20,60,true,false]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/design-circular-queue/)
+
+**Pattern:** Fixed-size array + front/rear pointers + modulo
 
 ```python
 class MyCircularQueue:
-    def __init__(self, k: int):
-        self.data = [0] * k
+    def __init__(self, k):
+        self.capacity = k
+        self.queue = [0] * k
         self.front = 0
-        self.size = 0
+        self.rear = -1
+        self.count = 0
 
-    def enQueue(self, value: int) -> bool:
+    def enQueue(self, value):
         if self.isFull():
             return False
-        self.data[(self.front + self.size) % len(self.data)] = value
-        self.size += 1
+
+        self.rear = (self.rear + 1) % self.capacity
+        self.queue[self.rear] = value
+        self.count = self.count + 1
+
         return True
 
-    def deQueue(self) -> bool:
+    def deQueue(self):
         if self.isEmpty():
             return False
-        self.front = (self.front + 1) % len(self.data)
-        self.size -= 1
+
+        self.front = (self.front + 1) % self.capacity
+        self.count = self.count - 1
+
         return True
 
-    def Front(self) -> int:
-        return -1 if self.isEmpty() else self.data[self.front]
-
-    def Rear(self) -> int:
-        return -1 if self.isEmpty() else self.data[(self.front + self.size - 1) % len(self.data)]
-
-    def isEmpty(self) -> bool:
-        return self.size == 0
-
-    def isFull(self) -> bool:
-        return self.size == len(self.data)
-```
-
-**Time Space Complexity**
-
-Construction: O(k). Each operation: O(1). Space: O(k) for capacity k.
-
-### 5. Design Circular Deque
-
-[LeetCode 641](https://leetcode.com/problems/design-circular-deque/)
-
-Build a bounded deque supporting insertion and deletion at both ends. Track the front position and current size in a circular array.
-
-**Input/Output**
-
-```text
-MyCircularDeque(2); insertFront(5) → true; insertLast(8) → true; getRear() → 8; deleteFront() → true; getFront() → 8
-```
-
-**Code**
-
-```python
-class MyCircularDeque:
-    def __init__(self, k: int):
-        self.data = [0] * k
-        self.front = 0
-        self.size = 0
-
-    def insertFront(self, value: int) -> bool:
-        if self.isFull():
-            return False
-        self.front = (self.front - 1) % len(self.data)
-        self.data[self.front] = value
-        self.size += 1
-        return True
-
-    def insertLast(self, value: int) -> bool:
-        if self.isFull():
-            return False
-        self.data[(self.front + self.size) % len(self.data)] = value
-        self.size += 1
-        return True
-
-    def deleteFront(self) -> bool:
+    def Front(self):
         if self.isEmpty():
-            return False
-        self.front = (self.front + 1) % len(self.data)
-        self.size -= 1
-        return True
-
-    def deleteLast(self) -> bool:
-        if self.isEmpty():
-            return False
-        self.size -= 1
-        return True
-
-    def getFront(self) -> int:
-        return -1 if self.isEmpty() else self.data[self.front]
-
-    def getRear(self) -> int:
-        return -1 if self.isEmpty() else self.data[(self.front + self.size - 1) % len(self.data)]
-
-    def isEmpty(self) -> bool:
-        return self.size == 0
-
-    def isFull(self) -> bool:
-        return self.size == len(self.data)
-```
-
-**Time Space Complexity**
-
-Construction: O(k). Each operation: O(1). Space: O(k).
-
-### 6. Design a Stack With Increment Operation
-
-[LeetCode 1381](https://leetcode.com/problems/design-a-stack-with-increment-operation/)
-
-Support a capacity-limited stack and increment the bottom k elements. Defer increments at their boundary and propagate them downward during pop.
-
-**Input/Output**
-
-```text
-CustomStack(3); push(1); push(2); increment(2,10); pop() → 12; pop() → 11; pop() → -1
-```
-
-**Code**
-
-```python
-class CustomStack:
-    def __init__(self, maxSize: int):
-        self.capacity = maxSize
-        self.values = []
-        self.pending = []
-
-    def push(self, x: int) -> None:
-        if len(self.values) < self.capacity:
-            self.values.append(x)
-            self.pending.append(0)
-
-    def pop(self) -> int:
-        if not self.values:
             return -1
-        extra = self.pending.pop()
-        if self.pending:
-            self.pending[-1] += extra
-        return self.values.pop() + extra
 
-    def increment(self, k: int, val: int) -> None:
-        index = min(k, len(self.values)) - 1
-        if index >= 0:
-            self.pending[index] += val
+        return self.queue[self.front]
+
+    def Rear(self):
+        if self.isEmpty():
+            return -1
+
+        return self.queue[self.rear]
+
+    def isEmpty(self):
+        return self.count == 0
+
+    def isFull(self):
+        return self.count == self.capacity
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1) per operation
 
-Each operation: O(1). Stored space: O(m), where m is current size, at most maxSize. Dynamic-array pushes are amortized O(1).
+**Space Complexity:** O(k)
 
-## Hash Map and Set Design
-
-### 7. Design HashMap
-
-[LeetCode 706](https://leetcode.com/problems/design-hashmap/)
-
-Implement integer-key put, get, and remove without a built-in hash map. Use separate chaining: each bucket holds entries whose keys share a hash. This teaching implementation uses a fixed bucket count.
-
-**Input/Output**
+### 5. Design HashMap — 706
 
 ```text
-MyHashMap(); put(7,40); get(7) → 40; put(7,90); get(7) → 90; remove(7); get(7) → -1
+Design a hash map without using a built-in hash table. Support put(key, value),
+get(key) and remove(key). Return -1 when a key is missing.
+
+Input:
+["MyHashMap","put","put","put","put","get","put","get","remove","get","get"]
+[[],[10,100],[1019,200],[25,300],[32,400],[1019],[10,500],[10],[1019],[1019],[25]]
+Output:
+[null,null,null,null,null,200,null,500,null,-1,300]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/design-hashmap/)
+
+**Pattern:** Hash buckets + collision handling by separate chaining
 
 ```python
 class MyHashMap:
     def __init__(self):
-        self.buckets = [[] for _ in range(2069)]
+        self.size = 1009
+        self.buckets = []
 
-    def put(self, key: int, value: int) -> None:
-        bucket = self.buckets[key % len(self.buckets)]
-        for i, (k, _) in enumerate(bucket):
-            if k == key:
-                bucket[i] = (key, value)
+        for i in range(self.size):
+            self.buckets.append([])
+
+    def put(self, key, value):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for i in range(len(bucket)):
+            if bucket[i][0] == key:
+                bucket[i][1] = value
                 return
-        bucket.append((key, value))
 
-    def get(self, key: int) -> int:
-        for k, value in self.buckets[key % len(self.buckets)]:
-            if k == key:
-                return value
+        bucket.append([key, value])
+
+    def get(self, key):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for pair in bucket:
+            if pair[0] == key:
+                return pair[1]
+
         return -1
 
-    def remove(self, key: int) -> None:
-        bucket = self.buckets[key % len(self.buckets)]
-        for i, (k, _) in enumerate(bucket):
-            if k == key:
-                bucket[i] = bucket[-1]
-                bucket.pop()
+    def remove(self, key):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for i in range(len(bucket)):
+            if bucket[i][0] == key:
+                bucket.pop(i)
                 return
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1 + n/B) expected with evenly distributed keys; O(n) worst case
 
-With B fixed buckets and n entries, expected operation time is O(1 + n/B) under uniform hashing; worst case O(n). Space: O(B+n). Expected O(1) requires a bounded load factor; a resizable production table would rehash.
+**Space Complexity:** O(n + B), where B = 1009 buckets
 
-### 8. Design HashSet
-
-[LeetCode 705](https://leetcode.com/problems/design-hashset/)
-
-Implement add, remove, and contains without a built-in hash set. Use fixed buckets with separate chaining.
-
-**Input/Output**
+### 6. Design HashSet — 705
 
 ```text
-MyHashSet(); add(7); add(7); contains(7) → true; remove(7); contains(7) → false
+Design a hash set without using a built-in hash table. Support add, remove and contains.
+
+Input:
+["MyHashSet","add","add","add","add","contains","contains","remove","contains","add","contains"]
+[[],[10],[1019],[25],[32],[1019],[99],[1019],[1019],[10],[10]]
+Output:
+[null,null,null,null,null,true,false,null,false,null,true]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/design-hashset/)
+
+**Pattern:** Hash buckets + collision handling by separate chaining
 
 ```python
 class MyHashSet:
     def __init__(self):
-        self.buckets = [[] for _ in range(2069)]
+        self.size = 1009
+        self.buckets = []
 
-    def add(self, key: int) -> None:
-        bucket = self.buckets[key % len(self.buckets)]
-        if key not in bucket:
-            bucket.append(key)
+        for i in range(self.size):
+            self.buckets.append([])
 
-    def remove(self, key: int) -> None:
-        bucket = self.buckets[key % len(self.buckets)]
-        for i, value in enumerate(bucket):
-            if value == key:
-                bucket[i] = bucket[-1]
-                bucket.pop()
+    def add(self, key):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for val in bucket:
+            if val == key:
                 return
 
-    def contains(self, key: int) -> bool:
-        return key in self.buckets[key % len(self.buckets)]
+        bucket.append(key)
+
+    def remove(self, key):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for i in range(len(bucket)):
+            if bucket[i] == key:
+                bucket.pop(i)
+                return
+
+    def contains(self, key):
+        index = key % self.size
+        bucket = self.buckets[index]
+
+        for val in bucket:
+            if val == key:
+                return True
+
+        return False
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1 + n/B) expected with evenly distributed keys; O(n) worst case
 
-With B buckets: expected O(1+n/B) per operation under uniform hashing, worst O(n). Space: O(B+n). Rehashing is needed to maintain expected O(1) as n grows without bound.
+**Space Complexity:** O(n + B), where B = 1009 buckets
 
-### 9. Insert Delete GetRandom O(1)
-
-[LeetCode 380](https://leetcode.com/problems/insert-delete-getrandom-o1/)
-
-Support unique values with average constant-time insertion, deletion, and uniform random selection. Combine an array with a value-to-index map; delete by swapping with the last element.
-
-**Input/Output**
+### 7. LRU Cache — 146
 
 ```text
-RandomizedSet(); insert(4) → true; insert(4) → false; insert(8) → true; remove(4) → true; getRandom() → 8
+Design a fixed-capacity cache supporting get and put in average O(1) time.
+When full, remove the least recently used key. Both get and updating a key count as use.
+
+Input:
+["LRUCache","put","put","put","get","put","get","get","put","get","get"]
+[[3],[1,10],[2,20],[3,30],[1],[4,40],[2],[3],[5,50],[1],[4]]
+Output:
+[null,null,null,null,10,null,-1,30,null,-1,40]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/lru-cache/)
+
+**Pattern:** HashMap + doubly linked list (oldest at head, newest at tail)
+
+#### Straightforward approach
+
+```python
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.cache = {}
+        self.order = []
+
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+
+        self.order.remove(key)
+        self.order.append(key)
+
+        return self.cache[key]
+
+    def put(self, key, value):
+        if key in self.cache:
+            self.order.remove(key)
+        elif len(self.cache) == self.capacity:
+            oldest = self.order.pop(0)
+            del self.cache[oldest]
+
+        self.cache[key] = value
+        self.order.append(key)
+```
+
+**Time Complexity:** O(capacity) per operation in the worst case
+
+**Space Complexity:** O(capacity)
+
+#### Optimized approach
+
+```python
+class Node:
+    def __init__(self, key, value):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.cache = {}
+
+        self.head = Node(0, 0)
+        self.tail = Node(0, 0)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def remove(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def insert(self, node):
+        previous = self.tail.prev
+
+        previous.next = node
+        node.prev = previous
+        node.next = self.tail
+        self.tail.prev = node
+
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+
+        node = self.cache[key]
+        self.remove(node)
+        self.insert(node)
+
+        return node.value
+
+    def put(self, key, value):
+        if key in self.cache:
+            node = self.cache[key]
+            node.value = value
+
+            self.remove(node)
+            self.insert(node)
+            return
+
+        if len(self.cache) == self.capacity:
+            node = self.head.next
+            self.remove(node)
+            del self.cache[node.key]
+
+        node = Node(key, value)
+        self.cache[key] = node
+        self.insert(node)
+```
+
+**Time Complexity:** O(1) average per operation
+
+**Space Complexity:** O(capacity)
+
+### 8. LFU Cache — 460
+
+```text
+Design a fixed-capacity cache supporting get and put in average O(1) time.
+Evict the key with the lowest use frequency; if tied, evict the least recently used.
+Each successful get or update increases the frequency by one. New keys start at frequency 1.
+
+Input:
+["LFUCache","put","put","put","get","get","get","put","get","put","get","get"]
+[[3],[1,10],[2,20],[3,30],[1],[1],[2],[4,40],[3],[5,50],[4],[5]]
+Output:
+[null,null,null,null,10,10,20,null,-1,null,-1,50]
+```
+
+[LeetCode](https://leetcode.com/problems/lfu-cache/)
+
+**Pattern:** HashMap + doubly linked list for each frequency + minimum frequency
+
+#### Straightforward approach
+
+```python
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.cache = {}
+        self.time = 0
+
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+
+        self.time = self.time + 1
+        self.cache[key][1] = self.cache[key][1] + 1
+        self.cache[key][2] = self.time
+
+        return self.cache[key][0]
+
+    def put(self, key, value):
+        if self.capacity == 0:
+            return
+
+        if key in self.cache:
+            self.cache[key][0] = value
+            self.get(key)
+            return
+
+        if len(self.cache) == self.capacity:
+            oldest = None
+
+            for current in self.cache:
+                if oldest is None:
+                    oldest = current
+                elif self.cache[current][1] < self.cache[oldest][1]:
+                    oldest = current
+                elif self.cache[current][1] == self.cache[oldest][1]:
+                    if self.cache[current][2] < self.cache[oldest][2]:
+                        oldest = current
+
+            del self.cache[oldest]
+
+        self.time = self.time + 1
+        self.cache[key] = [value, 1, self.time]
+```
+
+**Time Complexity:** get O(1) average; put O(capacity) worst case
+
+**Space Complexity:** O(capacity)
+
+#### Optimized approach
+
+OrderedDict keeps keys in insertion order and can remove the oldest key in O(1) average time.
+
+```python
+from collections import OrderedDict
+
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.cache = {}
+        self.groups = {}
+        self.min_freq = 0
+
+    def update(self, key):
+        value, freq = self.cache[key]
+        del self.groups[freq][key]
+
+        if not self.groups[freq]:
+            del self.groups[freq]
+
+            if self.min_freq == freq:
+                self.min_freq = freq + 1
+
+        freq = freq + 1
+        self.cache[key] = [value, freq]
+
+        if freq not in self.groups:
+            self.groups[freq] = OrderedDict()
+
+        self.groups[freq][key] = None
+
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+
+        self.update(key)
+        return self.cache[key][0]
+
+    def put(self, key, value):
+        if self.capacity == 0:
+            return
+
+        if key in self.cache:
+            self.cache[key][0] = value
+            self.update(key)
+            return
+
+        if len(self.cache) == self.capacity:
+            group = self.groups[self.min_freq]
+            oldest, unused = group.popitem(last=False)
+            del self.cache[oldest]
+
+            if not group:
+                del self.groups[self.min_freq]
+
+        self.cache[key] = [value, 1]
+
+        if 1 not in self.groups:
+            self.groups[1] = OrderedDict()
+
+        self.groups[1][key] = None
+        self.min_freq = 1
+```
+
+**Time Complexity:** O(1) average per operation
+
+**Space Complexity:** O(capacity)
+
+### 9. Insert Delete GetRandom O(1) — 380
+
+```text
+Design a set supporting insert, remove and getRandom in average O(1) time.
+getRandom must choose every existing value with equal probability.
+
+Input:
+["RandomizedSet","insert","insert","insert","insert","insert","remove","insert","getRandom","remove","getRandom"]
+[[],[10],[20],[30],[40],[20],[30],[50],[],[10],[]]
+Output (one possible result):
+[null,true,true,true,true,false,true,true,50,true,20]
+```
+
+[LeetCode](https://leetcode.com/problems/insert-delete-getrandom-o1/)
+
+**Pattern:** HashMap of indices + array + swap with last element
 
 ```python
 import random
 
 class RandomizedSet:
     def __init__(self):
-        self.values = []
-        self.index = {}
+        self.nums = []
+        self.indices = {}
 
-    def insert(self, val: int) -> bool:
-        if val in self.index:
+    def insert(self, val):
+        if val in self.indices:
             return False
-        self.index[val] = len(self.values)
-        self.values.append(val)
+
+        self.indices[val] = len(self.nums)
+        self.nums.append(val)
+
         return True
 
-    def remove(self, val: int) -> bool:
-        if val not in self.index:
+    def remove(self, val):
+        if val not in self.indices:
             return False
-        i = self.index[val]
-        last = self.values[-1]
-        self.values[i] = last
-        self.index[last] = i
-        self.values.pop()
-        del self.index[val]
+
+        index = self.indices[val]
+        last = self.nums[-1]
+
+        self.nums[index] = last
+        self.indices[last] = index
+
+        self.nums.pop()
+        del self.indices[val]
+
         return True
 
-    def getRandom(self) -> int:
-        return random.choice(self.values)
+    def getRandom(self):
+        index = random.randrange(len(self.nums))
+        return self.nums[index]
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1) average per operation
 
-insert/remove/getRandom: average O(1), including amortized array growth. Space: O(n). getRandom is called only when nonempty.
+**Space Complexity:** O(n)
 
-### 10. Insert Delete GetRandom O(1) – Duplicates allowed
-
-[LeetCode 381](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/)
-
-Allow repeated values while retaining average constant-time operations. Map each value to its set of array positions. Random selection is uniform over occurrences, so duplicates increase selection probability.
-
-**Input/Output**
+### 10. Time Based Key-Value Store — 981
 
 ```text
-RandomizedCollection(); insert(4) → true; insert(4) → false; insert(8) → true; remove(4) → true; remove(4) → true; getRandom() → 8
+Store multiple values for a key with increasing timestamps. get(key, timestamp)
+returns the value with the largest stored timestamp that is <= the requested time.
+Return an empty string if no such value exists.
+
+Input:
+["TimeMap","set","set","set","set","get","get","get","get","get"]
+[[],["price","100",1],["price","120",5],["stock","yes",8],["price","90",12],["price",4],["price",9],["price",15],["stock",7],["stock",8]]
+Output:
+[null,null,null,null,null,"100","120","90","","yes"]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/time-based-key-value-store/)
 
-```python
-import random
-from collections import defaultdict
+**Pattern:** HashMap + sorted timestamp list + binary search
 
-class RandomizedCollection:
-    def __init__(self):
-        self.values = []
-        self.positions = defaultdict(set)
-
-    def insert(self, val: int) -> bool:
-        first = not self.positions[val]
-        self.positions[val].add(len(self.values))
-        self.values.append(val)
-        return first
-
-    def remove(self, val: int) -> bool:
-        if val not in self.positions:
-            return False
-        i = self.positions[val].pop()
-        last_index = len(self.values) - 1
-        last = self.values[-1]
-        if i != last_index:
-            self.values[i] = last
-            self.positions[last].remove(last_index)
-            self.positions[last].add(i)
-        self.values.pop()
-        if not self.positions[val]:
-            del self.positions[val]
-        return True
-
-    def getRandom(self) -> int:
-        return random.choice(self.values)
-```
-
-**Time Space Complexity**
-
-insert/remove/getRandom: average O(1). Space: O(n) for n occurrences. Random selection requires a nonempty collection.
-
-## Cache Design
-
-### 11. LRU Cache
-
-[LeetCode 146](https://leetcode.com/problems/lru-cache/)
-
-Evict the least recently used key when capacity is exceeded. A hash map locates nodes; a doubly linked list maintains recency, with the most recent node just after the head sentinel.
-
-**Input/Output**
-
-```text
-LRUCache(2); put(1,10); put(2,20); get(1) → 10; put(3,30); get(2) → -1
-```
-
-**Code**
-
-```python
-class _Node:
-    def __init__(self, key=0, value=0):
-        self.key, self.value = key, value
-        self.prev = self.next = None
-
-class LRUCache:
-    def __init__(self, capacity: int):
-        self.capacity = capacity
-        self.nodes = {}
-        self.head, self.tail = _Node(), _Node()
-        self.head.next, self.tail.prev = self.tail, self.head
-
-    def _remove(self, node):
-        node.prev.next = node.next
-        node.next.prev = node.prev
-
-    def _add_front(self, node):
-        node.prev, node.next = self.head, self.head.next
-        self.head.next.prev = node
-        self.head.next = node
-
-    def get(self, key: int) -> int:
-        if key not in self.nodes:
-            return -1
-        node = self.nodes[key]
-        self._remove(node)
-        self._add_front(node)
-        return node.value
-
-    def put(self, key: int, value: int) -> None:
-        if self.capacity == 0:
-            return
-        if key in self.nodes:
-            node = self.nodes[key]
-            node.value = value
-            self._remove(node)
-        else:
-            node = _Node(key, value)
-            self.nodes[key] = node
-        self._add_front(node)
-        if len(self.nodes) > self.capacity:
-            victim = self.tail.prev
-            self._remove(victim)
-            del self.nodes[victim.key]
-```
-
-**Time Space Complexity**
-
-get/put: average O(1). Space: O(capacity).
-
-### 12. LFU Cache
-
-[LeetCode 460](https://leetcode.com/problems/lfu-cache/)
-
-Evict the least frequently used key, breaking frequency ties by least recent use. Maintain ordered buckets by frequency and track the minimum frequency. A successful get or an update through put increases frequency.
-
-**Input/Output**
-
-```text
-LFUCache(2); put(1,10); put(2,20); get(1) → 10; put(3,30); get(2) → -1; get(3) → 30
-```
-
-**Code**
-
-```python
-from collections import OrderedDict
-
-class LFUCache:
-    def __init__(self, capacity: int):
-        self.capacity = capacity
-        self.items = {}  # key -> (value, frequency)
-        self.buckets = {}  # frequency -> oldest-to-newest keys
-        self.minimum = 0
-
-    def _touch(self, key):
-        value, frequency = self.items[key]
-        del self.buckets[frequency][key]
-        if not self.buckets[frequency]:
-            del self.buckets[frequency]
-            if self.minimum == frequency:
-                self.minimum += 1
-        self.items[key] = (value, frequency + 1)
-        self.buckets.setdefault(frequency + 1, OrderedDict())[key] = None
-
-    def get(self, key: int) -> int:
-        if key not in self.items:
-            return -1
-        self._touch(key)
-        return self.items[key][0]
-
-    def put(self, key: int, value: int) -> None:
-        if self.capacity == 0:
-            return
-        if key in self.items:
-            _, frequency = self.items[key]
-            self.items[key] = (value, frequency)
-            self._touch(key)
-            return
-        if len(self.items) == self.capacity:
-            bucket = self.buckets[self.minimum]
-            victim, _ = bucket.popitem(last=False)
-            del self.items[victim]
-            if not bucket:
-                del self.buckets[self.minimum]
-        self.items[key] = (value, 1)
-        self.buckets.setdefault(1, OrderedDict())[key] = None
-        self.minimum = 1
-```
-
-**Time Space Complexity**
-
-get/put: average O(1). Space: O(capacity). Empty frequency buckets are deleted.
-
-## Linked List and Iterator Design
-
-### 13. Design Linked List
-
-[LeetCode 707](https://leetcode.com/problems/design-linked-list/)
-
-Implement an indexed singly linked list with a sentinel head. Support get and insertion/deletion at the head, tail, or an index. Invalid indices leave the list unchanged or return -1 for get.
-
-**Input/Output**
-
-```text
-MyLinkedList(); addAtHead(1); addAtTail(3); addAtIndex(1,2); get(1) → 2; deleteAtIndex(1); get(1) → 3
-```
-
-**Code**
-
-```python
-class _ListNode:
-    def __init__(self, value=0, next_node=None):
-        self.value, self.next = value, next_node
-
-class MyLinkedList:
-    def __init__(self):
-        self.head = _ListNode()
-        self.size = 0
-
-    def get(self, index: int) -> int:
-        if index < 0 or index >= self.size:
-            return -1
-        node = self.head.next
-        for _ in range(index):
-            node = node.next
-        return node.value
-
-    def addAtHead(self, val: int) -> None:
-        self.addAtIndex(0, val)
-
-    def addAtTail(self, val: int) -> None:
-        self.addAtIndex(self.size, val)
-
-    def addAtIndex(self, index: int, val: int) -> None:
-        if index > self.size:
-            return
-        index = max(0, index)
-        previous = self.head
-        for _ in range(index):
-            previous = previous.next
-        previous.next = _ListNode(val, previous.next)
-        self.size += 1
-
-    def deleteAtIndex(self, index: int) -> None:
-        if index < 0 or index >= self.size:
-            return
-        previous = self.head
-        for _ in range(index):
-            previous = previous.next
-        previous.next = previous.next.next
-        self.size -= 1
-```
-
-**Time Space Complexity**
-
-addAtHead: O(1). get/addAtIndex/deleteAtIndex/addAtTail: O(n) worst case. Space: O(n).
-
-Python 3. NestedInteger for problem 341 and the underlying Iterator for problem 284 are supplied by LeetCode.
-
-### 14. Flatten Nested List Iterator
-
-[LeetCode 341](https://leetcode.com/problems/flatten-nested-list-iterator/)
-
-Lazily iterate through integers inside nested lists. Keep a stack of list iterators and one cached integer. The judge supplies NestedInteger with isInteger(), getInteger(), and getList().
-
-**Input/Output**
-
-```text
-Nested input: [[1,1],2,[1,1]]. Repeated next() while hasNext() is true → [1,1,2,1,1]. Empty nested lists produce no values.
-```
-
-**Code**
-
-```python
-class NestedIterator:
-    def __init__(self, nestedList):
-        self.stack = [iter(nestedList)]
-        self.ready = False
-        self.cached = None
-
-    def next(self) -> int:
-        if not self.hasNext():
-            raise StopIteration
-        self.ready = False
-        return self.cached
-
-    def hasNext(self) -> bool:
-        if self.ready:
-            return True
-        while self.stack:
-            try:
-                item = next(self.stack[-1])
-            except StopIteration:
-                self.stack.pop()
-                continue
-            if item.isInteger():
-                self.cached = item.getInteger()
-                self.ready = True
-                return True
-            self.stack.append(iter(item.getList()))
-        return False
-```
-
-**Time Space Complexity**
-
-Let T be all integer/list objects visited and D maximum nesting depth. A full traversal takes O(T); an individual hasNext/next may traverse many empty lists, up to O(T). Auxiliary space: O(D). Repeated hasNext with a cached value is O(1).
-
-### 15. Peeking Iterator
-
-[LeetCode 284](https://leetcode.com/problems/peeking-iterator/)
-
-Add peek to an existing iterator without advancing its logical position. Cache one item. Python uses the judge-supplied Iterator API next()/hasNext(); Java uses java.util.Iterator<Integer>.
-
-**Input/Output**
-
-```text
-Underlying values: [4,7]. PeekingIterator(iterator); peek() → 4; peek() → 4; next() → 4; next() → 7; hasNext() → false
-```
-
-**Code**
-
-```python
-class PeekingIterator:
-    def __init__(self, iterator):
-        self.iterator = iterator
-        self.ready = False
-        self.cached = None
-
-    def peek(self):
-        if not self.ready:
-            self.cached = self.iterator.next()
-            self.ready = True
-        return self.cached
-
-    def next(self):
-        if self.ready:
-            self.ready = False
-            return self.cached
-        return self.iterator.next()
-
-    def hasNext(self):
-        return self.ready or self.iterator.hasNext()
-```
-
-**Time Space Complexity**
-
-Each operation: O(1), assuming the underlying iterator operations are O(1). Extra space: O(1).
-
-### 16. Design Browser History
-
-[LeetCode 1472](https://leetcode.com/problems/design-browser-history/)
-
-Maintain browser history with a doubly linked list and a current node. Visiting a page discards forward history; back and forward stop at the ends.
-
-**Input/Output**
-
-```text
-BrowserHistory("home"); visit("a"); visit("b"); back(1) → "a"; visit("c"); forward(1) → "c"; back(2) → "home"
-```
-
-**Code**
-
-```python
-class _Page:
-    def __init__(self, url):
-        self.url = url
-        self.prev = self.next = None
-
-class BrowserHistory:
-    def __init__(self, homepage: str):
-        self.current = _Page(homepage)
-
-    def visit(self, url: str) -> None:
-        page = _Page(url)
-        page.prev = self.current
-        self.current.next = page
-        self.current = page
-
-    def back(self, steps: int) -> str:
-        while steps > 0 and self.current.prev:
-            self.current = self.current.prev
-            steps -= 1
-        return self.current.url
-
-    def forward(self, steps: int) -> str:
-        while steps > 0 and self.current.next:
-            self.current = self.current.next
-            steps -= 1
-        return self.current.url
-```
-
-**Time Space Complexity**
-
-visit: O(1) pointer work; back/forward: O(min(steps, traversable pages)). Space: O(H) for H retained pages. Memory reclamation of discarded nodes can add runtime-dependent work.
-
-## Trie and Dictionary Design
-
-### 17. Implement Trie (Prefix Tree)
-
-[LeetCode 208](https://leetcode.com/problems/implement-trie-prefix-tree/)
-
-Insert words and check exact words or prefixes. A terminal flag distinguishes complete words from prefixes; inputs use lowercase English letters.
-
-**Input/Output**
-
-```text
-Trie(); insert("apple"); search("apple") → true; search("app") → false; startsWith("app") → true; insert("app"); search("app") → true
-```
-
-**Code**
-
-```python
-class Trie:
-    def __init__(self):
-        self.children = {}
-        self.terminal = False
-
-    def insert(self, word: str) -> None:
-        node = self
-        for ch in word:
-            if ch not in node.children:
-                node.children[ch] = Trie()
-            node = node.children[ch]
-        node.terminal = True
-
-    def _walk(self, text):
-        node = self
-        for ch in text:
-            node = node.children.get(ch)
-            if node is None:
-                return None
-        return node
-
-    def search(self, word: str) -> bool:
-        node = self._walk(word)
-        return node is not None and node.terminal
-
-    def startsWith(self, prefix: str) -> bool:
-        return self._walk(prefix) is not None
-```
-
-**Time Space Complexity**
-
-insert/search/startsWith: O(L) for input length L. Space: O(S), where S is total inserted characters, with shared prefixes reusing nodes.
-
-### 18. Design Add and Search Words Data Structure
-
-[LeetCode 211](https://leetcode.com/problems/design-add-and-search-words-data-structure/)
-
-Store lowercase words and search patterns where a dot matches any single letter. Traverse a trie and branch only at wildcard positions. The Python implementation uses an explicit stack.
-
-**Input/Output**
-
-```text
-WordDictionary(); addWord("bad"); addWord("dad"); search("pad") → false; search(".ad") → true; search("b..") → true
-```
-
-**Code**
-
-```python
-class WordDictionary:
-    def __init__(self):
-        self.root = {}
-
-    def addWord(self, word: str) -> None:
-        node = self.root
-        for ch in word:
-            node = node.setdefault(ch, {})
-        node["$"] = True
-
-    def search(self, word: str) -> bool:
-        stack = [(self.root, 0)]
-        while stack:
-            node, i = stack.pop()
-            if i == len(word):
-                if "$" in node:
-                    return True
-                continue
-            ch = word[i]
-            if ch == ".":
-                for letter, child in node.items():
-                    if letter != "$":
-                        stack.append((child, i + 1))
-            elif ch in node:
-                stack.append((node[ch], i + 1))
-        return False
-```
-
-**Time Space Complexity**
-
-addWord: O(L). Search: O(V) visited trie states, bounded by O(1+26+...+26^L); no-wildcard search is O(L). Storage: O(S) inserted characters. Search auxiliary space: O(26L) explicit-stack bound in Python, O(L) recursion in Java.
-
-### 19. Map Sum Pairs
-
-[LeetCode 677](https://leetcode.com/problems/map-sum-pairs/)
-
-Associate values with string keys and return the sum for a prefix. When replacing a key, propagate only the value difference through trie prefix totals.
-
-**Input/Output**
-
-```text
-MapSum(); insert("apple",3); sum("ap") → 3; insert("app",2); sum("ap") → 5; insert("apple",4); sum("ap") → 6
-```
-
-**Code**
-
-```python
-class _SumNode:
-    def __init__(self):
-        self.children = {}
-        self.total = 0
-
-class MapSum:
-    def __init__(self):
-        self.root = _SumNode()
-        self.values = {}
-
-    def insert(self, key: str, val: int) -> None:
-        delta = val - self.values.get(key, 0)
-        self.values[key] = val
-        node = self.root
-        node.total += delta
-        for ch in key:
-            if ch not in node.children:
-                node.children[ch] = _SumNode()
-            node = node.children[ch]
-            node.total += delta
-
-    def sum(self, prefix: str) -> int:
-        node = self.root
-        for ch in prefix:
-            node = node.children.get(ch)
-            if node is None:
-                return 0
-        return node.total
-```
-
-**Time Space Complexity**
-
-insert: O(L); sum: O(P) for prefix length P. Space: O(S) for distinct keys and their trie nodes.
-
-### 20. Design Search Autocomplete System
-
-[LeetCode 642](https://leetcode.com/problems/design-search-autocomplete-system/)
-
-Return up to three matching sentences after each character, ranked by descending historical frequency and then lexicographic order. A # commits the current sentence and resets input. Cache only the best three sentence references at each trie node. LeetCode Premium.
-
-**Input/Output**
-
-```text
-AutocompleteSystem(["hello","help","hey"],[3,2,1]); input("h") → ["hello","help","hey"]; input("e") → ["hello","help","hey"]; input("#") → []
-```
-
-**Code**
-
-```python
-class _AutoNode:
-    def __init__(self):
-        self.children = {}
-        self.best = []
-
-class AutocompleteSystem:
-    def __init__(self, sentences, times):
-        self.root = _AutoNode()
-        self.counts = {}
-        self.buffer = []
-        self.current = self.root
-        for sentence, count in zip(sentences, times):
-            self._add(sentence, count)
-
-    def _add(self, sentence, count):
-        self.counts[sentence] = self.counts.get(sentence, 0) + count
-        node = self.root
-        for ch in sentence:
-            if ch not in node.children:
-                node.children[ch] = _AutoNode()
-            node = node.children[ch]
-            if sentence not in node.best:
-                node.best.append(sentence)
-            node.best.sort(key=lambda s: (-self.counts[s], s))
-            del node.best[3:]
-
-    def input(self, c: str):
-        if c == "#":
-            if self.buffer:
-                self._add("".join(self.buffer), 1)
-            self.buffer = []
-            self.current = self.root
-            return []
-        self.buffer.append(c)
-        if self.current is not None:
-            self.current = self.current.children.get(c)
-        return list(self.current.best) if self.current else []
-```
-
-**Time Space Complexity**
-
-Let S be total historical sentence characters, L maximum sentence length, and P current input length. Construction: O(S·L) conservative bound including string comparisons. Ordinary input: O(1) trie work plus O(3) output references; committing #: O(P·L) worst-case ranking/string work. Space: O(S) trie nodes, sentence storage, and constant-size top-three lists; current input O(P). Counts only increase, so updating the changed sentence plus the old top three is sufficient.
-
-## Time-Based and Streaming Structures
-
-### 21. Time Based Key-Value Store
-
-[LeetCode 981](https://leetcode.com/problems/time-based-key-value-store/)
-
-Store timestamped values and return the value at the greatest timestamp no later than a query. The problem guarantees strictly increasing set timestamps, so each key history can be appended and binary-searched.
-
-**Input/Output**
-
-```text
-TimeMap(); set("key","old",2); set("key","new",5); get("key",1) → ""; get("key",4) → "old"; get("key",5) → "new"
-```
-
-**Code**
+#### Straightforward approach
 
 ```python
 class TimeMap:
     def __init__(self):
-        self.history = {}
+        self.cache = {}
 
-    def set(self, key: str, value: str, timestamp: int) -> None:
-        self.history.setdefault(key, []).append((timestamp, value))
+    def set(self, key, value, timestamp):
+        if key not in self.cache:
+            self.cache[key] = []
 
-    def get(self, key: str, timestamp: int) -> str:
-        items = self.history.get(key, [])
-        low, high = 0, len(items)
-        while low < high:
-            mid = (low + high) // 2
-            if items[mid][0] <= timestamp:
-                low = mid + 1
-            else:
-                high = mid
-        return items[low - 1][1] if low else ""
+        self.cache[key].append([timestamp, value])
+
+    def get(self, key, timestamp):
+        if key not in self.cache:
+            return ""
+
+        result = ""
+
+        for time, value in self.cache[key]:
+            if time > timestamp:
+                break
+
+            result = value
+
+        return result
 ```
 
-**Time Space Complexity**
+**Time Complexity:** set O(1) amortized; get O(m), where m is values for the requested key
 
-set: amortized O(1); get: O(log m), where m is versions for that key. Space: O(N) records, plus stored string contents. Hashing a fresh key also depends on key length.
+**Space Complexity:** O(n) stored values
 
-### 22. Find Median from Data Stream
+#### Optimized approach
 
-[LeetCode 295](https://leetcode.com/problems/find-median-from-data-stream/)
+```python
+class TimeMap:
+    def __init__(self):
+        self.cache = {}
 
-Maintain a max heap for the lower half and a min heap for the upper half. The lower half has either the same size or one extra element. Median is queried only after at least one insertion.
+    def set(self, key, value, timestamp):
+        if key not in self.cache:
+            self.cache[key] = []
 
-**Input/Output**
+        self.cache[key].append([timestamp, value])
+
+    def get(self, key, timestamp):
+        if key not in self.cache:
+            return ""
+
+        values = self.cache[key]
+        left = 0
+        right = len(values) - 1
+        result = ""
+
+        while left <= right:
+            mid = (left + right) // 2
+
+            if values[mid][0] <= timestamp:
+                result = values[mid][1]
+                left = mid + 1
+            else:
+                right = mid - 1
+
+        return result
+```
+
+**Time Complexity:** set O(1) amortized; get O(log m), where m is values for the requested key
+
+**Space Complexity:** O(n), where n is all stored values
+
+### 11. Find Median from Data Stream — 295
 
 ```text
-MedianFinder(); addNum(2); addNum(8); findMedian() → 5.0; addNum(4); findMedian() → 4.0
+Design a data structure supporting addNum and findMedian for a stream of integers.
+For an even number of values, return the average of the two middle values.
+
+Input:
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[12],[3],[8],[],[20],[5],[15],[],[1],[30],[]]
+Output:
+[null,null,null,null,8,null,null,null,10.0,null,null,10.0]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/find-median-from-data-stream/)
+
+**Pattern:** Max heap for smaller half + min heap for larger half
+
+#### Straightforward approach
+
+```python
+class MedianFinder:
+    def __init__(self):
+        self.nums = []
+
+    def addNum(self, num):
+        self.nums.append(num)
+
+    def findMedian(self):
+        self.nums.sort()
+
+        n = len(self.nums)
+        mid = n // 2
+
+        if n % 2 != 0:
+            return self.nums[mid]
+
+        first = self.nums[mid - 1]
+        second = self.nums[mid]
+
+        return (first + second) / 2
+```
+
+**Time Complexity:** addNum O(1) amortized; findMedian O(n log n) worst case
+
+**Space Complexity:** O(n), including sorting workspace
+
+#### Optimized approach
 
 ```python
 import heapq
 
 class MedianFinder:
     def __init__(self):
-        self.lower = []  # Negated values simulate a max heap.
-        self.upper = []
+        self.small = []
+        self.large = []
 
-    def addNum(self, num: int) -> None:
-        heapq.heappush(self.lower, -num)
-        heapq.heappush(self.upper, -heapq.heappop(self.lower))
-        if len(self.upper) > len(self.lower):
-            heapq.heappush(self.lower, -heapq.heappop(self.upper))
+    def addNum(self, num):
+        if not self.small or num <= -self.small[0]:
+            heapq.heappush(self.small, -num)
+        else:
+            heapq.heappush(self.large, num)
 
-    def findMedian(self) -> float:
-        if len(self.lower) > len(self.upper):
-            return float(-self.lower[0])
-        return (-self.lower[0] + self.upper[0]) / 2.0
+        if len(self.small) > len(self.large) + 1:
+            val = -heapq.heappop(self.small)
+            heapq.heappush(self.large, val)
+
+        if len(self.large) > len(self.small):
+            val = heapq.heappop(self.large)
+            heapq.heappush(self.small, -val)
+
+    def findMedian(self):
+        if len(self.small) > len(self.large):
+            return -self.small[0]
+
+        first = -self.small[0]
+        second = self.large[0]
+
+        return (first + second) / 2
 ```
 
-**Time Space Complexity**
+**Time Complexity:** addNum O(log n); findMedian O(1)
 
-addNum: O(log n); findMedian: O(1). Space: O(n).
+**Space Complexity:** O(n)
 
-### 23. Kth Largest Element in a Stream
-
-[LeetCode 703](https://leetcode.com/problems/kth-largest-element-in-a-stream/)
-
-Keep only the k largest values in a min heap. Its root is the kth largest once at least k values have been seen, as guaranteed for valid add queries.
-
-**Input/Output**
+### 12. Kth Largest Element in a Stream — 703
 
 ```text
-KthLargest(3,[4,5,8,2]); add(3) → 4; add(5) → 5; add(10) → 5; add(9) → 8
+Design a class that maintains the kth largest element in a stream.
+After each added value, return the kth largest element seen so far.
+
+Input:
+["KthLargest","add","add","add","add","add"]
+[[4,[10,3,21,7,15,8,19,2]],[25],[4],[30],[16],[22]]
+Output:
+[null,15,15,19,19,21]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/kth-largest-element-in-a-stream/)
+
+**Pattern:** Min heap of size k
 
 ```python
 import heapq
 
 class KthLargest:
-    def __init__(self, k: int, nums):
+    def __init__(self, k, nums):
         self.k = k
         self.heap = []
-        for value in nums:
-            self.add(value)
 
-    def add(self, val: int) -> int:
-        if len(self.heap) < self.k:
-            heapq.heappush(self.heap, val)
-        elif val > self.heap[0]:
-            heapq.heapreplace(self.heap, val)
+        for num in nums:
+            self.add(num)
+
+    def add(self, val):
+        heapq.heappush(self.heap, val)
+
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)
+
         return self.heap[0]
 ```
 
-**Time Space Complexity**
+**Time Complexity:** initialization O(n log(k + 1)); add O(log(k + 1))
 
-Construction: O(n log(k+1)) with repeated insertions. add: O(log(k+1)). Space: O(k).
+**Space Complexity:** O(k)
 
-### 24. Stock Price Fluctuation
-
-[LeetCode 2034](https://leetcode.com/problems/stock-price-fluctuation/)
-
-Accept price updates and corrections at arbitrary timestamps. Track the latest timestamp, and use min/max heaps with lazy deletion: discard a heap entry when it differs from the timestamp’s current price.
-
-**Input/Output**
+### 13. Stock Price Fluctuation — 2034
 
 ```text
-StockPrice(); update(1,10); update(2,5); current() → 5; maximum() → 10; update(1,3); maximum() → 5; minimum() → 3
+Record stock prices by timestamp. Updates can arrive out of order or correct
+previous records. Support current (latest timestamp), maximum and minimum.
+
+Input:
+["StockPrice","update","update","update","current","maximum","minimum","update","maximum","update","minimum","current"]
+[[],[5,100],[2,80],[9,120],[],[],[],[9,90],[],[2,110],[],[]]
+Output:
+[null,null,null,null,120,120,80,null,100,null,90,90]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/stock-price-fluctuation/)
+
+**Pattern:** HashMap + min/max heaps + lazy deletion of outdated entries
+
+#### Straightforward approach
+
+```python
+class StockPrice:
+    def __init__(self):
+        self.prices = {}
+        self.latest = 0
+
+    def update(self, timestamp, price):
+        self.prices[timestamp] = price
+
+        if timestamp > self.latest:
+            self.latest = timestamp
+
+    def current(self):
+        return self.prices[self.latest]
+
+    def maximum(self):
+        result = float("-inf")
+
+        for price in self.prices.values():
+            if price > result:
+                result = price
+
+        return result
+
+    def minimum(self):
+        result = float("inf")
+
+        for price in self.prices.values():
+            if price < result:
+                result = price
+
+        return result
+```
+
+**Time Complexity:** update, current O(1) average; maximum, minimum O(n)
+
+**Space Complexity:** O(n), where n is distinct timestamps
+
+#### Optimized approach
 
 ```python
 import heapq
@@ -1145,467 +919,307 @@ import heapq
 class StockPrice:
     def __init__(self):
         self.prices = {}
-        self.latest = -1
-        self.minimum_heap = []
-        self.maximum_heap = []
+        self.latest = 0
+        self.small = []
+        self.large = []
 
-    def update(self, timestamp: int, price: int) -> None:
+    def update(self, timestamp, price):
         self.prices[timestamp] = price
-        self.latest = max(self.latest, timestamp)
-        heapq.heappush(self.minimum_heap, (price, timestamp))
-        heapq.heappush(self.maximum_heap, (-price, timestamp))
 
-    def current(self) -> int:
+        if timestamp > self.latest:
+            self.latest = timestamp
+
+        heapq.heappush(self.small, (price, timestamp))
+        heapq.heappush(self.large, (-price, timestamp))
+
+    def current(self):
         return self.prices[self.latest]
 
-    def maximum(self) -> int:
-        while self.prices[self.maximum_heap[0][1]] != -self.maximum_heap[0][0]:
-            heapq.heappop(self.maximum_heap)
-        return -self.maximum_heap[0][0]
+    def maximum(self):
+        while self.large:
+            price, timestamp = self.large[0]
+            price = -price
 
-    def minimum(self) -> int:
-        while self.prices[self.minimum_heap[0][1]] != self.minimum_heap[0][0]:
-            heapq.heappop(self.minimum_heap)
-        return self.minimum_heap[0][0]
+            if self.prices[timestamp] == price:
+                return price
+
+            heapq.heappop(self.large)
+
+    def minimum(self):
+        while self.small:
+            price, timestamp = self.small[0]
+
+            if self.prices[timestamp] == price:
+                return price
+
+            heapq.heappop(self.small)
 ```
 
-**Time Space Complexity**
+**Time Complexity:** update O(log u); current O(1); maximum/minimum O(1) if valid top, O(u log u) worst case for stale entries; total cleanup O(u log u) over u updates
 
-For U updates and T distinct timestamps: update O(log U), current O(1), maximum/minimum O((r+1) log U) when r stale entries are removed. Each inserted heap entry is removed at most once, so cleanup costs amortize across updates. Space: O(U+T), including stale entries. Queries follow at least one update.
+**Space Complexity:** O(u), where u is total updates
 
-### 25. Online Stock Span
-
-[LeetCode 901](https://leetcode.com/problems/online-stock-span/)
-
-For each daily price, count consecutive days ending today whose prices are no greater than today’s. Maintain decreasing prices with aggregated spans in a monotonic stack.
-
-**Input/Output**
+### 14. Design Twitter — 355
 
 ```text
-StockSpanner(); next prices [100,80,60,70,60,75,85] → spans [1,1,1,2,1,4,6]
+Design a basic Twitter service. Support posting tweets, following/unfollowing
+users, and retrieving up to 10 most recent tweet IDs from the user and followed users.
+
+Input:
+["Twitter","postTweet","postTweet","postTweet","follow","postTweet","getNewsFeed","follow","getNewsFeed","unfollow","getNewsFeed"]
+[[],[1,101],[2,201],[1,102],[1,2],[2,202],[1],[1,3],[1],[1,2],[1]]
+Output:
+[null,null,null,null,null,null,[202,102,201,101],null,[202,102,201,101],null,[102,101]]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/design-twitter/)
 
-```python
-class StockSpanner:
-    def __init__(self):
-        self.stack = []
-
-    def next(self, price: int) -> int:
-        span = 1
-        while self.stack and self.stack[-1][0] <= price:
-            span += self.stack.pop()[1]
-        self.stack.append((price, span))
-        return span
-```
-
-**Time Space Complexity**
-
-next: O(1) amortized, O(n) worst case for a single call. Space: O(n). Each price group is pushed and popped at most once.
-
-## Application-Style Design
-
-### 26. Design Twitter
-
-[LeetCode 355](https://leetcode.com/problems/design-twitter/)
-
-Implement posting, following, unfollowing, and a feed of the ten most recent tweets from the user and their followees. Merge per-user chronological tweet lists with a heap; always include the user’s own tweets.
-
-**Input/Output**
-
-```text
-Twitter(); postTweet(1,5); follow(1,2); postTweet(2,6); getNewsFeed(1) → [6,5]; unfollow(1,2); getNewsFeed(1) → [5]
-```
-
-**Code**
+**Pattern:** HashMap + max heap + merge most recent tweets
 
 ```python
 import heapq
 
 class Twitter:
     def __init__(self):
-        self.clock = 0
         self.tweets = {}
         self.following = {}
+        self.time = 0
 
-    def postTweet(self, userId: int, tweetId: int) -> None:
-        self.tweets.setdefault(userId, []).append((self.clock, tweetId))
-        self.clock += 1
+    def postTweet(self, userId, tweetId):
+        if userId not in self.tweets:
+            self.tweets[userId] = []
 
-    def getNewsFeed(self, userId: int):
-        users = self.following.get(userId, set()) | {userId}
-        heap = []
-        for user in users:
-            items = self.tweets.get(user, [])
-            if items:
-                i = len(items) - 1
-                time, tweet = items[i]
-                heapq.heappush(heap, (-time, tweet, user, i))
+        self.time = self.time + 1
+        self.tweets[userId].append([self.time, tweetId])
+
+    def getNewsFeed(self, userId):
         result = []
+        heap = []
+
+        users = set()
+        users.add(userId)
+
+        if userId in self.following:
+            users.update(self.following[userId])
+
+        for user in users:
+            if user in self.tweets:
+                index = len(self.tweets[user]) - 1
+                time, tweet = self.tweets[user][index]
+                heap.append((-time, tweet, user, index))
+
+        heapq.heapify(heap)
+
         while heap and len(result) < 10:
-            _, tweet, user, i = heapq.heappop(heap)
+            time, tweet, user, index = heapq.heappop(heap)
             result.append(tweet)
-            if i > 0:
-                time, previous_tweet = self.tweets[user][i - 1]
-                heapq.heappush(heap, (-time, previous_tweet, user, i - 1))
+
+            index = index - 1
+
+            if index >= 0:
+                time, tweet = self.tweets[user][index]
+                heapq.heappush(heap, (-time, tweet, user, index))
+
         return result
 
-    def follow(self, followerId: int, followeeId: int) -> None:
-        if followerId != followeeId:
-            self.following.setdefault(followerId, set()).add(followeeId)
+    def follow(self, followerId, followeeId):
+        if followerId == followeeId:
+            return
 
-    def unfollow(self, followerId: int, followeeId: int) -> None:
+        if followerId not in self.following:
+            self.following[followerId] = set()
+
+        self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId, followeeId):
         if followerId in self.following:
             self.following[followerId].discard(followeeId)
 ```
 
-**Time Space Complexity**
+**Time Complexity:** postTweet, follow, unfollow O(1) average/amortized; getNewsFeed O(f + 10 log(f + 1)), where f is user plus followees
 
-For F followed users plus self and K=10: postTweet/follow/unfollow average amortized O(1); feed O(F log(F+1) + K log(F+1)) in this repeated-heap-insertion implementation. Feed extra space O(F+K); total storage O(tweets + users + follow relationships).
+**Space Complexity:** O(t + r + v) for tweets, follow relationships and users; O(f) auxiliary for feed
 
-### 27. Design Underground System
-
-[LeetCode 1396](https://leetcode.com/problems/design-underground-system/)
-
-Record active check-ins and aggregate total duration and trip count for each directed station pair. Routes A→B and B→A are distinct; valid checkout and average queries are guaranteed.
-
-**Input/Output**
+### 15. Design Hit Counter — 362
 
 ```text
-UndergroundSystem(); checkIn(1,"A",3); checkOut(1,"B",13); checkIn(2,"A",20); checkOut(2,"B",34); getAverageTime("A","B") → 12.0
+Design a hit counter that records hits at non-decreasing timestamps in seconds.
+getHits(timestamp) returns the number of hits during the previous 300 seconds,
+including timestamp but excluding timestamp - 300.
+
+Input:
+["HitCounter","hit","hit","hit","hit","getHits","hit","getHits","getHits","getHits"]
+[[],[1],[50],[50],[200],[250],[301],[301],[350],[601]]
+Output:
+[null,null,null,null,null,4,null,4,2,0]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/design-hit-counter/)
+
+**Pattern:** Queue + sliding time window + count hits per second
 
 ```python
-class UndergroundSystem:
+from collections import deque
+
+class HitCounter:
     def __init__(self):
-        self.active = {}
-        self.routes = {}
+        self.queue = deque()
+        self.count = 0
 
-    def checkIn(self, id: int, stationName: str, t: int) -> None:
-        self.active[id] = (stationName, t)
+    def removeOld(self, timestamp):
+        while self.queue:
+            time, hits = self.queue[0]
 
-    def checkOut(self, id: int, stationName: str, t: int) -> None:
-        start, check_in_time = self.active.pop(id)
-        key = (start, stationName)
-        total, count = self.routes.get(key, (0, 0))
-        self.routes[key] = (total + t - check_in_time, count + 1)
+            if time > timestamp - 300:
+                break
 
-    def getAverageTime(self, startStation: str, endStation: str) -> float:
-        total, count = self.routes[(startStation, endStation)]
-        return total / count
-```
+            self.queue.popleft()
+            self.count = self.count - hits
 
-**Time Space Complexity**
+    def hit(self, timestamp):
+        self.removeOld(timestamp)
 
-Each operation: expected O(1) excluding station-name hashing/comparison. Space: O(A+R), with A active passengers and R distinct directed routes, plus station strings.
-
-### 28. Design an ATM Machine
-
-[LeetCode 2241](https://leetcode.com/problems/design-an-atm-machine/)
-
-Store counts of 20, 50, 100, 200, and 500 notes. Withdrawal must greedily prioritize larger denominations according to the problem’s rule. If that greedy attempt fails, return [-1] without changing inventory; do not search for another combination.
-
-**Input/Output**
-
-```text
-ATM(); deposit([0,0,0,3,1]); withdraw(600) → [-1] because greedy takes 500 and cannot finish, even though 3×200 exists. withdraw(500) → [0,0,0,0,1].
-```
-
-**Code**
-
-```python
-class ATM:
-    def __init__(self):
-        self.denominations = [20, 50, 100, 200, 500]
-        self.counts = [0] * 5
-
-    def deposit(self, banknotesCount) -> None:
-        for i in range(5):
-            self.counts[i] += banknotesCount[i]
-
-    def withdraw(self, amount: int):
-        used = [0] * 5
-        for i in range(4, -1, -1):
-            used[i] = min(self.counts[i], amount // self.denominations[i])
-            amount -= used[i] * self.denominations[i]
-        if amount:
-            return [-1]
-        for i in range(5):
-            self.counts[i] -= used[i]
-        return used
-```
-
-**Time Space Complexity**
-
-deposit/withdraw: O(5)=O(1). Space: O(5)=O(1). Java uses long for accumulated note counts.
-
-### 29. Design a Food Rating System
-
-[LeetCode 2353](https://leetcode.com/problems/design-a-food-rating-system/)
-
-Update a food’s rating and return the highest-rated food in a cuisine, using lexicographically smallest name for ties. Python uses lazy heaps; Java uses ordered sets and removes the old immutable entry before inserting the new one.
-
-**Input/Output**
-
-```text
-FoodRatings(["ramen","sushi"],["japanese","japanese"],[12,12]); highestRated("japanese") → "ramen"; changeRating("sushi",15); highestRated("japanese") → "sushi"
-```
-
-**Code**
-
-```python
-import heapq
-
-class FoodRatings:
-    def __init__(self, foods, cuisines, ratings):
-        self.foods = {}
-        self.heaps = {}
-        for food, cuisine, rating in zip(foods, cuisines, ratings):
-            self.foods[food] = (cuisine, rating)
-            heapq.heappush(self.heaps.setdefault(cuisine, []), (-rating, food))
-
-    def changeRating(self, food: str, newRating: int) -> None:
-        cuisine, _ = self.foods[food]
-        self.foods[food] = (cuisine, newRating)
-        heapq.heappush(self.heaps[cuisine], (-newRating, food))
-
-    def highestRated(self, cuisine: str) -> str:
-        heap = self.heaps[cuisine]
-        while -heap[0][0] != self.foods[heap[0][1]][1]:
-            heapq.heappop(heap)
-        return heap[0][1]
-```
-
-**Time Space Complexity**
-
-Python: construction O(N log(N+1)); changeRating O(log(N+U)); highestRated O((r+1)log(N+U)) when removing r stale entries; total stale cleanup amortizes over updates. Space O(N+U). Java: construction O(N log(N+1)); changeRating O(log C); highestRated O(log C) worst-case tree descent; space O(N), with C foods in the cuisine. Bounds exclude food-name comparison cost.
-
-## Advanced Data Structure Design
-
-### 30. All O`one Data Structure
-
-[LeetCode 432](https://leetcode.com/problems/all-oone-data-structure/)
-
-Maintain string counts with increment, decrement, and min/max key retrieval. Link nonempty frequency buckets in sorted order; a key moves only to an adjacent frequency. Any tied key is acceptable. dec is called only for existing keys.
-
-**Input/Output**
-
-```text
-AllOne(); inc("a"); inc("a"); inc("b"); getMaxKey() → "a"; getMinKey() → "b"; dec("a"); getMaxKey() → either "a" or "b"
-```
-
-**Code**
-
-```python
-from collections import OrderedDict
-
-class _Bucket:
-    def __init__(self, count):
-        self.count = count
-        self.keys = OrderedDict()
-        self.prev = self.next = None
-
-class AllOne:
-    def __init__(self):
-        self.head, self.tail = _Bucket(0), _Bucket(0)
-        self.head.next, self.tail.prev = self.tail, self.head
-        self.location = {}
-
-    def _insert_after(self, previous, node):
-        node.prev, node.next = previous, previous.next
-        previous.next.prev = node
-        previous.next = node
-
-    def _remove_if_empty(self, node):
-        if node is not self.head and node is not self.tail and not node.keys:
-            node.prev.next = node.next
-            node.next.prev = node.prev
-
-    def inc(self, key: str) -> None:
-        old = self.location.get(key, self.head)
-        count = old.count + 1
-        target = old.next
-        if target is self.tail or target.count != count:
-            target = _Bucket(count)
-            self._insert_after(old, target)
-        target.keys[key] = None
-        self.location[key] = target
-        if old is not self.head:
-            del old.keys[key]
-            self._remove_if_empty(old)
-
-    def dec(self, key: str) -> None:
-        old = self.location[key]
-        if old.count == 1:
-            del self.location[key]
+        if self.queue and self.queue[-1][0] == timestamp:
+            self.queue[-1][1] = self.queue[-1][1] + 1
         else:
-            target = old.prev
-            if target is self.head or target.count != old.count - 1:
-                target = _Bucket(old.count - 1)
-                self._insert_after(old.prev, target)
-            target.keys[key] = None
-            self.location[key] = target
-        del old.keys[key]
-        self._remove_if_empty(old)
+            self.queue.append([timestamp, 1])
 
-    def getMaxKey(self) -> str:
-        return "" if self.tail.prev is self.head else next(iter(self.tail.prev.keys))
+        self.count = self.count + 1
 
-    def getMinKey(self) -> str:
-        return "" if self.head.next is self.tail else next(iter(self.head.next.keys))
+    def getHits(self, timestamp):
+        self.removeOld(timestamp)
+        return self.count
 ```
 
-**Time Space Complexity**
+**Time Complexity:** O(1) amortized; O(300) worst case per operation
 
-Each operation: average O(1) excluding key hashing. Space: O(K), with K distinct live keys. Ordered key containers allow constant-time access to a representative without scanning empty hash slots.
+**Space Complexity:** O(300) = O(1), at most one entry per second in the window
 
-### 31. Range Sum Query – Mutable
+## Additional Practice
 
-[LeetCode 307](https://leetcode.com/problems/range-sum-query-mutable/)
-
-Support point updates and inclusive range-sum queries. Use a Fenwick tree storing partial sums; update propagates the difference from the previous value.
-
-**Input/Output**
+### 16. Maximum Frequency Stack — 895
 
 ```text
-NumArray([1,3,5]); sumRange(0,2) → 9; update(1,2); sumRange(0,2) → 8
+Design a stack that supports push and pop. Pop the most frequent element;
+if multiple elements have the same frequency, pop the most recently pushed one.
+
+Input:
+["FreqStack","push","push","push","push","push","push","push","push","pop","pop","pop","pop"]
+[[],[5],[7],[5],[7],[4],[5],[9],[7],[],[],[],[]]
+Output:
+[null,null,null,null,null,null,null,null,null,7,5,7,5]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/maximum-frequency-stack/)
+
+**Pattern:** HashMap of frequencies + stack for each frequency
 
 ```python
-class NumArray:
-    def __init__(self, nums):
-        self.values = [0] * len(nums)
-        self.tree = [0] * (len(nums) + 1)
-        for i, value in enumerate(nums):
-            self.update(i, value)
 
-    def update(self, index: int, val: int) -> None:
-        delta = val - self.values[index]
-        self.values[index] = val
-        i = index + 1
-        while i < len(self.tree):
-            self.tree[i] += delta
-            i += i & -i
-
-    def _prefix(self, end):
-        total = 0
-        while end > 0:
-            total += self.tree[end]
-            end -= end & -end
-        return total
-
-    def sumRange(self, left: int, right: int) -> int:
-        return self._prefix(right + 1) - self._prefix(left)
 ```
 
-**Time Space Complexity**
+**Time Complexity:**
 
-This construction inserts each value: O(n log(n+1)). update/sumRange: O(log(n+1)). Space: O(n).
+**Space Complexity:**
 
-### 32. Snapshot Array
-
-[LeetCode 1146](https://leetcode.com/problems/snapshot-array/)
-
-Store version history separately for each array index. Repeated sets before the next snapshot overwrite the current version. Binary search finds the last update at or before the requested snapshot.
-
-**Input/Output**
+### 17. Insert Delete GetRandom O(1) – Duplicates Allowed — 381
 
 ```text
-SnapshotArray(3); set(0,5); snap() → 0; set(0,6); get(0,0) → 5; snap() → 1; get(0,1) → 6
+Design a collection allowing duplicates. insert returns whether the value was absent
+before insertion. remove removes one occurrence and returns whether it existed.
+getRandom selects each occurrence with equal probability.
+
+Input:
+["RandomizedCollection","insert","insert","insert","insert","insert","remove","getRandom","remove","remove","getRandom"]
+[[],[10],[20],[10],[30],[20],[10],[],[40],[20],[]]
+Output (one possible result):
+[null,true,true,false,true,false,true,20,false,true,30]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/)
+
+**Pattern:** HashMap of index sets + array + swap with last element
 
 ```python
-class SnapshotArray:
-    def __init__(self, length: int):
-        self.snapshot = 0
-        self.history = [[(0, 0)] for _ in range(length)]
 
-    def set(self, index: int, val: int) -> None:
-        items = self.history[index]
-        if items[-1][0] == self.snapshot:
-            items[-1] = (self.snapshot, val)
-        else:
-            items.append((self.snapshot, val))
-
-    def snap(self) -> int:
-        result = self.snapshot
-        self.snapshot += 1
-        return result
-
-    def get(self, index: int, snap_id: int) -> int:
-        items = self.history[index]
-        low, high = 0, len(items)
-        while low < high:
-            mid = (low + high) // 2
-            if items[mid][0] <= snap_id:
-                low = mid + 1
-            else:
-                high = mid
-        return items[low - 1][1]
 ```
 
-**Time Space Complexity**
+**Time Complexity:**
 
-Construction: O(length). set: amortized O(1); snap: O(1); get: O(log h), where h is stored versions at the index. Space: O(length+V) for retained version entries.
+**Space Complexity:**
 
-### 33. Design In-Memory File System
-
-[LeetCode 588](https://leetcode.com/problems/design-in-memory-file-system/)
-
-Implement ls, mkdir, content append, and file reads using a trie of path components. Directory listings are lexicographically sorted; ls on a file returns only its basename. Paths are absolute and valid under the problem’s constraints. LeetCode Premium.
-
-**Input/Output**
+### 18. Snapshot Array — 1146
 
 ```text
-FileSystem(); mkdir("/a/b"); addContentToFile("/a/b/note","hello"); ls("/") → ["a"]; ls("/a/b/note") → ["note"]; addContentToFile("/a/b/note"," world"); readContentFromFile("/a/b/note") → "hello world"
+Design an array initialized to zeros. set changes an index, snap saves the current
+state and returns its snapshot ID, and get retrieves an index at a given snapshot ID.
+
+Input:
+["SnapshotArray","set","set","snap","set","set","snap","set","get","get","get","snap","get"]
+[[8],[2,10],[5,40],[],[2,25],[7,60],[],[5,90],[2,0],[2,1],[5,1],[],[5,2]]
+Output:
+[null,null,null,0,null,null,1,null,10,25,40,2,90]
 ```
 
-**Code**
+[LeetCode](https://leetcode.com/problems/snapshot-array/)
+
+**Pattern:** Per-index version history + binary search
 
 ```python
-class _FileNode:
-    def __init__(self):
-        self.children = {}
-        self.is_file = False
-        self.chunks = []
 
-class FileSystem:
-    def __init__(self):
-        self.root = _FileNode()
-
-    def _walk(self, path, create=False):
-        node = self.root
-        for part in path.split("/"):
-            if not part:
-                continue
-            if create and part not in node.children:
-                node.children[part] = _FileNode()
-            node = node.children[part]
-        return node
-
-    def ls(self, path: str):
-        node = self._walk(path)
-        return [path.rsplit("/", 1)[-1]] if node.is_file else sorted(node.children)
-
-    def mkdir(self, path: str) -> None:
-        self._walk(path, True)
-
-    def addContentToFile(self, filePath: str, content: str) -> None:
-        node = self._walk(filePath, True)
-        node.is_file = True
-        node.chunks.append(content)
-
-    def readContentFromFile(self, filePath: str) -> str:
-        return "".join(self._walk(filePath).chunks)
 ```
 
-**Time Space Complexity**
+**Time Complexity:**
 
-Let P be path characters, D children in the listed directory, C appended text length, and F full file length. mkdir: expected O(P). ls(directory): O(P + D log D) name comparisons; file listing O(P). read: O(P+F). Python append: O(P) plus amortized O(1) chunk-reference append; Java append: O(P+C) amortized, with occasional copying of prior content. Space: O(total path/name data + file content + chunk metadata). String-comparison costs depend on name lengths.
+**Space Complexity:**
+
+### 19. Design Underground System — 1396
+
+```text
+Track passenger check-ins and check-outs. Return the average travel time between
+two stations for all completed trips on that route.
+
+Input:
+["UndergroundSystem","checkIn","checkIn","checkOut","checkOut","checkIn","checkOut","getAverageTime","checkIn","checkOut","getAverageTime"]
+[[],[1,"A",10],[2,"A",12],[1,"B",30],[2,"B",42],[3,"A",50],[3,"B",90],["A","B"],[4,"A",100],[4,"B",110],["A","B"]]
+Output:
+[null,null,null,null,null,null,null,30.0,null,null,25.0]
+```
+
+[LeetCode](https://leetcode.com/problems/design-underground-system/)
+
+**Pattern:** HashMap of active trips + route totals and counts
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
+
+### 20. All O(1) Data Structure — 432
+
+```text
+Design a structure supporting inc(key), dec(key), getMaxKey and getMinKey
+in average O(1) time. Remove keys when their counts reach zero.
+If counts tie, return any key with the required count.
+
+Input:
+["AllOne","inc","inc","inc","inc","inc","inc","inc","getMaxKey","getMinKey","dec","dec","getMaxKey","getMinKey"]
+[[],["apple"],["apple"],["apple"],["banana"],["banana"],["cherry"],["date"],[],[],["apple"],["cherry"],[],[]]
+Output (one possible result):
+[null,null,null,null,null,null,null,null,"apple","date",null,null,"banana","date"]
+```
+
+[LeetCode](https://leetcode.com/problems/all-oone-data-structure/)
+
+**Pattern:** HashMap + doubly linked list of frequency buckets + sets
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
