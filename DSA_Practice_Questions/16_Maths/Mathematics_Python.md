@@ -82,6 +82,8 @@ Input: n = 144
 Output: [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144]
 ```
 
+[Leetcode](https://www.geeksforgeeks.org/problems/all-divisors-of-a-number/1)
+
 #### Straightforward approach
 
 ```python
@@ -503,7 +505,7 @@ Input: n = 30
 Output: [0, 1, 2, 3, 2, 5, 2, 7, 2, 3, 2, 11, 2, 13, 2, 3, 2, 17, 2, 19, 2, 3, 2, 23, 2, 5, 2, 3, 2, 29, 2]
 ```
 
-[GeeksforGeeks](https://www.geeksforgeeks.org/dsa/least-prime-factor-of-numbers-till-n/)
+[GeeksforGeeks](https://www.geeksforgeeks.org/problems/least-prime-factor5216/1)
 
 **Pattern:** Modified sieve
 

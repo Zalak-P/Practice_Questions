@@ -1,0 +1,971 @@
+# Bit Manipulation
+
+**Basic Bit Operations** (0-based bit positions from the right)
+
+| Operation                     | Python                           |
+| ----------------------------- | -------------------------------- |
+| Check the ith bit             | `(n & (1 << i)) != 0`            |
+| Set the ith bit               | `n \| (1 << i)`                  |
+| Clear the ith bit             | `n & ~(1 << i)`                  |
+| Toggle the ith bit            | `n ^ (1 << i)`                   |
+| Check odd/even                | `n & 1`                          |
+| Clear the rightmost set bit   | `n & (n - 1)`                    |
+| Extract the rightmost set bit | `n & -n`                         |
+| Left shift                    | `n << i`                         |
+| Right shift                   | `n >> i`                         |
+| NOT                           | `~n` (equals `-n - 1` in Python) |
+
+### 1. One's and Two's Complement
+
+```text
+Given a binary string s, return its one's complement and two's complement as binary strings of the same width. Discard any carry beyond that width.
+
+Example 1:
+Input: s = "00101101"
+Output: ["11010010", "11010011"]
+
+Example 2:
+Input: s = "10110111"
+Output: ["01001000", "01001001"]
+
+Example 3:
+Input: s = "00000000"
+Output: ["11111111", "00000000"]
+```
+
+[GeeksforGeeks](https://www.geeksforgeeks.org/dsa/1s-2s-complement-binary-number/)
+
+**Pattern:** Fixed-width bit inversion
+
+```python
+class Solution:
+    def complements(self, s):
+        width = len(s)
+        num = int(s, 2)
+        mask = (1 << width) - 1
+
+        ones = (~num) & mask
+        twos = (ones + 1) & mask
+
+        first = bin(ones)[2:]
+        first = first.zfill(width)
+
+        second = bin(twos)[2:]
+        second = second.zfill(width)
+
+        result = [first, second]
+        return result
+```
+
+**Time Complexity:** O(w)
+
+**Space Complexity:** O(w) output; intermediate integers also use O(w) bits
+
+### 2. Swap Two Numbers Without a Third Variable
+
+```text
+Given two integers a and b, exchange their values without using a temporary variable. Return the swapped values.
+
+Example 1:
+Input: a = 123456, b = 987654
+Output: [987654, 123456]
+
+Example 2:
+Input: a = -98567, b = 246810
+Output: [246810, -98567]
+```
+
+[GeeksforGeeks](https://www.geeksforgeeks.org/dsa/swap-two-numbers/)
+
+**Pattern:** XOR cancellation
+
+```python
+class Solution:
+    def swap(self, a, b):
+        a = a ^ b
+        b = a ^ b
+        a = a ^ b
+
+        result = [a, b]
+        return result
+```
+
+**Time Complexity:** O(1)
+
+**Space Complexity:** O(1)
+
+### 3. Minimum Bit Flips to Convert Number — 2220
+
+```text
+Given two non-negative integers start and goal, return the number of positions whose bits must change to convert start to goal.
+
+Example 1:
+Input: start = 183, goal = 108
+Output: 6
+
+Example 2:
+Input: start = 123456789, goal = 987654321
+Output: 15
+```
+
+[LeetCode](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/)
+
+**Pattern:** XOR + remove rightmost set bit
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def minBitFlips(self, start, goal):
+        count = 0
+
+        while start > 0 or goal > 0:
+            first = start & 1
+            second = goal & 1
+
+            if first != second:
+                count = count + 1
+
+            start = start >> 1
+            goal = goal >> 1
+
+        return count
+```
+
+**Time Complexity:** O(b), where b is the maximum bit length
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def minBitFlips(self, start, goal):
+        num = start ^ goal
+        count = 0
+
+        while num > 0:
+            num = num & (num - 1)
+            count = count + 1
+
+        return count
+```
+
+**Time Complexity:** O(k), where k is the number of differing bits (O(1) for fixed-width integers)
+
+**Space Complexity:** O(1)
+
+### 4. Power Set (Subsets) — 78
+
+```text
+Given an array of distinct integers nums, return every possible subset, including the empty subset. Subsets can appear in any order.
+
+Example 1:
+Input: nums = [1, 3, 5, 7, 9]
+Output: [[], [1], [3], [1, 3], [5], [1, 5], [3, 5], [1, 3, 5], [7], [1, 7], [3, 7], [1, 3, 7], [5, 7], [1, 5, 7], [3, 5, 7], [1, 3, 5, 7], [9], [1, 9], [3, 9], [1, 3, 9], [5, 9], [1, 5, 9], [3, 5, 9], [1, 3, 5, 9], [7, 9], [1, 7, 9], [3, 7, 9], [1, 3, 7, 9], [5, 7, 9], [1, 5, 7, 9], [3, 5, 7, 9], [1, 3, 5, 7, 9]]
+
+Example 2:
+Input: nums = [-4, -2, 0, 2, 4]
+Output: [[], [-4], [-2], [-4, -2], [0], [-4, 0], [-2, 0], [-4, -2, 0], [2], [-4, 2], [-2, 2], [-4, -2, 2], [0, 2], [-4, 0, 2], [-2, 0, 2], [-4, -2, 0, 2], [4], [-4, 4], [-2, 4], [-4, -2, 4], [0, 4], [-4, 0, 4], [-2, 0, 4], [-4, -2, 0, 4], [2, 4], [-4, 2, 4], [-2, 2, 4], [-4, -2, 2, 4], [0, 2, 4], [-4, 0, 2, 4], [-2, 0, 2, 4], [-4, -2, 0, 2, 4]]
+```
+
+[LeetCode](https://leetcode.com/problems/subsets/)
+
+**Pattern:** Bitmask enumeration
+
+```python
+class Solution:
+    def subsets(self, nums):
+        n = len(nums)
+        limit = 1 << n
+        result = []
+
+        for mask in range(limit):
+            subset = []
+
+            for i in range(n):
+                bit = 1 << i
+
+                if mask & bit:
+                    subset.append(nums[i])
+
+            result.append(subset)
+
+        return result
+```
+
+**Time Complexity:** O(n × 2^n)
+
+**Space Complexity:** O(n × 2^n) output; O(1) auxiliary excluding returned subsets
+
+### 5. Single Number I — 136
+
+```text
+Every integer in nums appears twice except for one integer that appears once. Return the unique integer.
+
+Example 1:
+Input: nums = [12, 8, 7, 4, 12, 19, 8, 4, 7, 23, 19]
+Output: 23
+
+Example 2:
+Input: nums = [14, -8, 33, 14, 6, 33, -19, 6, -8]
+Output: -19
+```
+
+[LeetCode](https://leetcode.com/problems/single-number/)
+
+**Pattern:** XOR cancellation
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        counts = {}
+
+        for num in nums:
+            if num not in counts:
+                counts[num] = 0
+
+            counts[num] = counts[num] + 1
+
+        for num in counts:
+            if counts[num] == 1:
+                return num
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(n)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        result = 0
+
+        for num in nums:
+            result = result ^ num
+
+        return result
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(1)
+
+### 6. Single Number II — 137
+
+```text
+Every integer in nums appears three times except for one integer that appears once. Return that integer. Values are signed 32-bit integers.
+
+Example 1:
+Input: nums = [12, 5, 7, 12, 19, 5, 7, 19, 12, 5, 7, 19, 42]
+Output: 42
+
+Example 2:
+Input: nums = [-8, 6, 4, -8, 6, 4, -8, 6, 4, -123456]
+Output: -123456
+```
+
+[LeetCode](https://leetcode.com/problems/single-number-ii/)
+
+**Pattern:** Count set bits modulo 3
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        counts = {}
+
+        for num in nums:
+            if num not in counts:
+                counts[num] = 0
+
+            counts[num] = counts[num] + 1
+
+        for num in counts:
+            if counts[num] == 1:
+                return num
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(n)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        result = 0
+
+        for i in range(32):
+            bit = 1 << i
+            count = 0
+
+            for num in nums:
+                if num & bit:
+                    count = count + 1
+
+            if count % 3 != 0:
+                result = result | bit
+
+        if result & (1 << 31):
+            result = result - (1 << 32)
+
+        return result
+```
+
+**Time Complexity:** O(32 × n) = O(n)
+
+**Space Complexity:** O(1)
+
+### 7. Single Number III — 260
+
+```text
+Exactly two distinct integers in nums appear once, while all others appear twice. Return the two unique integers in either order.
+
+Example 1:
+Input: nums = [12, 8, 5, 12, 19, 5, 8, 27, 19, 46]
+Output: [27, 46]
+
+Example 2:
+Input: nums = [-12, 7, 6, -12, -19, 7, 6, 52, 3, 52]
+Output: [-19, 3]
+```
+
+[LeetCode](https://leetcode.com/problems/single-number-iii/)
+
+**Pattern:** XOR + rightmost set bit
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        counts = {}
+        result = []
+
+        for num in nums:
+            if num not in counts:
+                counts[num] = 0
+
+            counts[num] = counts[num] + 1
+
+        for num in counts:
+            if counts[num] == 1:
+                result.append(num)
+
+        return result
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(n)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        xor_result = 0
+
+        for num in nums:
+            xor_result = xor_result ^ num
+
+        bit = xor_result & -xor_result
+        first = 0
+        second = 0
+
+        for num in nums:
+            if num & bit:
+                first = first ^ num
+            else:
+                second = second ^ num
+
+        result = [first, second]
+        return result
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(1)
+
+### 8. XOR of Numbers in a Given Range
+
+```text
+Given inclusive non-negative endpoints left and right, calculate the XOR of every integer in that interval.
+
+Example 1:
+Input: left = 12345, right = 12456
+Output: 144
+
+Example 2:
+Input: left = 98765, right = 99999
+Output: 98764
+
+Example 3:
+Input: left = 0, right = 1024
+Output: 1024
+```
+
+[GeeksforGeeks](https://www.geeksforgeeks.org/dsa/xor-of-all-the-elements-in-the-given-range-l-r/)
+
+**Pattern:** Prefix XOR (cycle of 4)
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def rangeXor(self, left, right):
+        result = 0
+
+        for num in range(left, right + 1):
+            result = result ^ num
+
+        return result
+```
+
+**Time Complexity:** O(right - left + 1)
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def prefixXor(self, num):
+        if num < 0:
+            return 0
+
+        remainder = num % 4
+
+        if remainder == 0:
+            return num
+        elif remainder == 1:
+            return 1
+        elif remainder == 2:
+            return num + 1
+        else:
+            return 0
+
+    def rangeXor(self, left, right):
+        first = self.prefixXor(left - 1)
+        second = self.prefixXor(right)
+
+        result = first ^ second
+        return result
+```
+
+**Time Complexity:** O(1)
+
+**Space Complexity:** O(1)
+
+### 9. Divide Two Integers — 29
+
+```text
+Given signed 32-bit integers dividend and divisor (nonzero), return their quotient truncated toward zero. Do not use multiplication, division, or modulo operators. Clamp the result to the signed 32-bit range. Python integers allow the magnitude of -2147483648 during calculation.
+
+Example 1:
+Input: dividend = 123456789, divisor = 12345
+Output: 10000
+
+Example 2:
+Input: dividend = -987654, divisor = 321
+Output: -3076
+
+Example 3:
+Input: dividend = -2147483648, divisor = -1
+Output: 2147483647
+```
+
+[LeetCode](https://leetcode.com/problems/divide-two-integers/)
+
+**Pattern:** Bit shifting + largest fitting multiple
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def divide(self, dividend, divisor):
+        if dividend == -2147483648 and divisor == -1:
+            return 2147483647
+
+        negative = (dividend < 0) != (divisor < 0)
+        num = abs(dividend)
+        divisor = abs(divisor)
+        result = 0
+
+        while num >= divisor:
+            num = num - divisor
+            result = result + 1
+
+        if negative:
+            result = -result
+
+        return result
+```
+
+**Time Complexity:** O(|quotient| + 1)
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def divide(self, dividend, divisor):
+        if dividend == -2147483648 and divisor == -1:
+            return 2147483647
+
+        negative = (dividend < 0) != (divisor < 0)
+        num = abs(dividend)
+        divisor = abs(divisor)
+        result = 0
+
+        for i in range(31, -1, -1):
+            if (num >> i) >= divisor:
+                value = divisor << i
+                num = num - value
+                result = result | (1 << i)
+
+        if negative:
+            result = -result
+
+        return result
+```
+
+**Time Complexity:** O(32) = O(1) for signed 32-bit inputs; O(b) for a b-bit variant
+
+**Space Complexity:** O(1)
+
+### 10. Number of 1 Bits — 191
+
+```text
+Given a positive integer n, return the number of 1 bits in its binary representation.
+
+Example 1:
+Input: n = 123456789
+Output: 16
+
+Example 2:
+Input: n = 987654321
+Output: 17
+```
+
+[LeetCode](https://leetcode.com/problems/number-of-1-bits/)
+
+**Pattern:** Check the last bit / remove the rightmost set bit
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def hammingWeight(self, n):
+        count = 0
+
+        while n > 0:
+            if n & 1:
+                count = count + 1
+
+            n = n >> 1
+
+        return count
+```
+
+**Time Complexity:** O(b), where b is the number of bits
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def hammingWeight(self, n):
+        count = 0
+
+        while n > 0:
+            n = n & (n - 1)
+            count = count + 1
+
+        return count
+```
+
+**Time Complexity:** O(k), where k is the number of set bits
+
+**Space Complexity:** O(1)
+
+### 11. Power of Two — 231
+
+```text
+Given an integer n, return True if n is a power of two. Otherwise, return False.
+
+Example 1:
+Input: n = 1048576
+Output: True
+
+Example 2:
+Input: n = 1048578
+Output: False
+```
+
+[LeetCode](https://leetcode.com/problems/power-of-two/)
+
+**Pattern:** A positive power of two has exactly one set bit
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def isPowerOfTwo(self, n):
+        if n <= 0:
+            return False
+
+        while n > 1:
+            if n % 2 != 0:
+                return False
+
+            n = n // 2
+
+        return True
+```
+
+**Time Complexity:** O(log n) for positive n
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def isPowerOfTwo(self, n):
+        if n <= 0:
+            return False
+
+        if (n & (n - 1)) == 0:
+            return True
+
+        return False
+```
+
+**Time Complexity:** O(1)
+
+**Space Complexity:** O(1)
+
+### 12. Counting Bits — 338
+
+```text
+Given a non-negative integer n, return an array of length n + 1. At each index num, store the number of 1 bits in the binary representation of num.
+
+Example:
+Input: n = 16
+Output: [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1]
+```
+
+[LeetCode](https://leetcode.com/problems/counting-bits/)
+
+**Pattern:** Reuse the bit count of the number after a right shift
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def countBits(self, n):
+        result = []
+
+        for num in range(n + 1):
+            count = 0
+            value = num
+
+            while value > 0:
+                value = value & (value - 1)
+                count = count + 1
+
+            result.append(count)
+
+        return result
+```
+
+**Time Complexity:** O(n log n) for n >= 2
+
+**Space Complexity:** O(n) output, O(1) auxiliary
+
+#### Optimized approach
+
+```python
+class Solution:
+    def countBits(self, n):
+        result = [0] * (n + 1)
+
+        for num in range(1, n + 1):
+            previous = num >> 1
+            bit = num & 1
+
+            result[num] = result[previous] + bit
+
+        return result
+```
+
+**Time Complexity:** O(n)
+
+**Space Complexity:** O(n) output, O(1) auxiliary
+
+### 13. Reverse Bits — 190
+
+```text
+Given a non-negative integer n represented using 32 bits, return the integer obtained by reversing the order of its 32 bits, including leading zeros.
+
+Example 1:
+Input: n = 43261596
+Output: 964176192
+
+Example 2:
+Input: n = 305419896
+Output: 510274632
+```
+
+[LeetCode](https://leetcode.com/problems/reverse-bits/)
+
+**Pattern:** Extract the last bit and append it to the result using left shift
+
+```python
+class Solution:
+    def reverseBits(self, n):
+        result = 0
+
+        for i in range(32):
+            bit = n & 1
+
+            result = result << 1
+            result = result | bit
+
+            n = n >> 1
+
+        return result
+```
+
+**Time Complexity:** O(32) = O(1)
+
+**Space Complexity:** O(1)
+
+### 14. Bitwise AND of Numbers Range — 201
+
+```text
+Given two non-negative integers left and right, return the bitwise AND of every integer in the inclusive range.
+
+Example 1:
+Input: left = 123456, right = 123789
+Output: 123392
+
+Example 2:
+Input: left = 1024, right = 4095
+Output: 0
+```
+
+[LeetCode](https://leetcode.com/problems/bitwise-and-of-numbers-range/)
+
+**Pattern:** Find the common binary prefix
+
+#### Straightforward approach
+
+```python
+class Solution:
+    def rangeBitwiseAnd(self, left, right):
+        result = left
+
+        for num in range(left + 1, right + 1):
+            result = result & num
+
+            if result == 0:
+                break
+
+        return result
+```
+
+**Time Complexity:** O(right - left + 1)
+
+**Space Complexity:** O(1)
+
+#### Optimized approach
+
+```python
+class Solution:
+    def rangeBitwiseAnd(self, left, right):
+        count = 0
+
+        while left != right:
+            left = left >> 1
+            right = right >> 1
+            count = count + 1
+
+        result = left << count
+
+        return result
+```
+
+**Time Complexity:** O(b), where b is the bit width
+
+**Space Complexity:** O(1)
+
+### 15. Sum of Two Integers — 371
+
+```text
+Given two integers a and b, return their sum without using addition or subtraction operators.
+
+Example 1:
+Input: a = 765, b = -432
+Output: 333
+
+Example 2:
+Input: a = -875, b = -125
+Output: -1000
+```
+
+[LeetCode](https://leetcode.com/problems/sum-of-two-integers/)
+
+**Pattern:** XOR for sum without carry + AND and left shift for carry
+
+```python
+class Solution:
+    def getSum(self, a, b):
+        mask = 0xFFFFFFFF
+        sign_bit = 1 << 31
+
+        a = a & mask
+        b = b & mask
+
+        while b != 0:
+            carry = (a & b) << 1
+
+            a = (a ^ b) & mask
+            b = carry & mask
+
+        if a & sign_bit:
+            a = ~(a ^ mask)
+
+        return a
+```
+
+**Time Complexity:** O(32) = O(1)
+
+**Space Complexity:** O(1)
+
+## Optional Practice
+
+### 16. Missing Number — 268
+
+```text
+Given an array nums of n distinct integers from 0 to n, return the only missing integer.
+
+Example:
+Input: nums = [9, 2, 4, 0, 7, 1, 8, 3, 5]
+Output: 6
+```
+
+[LeetCode](https://leetcode.com/problems/missing-number/)
+
+**Pattern:** XOR cancellation
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
+
+### 17. Power of Four — 342
+
+```text
+Given an integer n, return True if n is a power of four. Otherwise, return False.
+
+Example 1:
+Input: n = 65536
+Output: True
+
+Example 2:
+Input: n = 65538
+Output: False
+```
+
+[LeetCode](https://leetcode.com/problems/power-of-four/)
+
+**Pattern:** Exactly one set bit at an even bit position
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
+
+### 18. Maximum XOR of Two Numbers in an Array — 421
+
+```text
+Given an integer array nums, return the maximum XOR value obtainable by choosing two elements.
+
+Example:
+Input: nums = [3, 10, 5, 25, 2, 8, 16, 30]
+Output: 29
+```
+
+[LeetCode](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/)
+
+**Pattern:** Bitwise trie / greedy bit selection
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
+
+### 19. XOR Queries of a Subarray — 1310
+
+```text
+Given an array arr and queries [L, R], return the XOR of the elements from index L to index R, inclusive, for each query.
+
+Example:
+Input: arr = [4, 8, 2, 10, 6, 3, 12, 7]
+queries = [[0, 3], [1, 6], [2, 7], [4, 4], [0, 7]]
+Output: [4, 9, 6, 6, 10]
+```
+
+[LeetCode](https://leetcode.com/problems/xor-queries-of-a-subarray/)
+
+**Pattern:** Prefix XOR + XOR cancellation
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
+
+### 20. Bitwise ORs of Subarrays — 898
+
+```text
+Given an integer array arr, return the number of distinct bitwise OR values of all non-empty contiguous subarrays.
+
+Example:
+Input: arr = [1, 2, 4, 3, 8, 6, 2, 5]
+Output: 11
+```
+
+[LeetCode](https://leetcode.com/problems/bitwise-ors-of-subarrays/)
+
+**Pattern:** Maintain distinct OR values of subarrays ending at each index
+
+```python
+
+```
+
+**Time Complexity:**
+
+**Space Complexity:**
