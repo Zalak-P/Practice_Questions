@@ -335,8 +335,26 @@ class Solution:
 ```
 
 **Time Complexity:** O(32 × n) = O(n)
-
 **Space Complexity:** O(1)
+
+**Frequency of Buckets**
+
+```python
+class Solution:
+    def singleNumber(self, nums):
+        ones = 0
+        twos = 0
+
+        for num in nums:
+
+            # Add to ones only if not present in twos
+            ones = (ones ^ num) & ~twos
+
+            # Add to twos only if not present in ones
+            twos = (twos ^ num) & ~ones
+
+        return ones
+```
 
 ### 7. Single Number III — 260
 
@@ -354,40 +372,58 @@ Output: [-19, 3]
 
 [LeetCode](https://leetcode.com/problems/single-number-iii/)
 
-**Pattern:** XOR + rightmost set bit
+**Pattern:** XOR + rightmost set bit (after xor, there will be minimum of one bit (in this case two bits) which are diff bcoz they are appearing only once, that's the xor of two diff numbers), now concept of buckets.
+
+Take the rightmost set bit ->
 
 #### Straightforward approach
 
 ```python
 class Solution:
     def singleNumber(self, nums):
+
+        # Step 1: Initialize XOR
         xor = 0
 
-        # Cancel all duplicate numbers
+        # Step 2: XOR all numbers
+        # All duplicate numbers cancel each other
+        # Only XOR of the two unique numbers remains
         for num in nums:
             xor = xor ^ num
 
-        # Extract the rightmost set bit
+        # Step 3: Extract the rightmost set bit
+        # This identifies a position where the two
+        # unique numbers have different bits
         mask = xor & -xor
 
-        first = 0
-        second = 0
+        # Step 4: Create two buckets
+        # bucket1: selected bit is set
+        # bucket2: selected bit is not set
+        bucket1 = 0
+        bucket2 = 0
 
+        # Step 5: Visit every number again
         for num in nums:
 
-            # Group A: Bit is set
+            # Check if the selected bit is set
             if num & mask:
-                first = first ^ num
 
-            # Group B: Bit is not set
+                # XOR numbers belonging to bucket1
+                bucket1 = bucket1 ^ num
+
             else:
-                second = second ^ num
 
-        return [first, second]
+                # XOR numbers belonging to bucket2
+                bucket2 = bucket2 ^ num
+
+            # Duplicate numbers enter the same bucket
+            # and cancel each other through XOR
+
+        # Step 6: Each bucket contains one unique number, unique will go in diff buckets
+        return [bucket1, bucket2]
 ```
 
 **Time Complexity:** O(n)
-
 **Space Complexity:** O(n)
 
 #### Optimized approach
@@ -397,20 +433,45 @@ class Solution:
     def singleNumber(self, nums):
         xor_result = 0
 
+        # Step 1: XOR all numbers
+        # Duplicate numbers cancel because x ^ x = 0
+        # xor_result contains XOR of the two unique numbers
         for num in nums:
             xor_result = xor_result ^ num
 
+        # Step 2: Extract the rightmost set bit
+        # This identifies a bit position where the
+        # two unique numbers are different
         bit = xor_result & -xor_result
+
+        # Step 3: Initialize two buckets
+        # first: numbers having the selected bit as 1
+        # second: numbers having the selected bit as 0
         first = 0
         second = 0
 
+        # Step 4: Visit every number again
         for num in nums:
+
+            # Check if the selected bit is set
             if num & bit:
+
+                # XOR into the first bucket
                 first = first ^ num
+
             else:
+
+                # XOR into the second bucket
                 second = second ^ num
 
+        # Duplicate numbers enter the same bucket
+        # because they have identical bits
+        # XOR cancels those duplicates within each bucket
+
+        # Step 5: Both buckets now contain
+        # one unique number each
         result = [first, second]
+
         return result
 ```
 
@@ -428,10 +489,6 @@ Input: left = 12345, right = 12456
 Output: 144
 
 Example 2:
-Input: left = 98765, right = 99999
-Output: 98764
-
-Example 3:
 Input: left = 0, right = 1024
 Output: 1024
 ```
@@ -461,31 +518,36 @@ class Solution:
 
 ```python
 class Solution:
-    def prefixXor(self, num):
-        if num < 0:
-            return 0
+    def prefixXOR(self, n):
 
-        remainder = num % 4
+        # Find XOR from 0 to n using the repeating pattern
+        if n % 4 == 0:
+            return n
 
-        if remainder == 0:
-            return num
-        elif remainder == 1:
+        if n % 4 == 1:
             return 1
-        elif remainder == 2:
-            return num + 1
-        else:
-            return 0
 
-    def rangeXor(self, left, right):
-        first = self.prefixXor(left - 1)
-        second = self.prefixXor(right)
+        if n % 4 == 2:
+            return n + 1
 
-        result = first ^ second
+        return 0
+
+    def findXOR(self, L, R):
+
+        # Step 1: Find XOR from 0 to R
+        right = self.prefixXOR(R)
+
+        # Step 2: Find XOR from 0 to L-1
+        left = self.prefixXOR(L - 1)
+
+        # Step 3: Cancel overlapping numbers
+        # Only numbers from L to R remain
+        result = right ^ left
+
         return result
 ```
 
 **Time Complexity:** O(1)
-
 **Space Complexity:** O(1)
 
 ### 9. Divide Two Integers — 29
@@ -494,76 +556,58 @@ class Solution:
 Given signed 32-bit integers dividend and divisor (nonzero), return their quotient truncated toward zero. Do not use multiplication, division, or modulo operators. Clamp the result to the signed 32-bit range. Python integers allow the magnitude of -2147483648 during calculation.
 
 Example 1:
-Input: dividend = 123456789, divisor = 12345
-Output: 10000
+Input: dividend = 22, divisor = 3
+Output: 1
 
 Example 2:
 Input: dividend = -987654, divisor = 321
 Output: -3076
-
-Example 3:
-Input: dividend = -2147483648, divisor = -1
-Output: 2147483647
 ```
 
 [LeetCode](https://leetcode.com/problems/divide-two-integers/)
 
-**Pattern:** Bit shifting + largest fitting multiple
-
-#### Straightforward approach
+**Pattern:** Handle sign → Convert to positive → Bit shifting → Subtract → Restore sign.
 
 ```python
 class Solution:
     def divide(self, dividend, divisor):
+
+        # Step 1: Handle 32-bit integer overflow
         if dividend == -2147483648 and divisor == -1:
             return 2147483647
 
+        # Step 2: Check if the signs are different
+        # Different signs = negative result
         negative = (dividend < 0) != (divisor < 0)
+
+        # Step 3: Convert both numbers to positive
         num = abs(dividend)
         divisor = abs(divisor)
         result = 0
 
-        while num >= divisor:
-            num = num - divisor
-            result = result + 1
-
-        if negative:
-            result = -result
-
-        return result
-```
-
-**Time Complexity:** O(|quotient| + 1)
-
-**Space Complexity:** O(1)
-
-#### Optimized approach
-
-```python
-class Solution:
-    def divide(self, dividend, divisor):
-        if dividend == -2147483648 and divisor == -1:
-            return 2147483647
-
-        negative = (dividend < 0) != (divisor < 0)
-        num = abs(dividend)
-        divisor = abs(divisor)
-        result = 0
-
+        # Step 4: Check every bit from largest to smallest
         for i in range(31, -1, -1):
-            if (num >> i) >= divisor:
-                value = divisor << i
+
+            # Calculate divisor multiplied by 2^i
+            value = divisor << i
+
+            # Check if this value can be subtracted
+            if num >= value:
+
+                # Step 5: Subtract the largest fitting value
                 num = num - value
+
+                # Step 6: Add 2^i to the quotient
                 result = result | (1 << i)
 
+        # Step 7: Restore the negative sign if necessary
         if negative:
             result = -result
 
         return result
 ```
 
-**Time Complexity:** O(32) = O(1) for signed 32-bit inputs; O(b) for a b-bit variant
-
+**Time Complexity:** O(32) = O(1)
 **Space Complexity:** O(1)
 
 ### 10. Number of 1 Bits — 191
@@ -601,7 +645,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(b), where b is the number of bits
-
 **Space Complexity:** O(1)
 
 #### Optimized approach
@@ -734,7 +777,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(n)
-
 **Space Complexity:** O(n) output, O(1) auxiliary
 
 ### 13. Reverse Bits — 190
@@ -772,7 +814,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(32) = O(1)
-
 **Space Complexity:** O(1)
 
 ### 14. Bitwise AND of Numbers Range — 201
@@ -810,7 +851,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(right - left + 1)
-
 **Space Complexity:** O(1)
 
 #### Optimized approach
@@ -831,7 +871,6 @@ class Solution:
 ```
 
 **Time Complexity:** O(b), where b is the bit width
-
 **Space Complexity:** O(1)
 
 ### 15. Sum of Two Integers — 371
@@ -874,10 +913,9 @@ class Solution:
 ```
 
 **Time Complexity:** O(32) = O(1)
-
 **Space Complexity:** O(1)
 
-## Optional Practice
+## Additional Practice
 
 ### 16. Missing Number — 268
 
