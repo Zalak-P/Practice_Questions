@@ -1,11 +1,5 @@
 # Binary Tree & BST Interview Problems — Python
 
-These are independent Python 3 solutions. Each problem uses its own `Solution`
-class; run one solution at a time. Problem 2 uses the standalone function
-`zigzag_level_order(root)`. Other method names match the original platform
-entry points. LeetCode provides the node classes. For local practice, run the
-following definitions before a solution or its example:
-
 ```python
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
@@ -15,19 +9,13 @@ class TreeNode:
 
 
 class Node:
-    # Used by problem 22 for the next pointer.
+    # Used by problem - 22 for the next pointer.
     def __init__(self, val=0, left=None, right=None, next=None):
         self.val = val
         self.left = left
         self.right = right
         self.next = next
 ```
-
-`n` is the number of nodes; `h` is the tree height. Space bounds exclude the
-returned output unless stated otherwise. Recursive solutions use Python's
-call stack and can reach its recursion limit on very deep, skewed trees.
-Problems 8 and 9 assume distinct values; both LCA problems assume the queried
-nodes exist in the tree. Problem 20 assumes the target belongs to the tree.
 
 ## 1. Level Order Traversal — [LeetCode 102](https://leetcode.com/problems/binary-tree-level-order-traversal/)
 
