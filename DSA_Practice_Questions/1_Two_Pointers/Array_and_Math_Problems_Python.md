@@ -36,6 +36,10 @@ class Solution:
 
 ![3Sum dry run](images/ThreeSum.png)
 
+We need unique triplets. No repeating answers. Repeating elements are okay.
+
+In the 3Sum problem, we have three separate duplicate-handling conditions, each serving a different purpose.
+
 ```python
 class Solution:
     def threeSum(self, nums):
@@ -46,7 +50,7 @@ class Solution:
             if nums[i] > 0:
                 break
 
-            if i > 0 and nums[i] == nums[i - 1]:
+            if i > 0 and nums[i] == nums[i - 1]:    #1. Avoid duplicate fixed elements (i)
                 continue
 
             left = i + 1
@@ -60,10 +64,10 @@ class Solution:
                     left += 1
                     right -= 1
 
-                    while left < right and nums[left] == nums[left - 1]:
+                    while left < right and nums[left] == nums[left - 1]:    #2.
                         left += 1
 
-                    while left < right and nums[right] == nums[right + 1]:
+                    while left < right and nums[right] == nums[right + 1]:      #3.
                         right -= 1
 
                 elif total < 0:
