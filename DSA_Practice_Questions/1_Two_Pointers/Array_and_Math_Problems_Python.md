@@ -292,21 +292,29 @@ class Solution:
 ```python
 class Solution:
     def myPow(self, x, n):
-        exponent = n
 
-        if exponent < 0:
+        # Step 1: Handle negative exponent
+        if n < 0:
             x = 1 / x
-            exponent = -exponent
+            n = -n
 
+        # Step 2: Initialize the result
         result = 1.0
 
-        while exponent > 0:
-            if exponent % 2 == 1:
+        # Step 3: Perform binary exponentiation
+        while n > 0:
+
+            # If exponent is odd, multiply result by x
+            if n % 2 == 1:
                 result *= x
 
+            # Square the base
             x *= x
-            exponent //= 2
 
+            # Reduce the exponent by half
+            n //= 2
+
+        # Step 4: Return the result
         return result
 ```
 
