@@ -402,13 +402,13 @@ class Solution:
                     slope = float('inf')
                 else:
                     slope = dy / dx
-                
+
                 # increase the slope count
                 if slope in count:
                     hashmap[slope] += 1
                 else:
-                    hashmap[slope] = 1                
-    
+                    hashmap[slope] = 1
+
                 # update the curr max
                 ans = max(ans, hashmap[slope] + 1)
 
@@ -598,6 +598,25 @@ class Solution:
 **Space Complexity:** O(n) returned array, O(1) auxiliary
 
 **Recognize the pattern:** Same outer loop and multiple-marking loop as Sieve. Instead of setting prime[multiple] to False, store the first divisor. Repeatedly divide num by spf[num] to factorize later queries in O(log num) divisions.
+
+## Missing Number
+
+```python
+class Solution:
+    def missingNumber(self, nums: List[int]) -> int:
+        """
+        SOLN:
+            - GAUSSIAN FORMULA
+                - SUM of all the numbers from 1 to n - SUM of Given Series == Missing No/.
+
+            - originial series formnula:
+                n * (n + 1) // 2
+        """
+
+        n = len(nums)
+        return n * (n+1) // 2 - sum(nums)
+
+```
 
 ## Additional Problems
 

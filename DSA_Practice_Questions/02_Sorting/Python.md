@@ -321,7 +321,7 @@ sortColors(nums)
 
 - conditions are based on 0 (swap, low, mid +=1), 1 (mid+=1), 2 (swap, high -=1)
 
-## Min Heap
+## ★ Min Heap (parent node is smaller than children)
 
 ```python
 class MinHeap:
@@ -333,11 +333,11 @@ class MinHeap:
         i = len(self.heap) - 1
 
         while i > 0:
-            parent = (i - 1) // 2   # formula to calculate parent
+            parentIndex = (i - 1) // 2   # formula to calculate parentIndex index.
 
-            if self.heap[parent] > self.heap[i]:
-                self.heap[parent], self.heap[i] = self.heap[i], self.heap[parent]
-                i = parent
+            if self.heap[parentIndex] > self.heap[i]:
+                self.heap[parentIndex], self.heap[i] = self.heap[i], self.heap[parentIndex]
+                i = parentIndex
             else:
                 break
 
@@ -362,14 +362,14 @@ class MinHeap:
         n = len(self.heap)
         smallest = i
 
-        left = 2 * i + 1    # formula for left child
-        right = 2 * i + 2   # formula for right child
+        leftIndex = 2 * i + 1    # formula for left child
+        rightIndex = 2 * i + 2   # formula for right child
 
-        if left < n and self.heap[left] < self.heap[smallest]:
-            smallest = left
+        if leftIndex < n and self.heap[leftIndex] < self.heap[smallest]:
+            smallest = leftIndex
 
-        if right < n and self.heap[right] < self.heap[smallest]:
-            smallest = right
+        if rightIndex < n and self.heap[rightIndex] < self.heap[smallest]:
+            smallest = rightIndex
 
         if smallest != i:
             self.heap[i], self.heap[smallest] = self.heap[smallest], self.heap[i]
@@ -377,10 +377,14 @@ class MinHeap:
 ```
 
 **Just Remember:**
+In Heap-
 
-1. push(x) — Append the element at the end of the heap. Compare it with its parent and swap upward until the parent is smaller than or equal to it.
-2. pop() — Replace the root with the last element and remove the last element. Call heapify(0) to restore the Min Heap.
-3. heapify(i) — We compare the current element with both children, find the smallest of the three, and swap if the smallest is a child. Then we recursively call heapify() at that child's index.
+- self.heap[0] → Root node (minimum element).
+- self.heap[-1] → Last leaf node.
+
+1. push(x) — Append the element at the end of the heap. Compare the value with value at parentIndex index. Swap both values until the valuea at parentIndex index is <= to the x.
+2. pop() — self.heap.pop() removes the last leaf node, not the root. We want to remove the root. So, we first replace the root with that last leaf, then pop it from the list.
+3. heapify(i) — We find the index of the smallest value among the parent, left child, and right child. If smallestIndex == parentIndex, no swap is needed. Otherwise, we swap the values and continue heapifying downward.
 4. peek() — Return the root element heap[0], which is always the minimum. Return -1 if empty.
 5. size() — Return the total number of elements using len(self.heap).
 
@@ -414,22 +418,27 @@ def topKFrequent(nums, k):
 
 - Time complexity: O(n log k) for k ≥ 2; O(n) for k = 1.
 - Space complexity: O(n).
+- build hashmap for count
+- for every (count, item) in hashmap append in heap, if heaplen >k then pop(heap)
+- build ans array from heap
 
 ## Missing Number - LC - 268
 
 ```python
 class Solution:
-    def missingNumber(self, nums):
+    def missingNumber(self, nums: list[int]) -> int:
         nums.sort()
+        n = len(nums)
+        i = 0
 
-        for i in range(len(nums)):
+        while i < n:
             if nums[i] != i:
                 return i
-
-        return len(nums)
+            i += 1
+        return n
 ```
 
-## First missing positive number
+## ★ First missing positive number
 
 ```python
 def firstMissingPositive(nums):
@@ -452,6 +461,73 @@ nums = [2, 4, 9, 7, 1, 4, 0, -2]   # can have -ve and duplicates
 ans = firstMissingPositive(nums)
 ```
 
+**JUST REMEMBER FORMULA: to put the element at its correct index**
+j = nums[i] # Numbers starting from 0
+j = nums[i] - 1 # Numbers starting from 1
+
+- we will put everything in its correct position using Cyclic Sort
+- then check if any element is out of the order
+- NOTE: Because Missing Number starts from 0, whereas First Missing Positive starts from 1. That's why we check nums[i] != i in the first problem and nums[i] != i + 1 in the second.
+
+## Merge sorted lists
+
+```python
+class Solution:
+    def mergeTwoLists(self, list1: Optional[ListNode], list2: Optional[ListNode]) -> Optional[ListNode]:
+        l1 = list1
+        l2 = list2
+        dummy = ListNode(0)
+        temp = dummy
+
+        while l1 and l2:
+            if l1.val <= l2.val:
+                temp.next = l1
+                l1 = l1.next
+            else:
+                temp.next = l2
+                l2 = l2.next
+            temp = temp.next
+
+        # attach remaining
+        temp.next = l1 if l1 else l2
+
+        return dummy.next
+```
+
+## ★ Merge Sorted Arrays
+
+```python
+def merge(nums1, m, nums2, n):
+    i = m - 1
+    j = n - 1
+    k = m + n - 1
+
+    while i >= 0 and j >= 0:
+        if nums1[i] > nums2[j]:
+            nums1[k] = nums1[i]
+            i -= 1
+        else:
+            nums1[k] = nums2[j]
+            j -= 1
+
+        k -= 1
+
+    while j >= 0:       # If nums1 is exhausted but nums2 still has elements remaining, this loop copies those elements into nums1.
+        nums1[k] = nums2[j]
+        j -= 1
+        k -= 1
+
+
+nums1 = [2, 4, 7, 9, 0, 0, 0, 0]
+nums2 = [-2, 0, 1, 4]
+
+merge(nums1, 4, nums2, 4)
+print(nums1)
+```
+
+- Time complexity: O(m + n)
+- Space complexity: O(1)
+
 ## Reorder Data in Log Files (LC 937) [NEW] [ADD: Amazon, Apple]
 
 ```python
@@ -460,7 +536,7 @@ def reorderLogFiles(logs):
     digits = []
 
     for log in logs:
-        identifier, content = log.split(" ", 1)     # string method 
+        identifier, content = log.split(" ", 1)     # string method
 
         if content[0].isdigit():
             digits.append(log)
