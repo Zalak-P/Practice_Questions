@@ -6,8 +6,6 @@
 - `left`, `right`, and `mid` are used for binary search. `a`, `b`, and `remainder` are used in Euclid's GCD loop.
 - Complexity uses the conventional interview model for arithmetic unless otherwise stated. `d` is the number of digits, symbols or characters being processed. Output space is distinguished from auxiliary space where useful.
 
-## Part 1 — Striver's Mathematics Fundamentals (8)
-
 ### 1. Find GCD / LCM (Euclidean Algorithm)
 
 ```text
@@ -381,6 +379,37 @@ class Solution:
 **Space Complexity:** O(n)
 
 **Recognize the pattern:** This is the main sieve template. Count Primes uses exactly the same marking loop, with a different limit and final result.
+
+### 7. Max Points on a Line (LeetCode 149)
+
+Input: points = [[1,1],[2,2],[3,3]]
+Output: 3
+
+```python
+class Solution:
+    def maxPoints(self, points: List[List[int]]) -> int:
+        n = len(points)
+        ans = 1
+
+        for i in range(n):
+            hashmap = {}
+
+            for j in range(i + 1, n):
+                dx = points[j][0] - points[i][0]
+                dy = points[j][1] - points[i][1]
+
+                if dx == 0:
+                    slope = float('inf')
+                else:
+                    slope = dy / dx
+                
+                # increase the slope count
+                hashmap[slope] = hashmap.get(slope, 0) + 1
+                # update the curr max
+                ans = max(ans, hashmap[slope] + 1)
+
+        return ans
+```
 
 ### 7. Count Primes in Range [L, R]
 
