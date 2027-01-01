@@ -44,39 +44,41 @@ class Solution:
 ```python
 def mergeSort(nums, low, high):
     if low >= high:
-        return
+        return          # Because when low == high, we have only one element.
 
-    mid = (low + high) // 2
+    mid = (low + high) // 2     # no special mid condition
 
     mergeSort(nums, low, mid)
     mergeSort(nums, mid + 1, high)
 
     merge(nums, low, mid, high)
 
-
 def merge(nums, low, mid, high):
-    temp = []
+    result = []
     left = low
     right = mid + 1
 
     while left <= mid and right <= high:
         if nums[left] <= nums[right]:
-            temp.append(nums[left])
+            result.append(nums[left])
             left += 1
         else:
-            temp.append(nums[right])
+            result.append(nums[right])
             right += 1
-
+        
+    # append the remaining left array
     while left <= mid:
-        temp.append(nums[left])
+        result.append(nums[left])
         left += 1
 
+    # append the remaining right array
     while right <= high:
-        temp.append(nums[right])
+        result.append(nums[right])
         right += 1
 
+
     for i in range(low, high + 1):
-        nums[i] = temp[i - low]
+        nums[i] = result[i - low]
 
 
 nums = [7, 4, 1, 5, 3]
