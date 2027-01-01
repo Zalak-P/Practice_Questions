@@ -404,7 +404,11 @@ class Solution:
                     slope = dy / dx
                 
                 # increase the slope count
-                hashmap[slope] = hashmap.get(slope, 0) + 1
+                if slope in count:
+                    hashmap[slope] += 1
+                else:
+                    hashmap[slope] = 1                
+    
                 # update the curr max
                 ans = max(ans, hashmap[slope] + 1)
 
