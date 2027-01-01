@@ -41,17 +41,18 @@ class Solution:
 
 ## Merge Sort
 
+[img](/Users/zalakpatel/Practice/Practice_Questions/DSA_Practice_Questions/02_Sorting/mergesort.png)
+
 ```python
 def mergeSort(nums, low, high):
     if low >= high:
         return          # Because when low == high, we have only one element.
 
     mid = (low + high) // 2     # no special mid condition
+    mergeSort(nums, low, mid)   # first divide and sort the left array
+    mergeSort(nums, mid + 1, high)  # divide and sort the right array
 
-    mergeSort(nums, low, mid)
-    mergeSort(nums, mid + 1, high)
-
-    merge(nums, low, mid, high)
+    merge(nums, low, mid, high)     # merge
 
 def merge(nums, low, mid, high):
     result = []
@@ -65,7 +66,7 @@ def merge(nums, low, mid, high):
         else:
             result.append(nums[right])
             right += 1
-        
+
     # append the remaining left array
     while left <= mid:
         result.append(nums[left])
@@ -78,7 +79,7 @@ def merge(nums, low, mid, high):
 
 
     for i in range(low, high + 1):
-        nums[i] = result[i - low]
+        nums[i] = result[i - low]       # think why
 
 
 nums = [7, 4, 1, 5, 3]
@@ -87,4 +88,5 @@ mergeSort(nums, 0, len(nums) - 1)
 
 - Time complexity: O(n log n) — best, average, and worst case.
 - Space complexity: O(n)
-
+- Not all recursive calls finish before merging starts. The left half is completely divided and merged first, then the right half, then the entire array.
+- the order is:
