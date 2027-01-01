@@ -36,3 +36,53 @@ class Solution:
         return nums
 ```
 
+- Time complexity: O(n xn)
+- Space complexity: O(1)
+
+## Merge Sort
+
+```python
+def mergeSort(nums, low, high):
+    if low >= high:
+        return
+
+    mid = (low + high) // 2
+
+    mergeSort(nums, low, mid)
+    mergeSort(nums, mid + 1, high)
+
+    merge(nums, low, mid, high)
+
+
+def merge(nums, low, mid, high):
+    temp = []
+    left = low
+    right = mid + 1
+
+    while left <= mid and right <= high:
+        if nums[left] <= nums[right]:
+            temp.append(nums[left])
+            left += 1
+        else:
+            temp.append(nums[right])
+            right += 1
+
+    while left <= mid:
+        temp.append(nums[left])
+        left += 1
+
+    while right <= high:
+        temp.append(nums[right])
+        right += 1
+
+    for i in range(low, high + 1):
+        nums[i] = temp[i - low]
+
+
+nums = [7, 4, 1, 5, 3]
+mergeSort(nums, 0, len(nums) - 1)
+```
+
+- Time complexity: O(n log n) — best, average, and worst case.
+- Space complexity: O(n)
+
