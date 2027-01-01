@@ -321,3 +321,185 @@ sortColors(nums)
 
 - conditions are based on 0 (swap, low, mid +=1), 1 (mid+=1), 2 (swap, high -=1)
 
+## Min Heap
+
+```python
+class MinHeap:
+    def __init__(self):
+        self.heap = []
+
+    def push(self, x):
+        self.heap.append(x)
+        i = len(self.heap) - 1
+
+        while i > 0:
+            parent = (i - 1) // 2   # formula to calculate parent
+
+            if self.heap[parent] > self.heap[i]:
+                self.heap[parent], self.heap[i] = self.heap[i], self.heap[parent]
+                i = parent
+            else:
+                break
+
+    def pop(self):
+        if not self.heap:
+            return
+
+        self.heap[0] = self.heap[-1]
+        self.heap.pop()
+        self.heapify(0)
+
+    def peek(self):
+        if not self.heap:
+            return -1
+
+        return self.heap[0]
+
+    def size(self):
+        return len(self.heap)
+
+    def heapify(self, i):
+        n = len(self.heap)
+        smallest = i
+
+        left = 2 * i + 1    # formula for left child
+        right = 2 * i + 2   # formula for right child
+
+        if left < n and self.heap[left] < self.heap[smallest]:
+            smallest = left
+
+        if right < n and self.heap[right] < self.heap[smallest]:
+            smallest = right
+
+        if smallest != i:
+            self.heap[i], self.heap[smallest] = self.heap[smallest], self.heap[i]
+            self.heapify(smallest)
+```
+
+**Just Remember:**
+
+1. push(x) — Append the element at the end of the heap. Compare it with its parent and swap upward until the parent is smaller than or equal to it.
+2. pop() — Replace the root with the last element and remove the last element. Call heapify(0) to restore the Min Heap.
+3. heapify(i) — We compare the current element with both children, find the smallest of the three, and swap if the smallest is a child. Then we recursively call heapify() at that child's index.
+4. peek() — Return the root element heap[0], which is always the minimum. Return -1 if empty.
+5. size() — Return the total number of elements using len(self.heap).
+
+## Print Top K elements
+
+```python
+import heapq
+
+def topKFrequent(nums, k):
+    hashmap = {}
+    heap = []
+    ans = []
+
+    for num in nums:       # build a frequency hashmap
+        if num in hashmap:
+            hashmap[num] += 1
+        else:
+            hashmap[num] = 1
+
+    for num, count in hashmap.items():     # push the (count, num) - reverse order
+        heapq.heappush(heap, (count, num))
+
+        if len(heap) > k:   # pop when length exceeds k
+            heapq.heappop(heap)
+
+    for count, num in heap:
+        ans.append(num)
+
+    return ans
+```
+
+- Time complexity: O(n log k) for k ≥ 2; O(n) for k = 1.
+- Space complexity: O(n).
+
+## Missing Number - LC - 268
+
+```python
+class Solution:
+    def missingNumber(self, nums):
+        nums.sort()
+
+        for i in range(len(nums)):
+            if nums[i] != i:
+                return i
+
+        return len(nums)
+```
+
+## First missing positive number
+
+```python
+def firstMissingPositive(nums):
+    n = len(nums)
+
+    for i in range(n):
+        while 1 <= nums[i] <= n and nums[i] != nums[nums[i] - 1]:   # 1 <= nums[i] <= n prevents invalid swaps involving negative numbers, zero, and numbers greater than the array length. We don't need a separate array to remove them.
+        # nums[i] != nums[nums[i] - 1] checks whether the current number's correct position already contains the same number. If both values are equal, we don't swap
+            j = nums[i] - 1
+            nums[i], nums[j] = nums[j], nums[i]
+
+    for i in range(n):
+        if nums[i] != i + 1:
+            return i + 1
+
+    return n + 1
+
+
+nums = [2, 4, 9, 7, 1, 4, 0, -2]   # can have -ve and duplicates
+ans = firstMissingPositive(nums)
+```
+
+## Reorder Data in Log Files (LC 937) [NEW] [ADD: Amazon, Apple]
+
+```python
+def reorderLogFiles(logs):
+    letters = []
+    digits = []
+
+    for log in logs:
+        identifier, content = log.split(" ", 1)     # string method 
+
+        if content[0].isdigit():
+            digits.append(log)
+        else:
+            letters.append((content, identifier))      # We store (content, identifier) so Python sorts by content first and uses the identifier.
+
+    letters.sort()
+
+    ans = []
+
+    for content, identifier in letters:
+        ans.append(identifier + " " + content)
+
+    ans.extend(digits)      # append remaining digits as it is(question requirement)
+
+    return ans
+
+
+logs = [
+    "dig1 2 4 9",
+    "let1 good morning",
+    "dig2 7 1 4",
+    "let2 apple banana",
+    "let3 good morning"
+]
+
+ans = reorderLogFiles(logs)
+print(ans)
+[
+    "let2 apple banana",
+    "let1 good morning",
+    "let3 good morning",
+    "dig1 2 4 9",
+    "dig2 7 1 4"
+]
+```
+
+- Time complexity: O(n × l × log n)
+- Space complexity: O(n × l)
+- The letter-logs come before all digit-logs.
+- The letter-logs are sorted lexicographically by their contents. If their contents are the same, then sort them lexicographically by their identifiers.
+- The digit-logs maintain their relative ordering.
