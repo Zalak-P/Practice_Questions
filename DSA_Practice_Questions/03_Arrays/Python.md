@@ -109,32 +109,6 @@ print(ans)
 - Time complexity: O(n)
 - Space complexity: O(1)
 
-## Sort Colors
-
-```python
-def sortColors(nums):
-    low = 0
-    mid = 0
-    high = len(nums) - 1
-
-    while mid <= high:      # diff condition
-        if nums[mid] == 0:
-            nums[low], nums[mid] = nums[mid], nums[low]
-            low += 1
-            mid += 1
-
-        elif nums[mid] == 1:
-            mid += 1
-
-        else:
-            nums[mid], nums[high] = nums[high], nums[mid]
-            high -= 1
-
-
-nums = [2, 0, 2, 1, 1, 0]
-sortColors(nums)
-```
-
 ## Maximum Subarray (Kadane's Algorithm)
 
 ```python
@@ -247,40 +221,7 @@ Output: 7 (Buy at 2, sell at 9)
 - Time complexity: O(n)
 - Space complexity: O(1)
 
-## 6. Next Permutation
-
-[LeetCode 31](https://leetcode.com/problems/next-permutation/)
-
-```python
-class Solution:
-    def nextPermutation(self, nums):
-        pivot = len(nums) - 2
-
-        while pivot >= 0 and nums[pivot] >= nums[pivot + 1]:
-            pivot -= 1
-
-        if pivot >= 0:
-            successor = len(nums) - 1
-
-            while nums[successor] <= nums[pivot]:
-                successor -= 1
-
-            nums[pivot], nums[successor] = nums[successor], nums[pivot]
-
-        left = pivot + 1
-        right = len(nums) - 1
-
-        while left < right:
-            nums[left], nums[right] = nums[right], nums[left]
-
-            left += 1
-            right -= 1
-```
-
-**Time:** `O(n)`  
-**Space:** `O(1)`
-
-## 5. Product of Array Except Self
+## Product of Array Except Self
 
 [LeetCode 238](https://leetcode.com/problems/product-of-array-except-self/)
 
@@ -308,4 +249,3 @@ class Solution:
 
 **Time:** `O(n)`  
 **Space:** `O(1)` excluding the output array
-

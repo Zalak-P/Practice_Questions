@@ -1,7 +1,3 @@
-# Array and Math Problems — Java Notes
-
----
-
 ## 1. Two Sum
 
 [LeetCode 1](https://leetcode.com/problems/two-sum/)
@@ -115,41 +111,111 @@ class Solution:
 **Time:** `O(n)`  
 **Space:** `O(1)`
 
----
-
-## 4. Sort Colors
-
-[LeetCode 75](https://leetcode.com/problems/sort-colors/)
-
-![Sort Colors dry run](images/SortColors.png)
+## Boats to Save People (Sorting + Two Pointers)
 
 ```python
-class Solution:
-    def sortColors(self, nums):
-        low = 0
-        mid = 0
-        high = len(nums) - 1
 
-        while mid <= high:
-            if nums[mid] == 0:
-                nums[low], nums[mid] = nums[mid], nums[low]
+def numRescueBoats(people, limit):
+    people.sort()
 
-                low += 1
-                mid += 1
+    left = 0
+    right = len(people) - 1
+    ans = 0
 
-            elif nums[mid] == 1:
-                mid += 1
+    while left <= right:
+        if people[left] + people[right] <= limit:
+            left += 1
 
-            else:
-                nums[mid], nums[high] = nums[high], nums[mid]
+        right -= 1
+        ans += 1
 
-                high -= 1
+    return ans
 ```
 
-**Time:** `O(n)`  
-**Space:** `O(1)`
+people = [2, 4, 9, 7, 1, 4, 3, 2]
+limit = 9
+ans = numRescueBoats(people, limit)
+print(ans)
+Output: 5
+
+- Time complexity: O(n log n)
+- Space complexity: O(n) worst case for Python sorting.
+  Logic: Pair the lightest person with the heaviest person if their combined weight is within the limit. Otherwise, send the heaviest person alone.
+
+## Trapping Rain Water
+
+```python
+def trap(height):
+left = 0
+right = len(height) - 1
+
+    leftMax = 0
+    rightMax = 0
+    ans = 0
+
+    while left < right:
+        if height[left] <= height[right]:
+            leftMax = max(leftMax, height[left])
+            ans += leftMax - height[left]
+            left += 1
+
+        else:
+            rightMax = max(rightMax, height[right])
+            ans += rightMax - height[right]
+            right -= 1
+
+    return ans
+```
+
+height = [2, 4, 9, 7, 1, 4, 0, 2]
+ans = trap(height)
+print(ans)
+
+Output: 5
+
+- Time complexity: O(n)
+- Space complexity: O(1)
 
 ---
+
+## String Compression 
+
+```python
+def compress(chars):
+    n = len(chars)
+    i = 0
+    j = 0
+
+    while i < n:
+        curr = chars[i]
+        count = 0
+
+        while i < n and chars[i] == curr:
+            count += 1
+            i += 1
+
+        chars[j] = curr
+        j += 1
+
+        if count > 1:
+            for digit in str(count):
+                chars[j] = digit
+                j += 1
+
+    return j
+```
+
+chars = ["a", "a", "b", "b", "b", "c"]
+k = compress(chars)
+print(chars[:k])
+Output: ["a", "2", "b", "3", "c"]
+
+k = 5
+- Time complexity: O(n)
+- Space complexity: O(1) under the problem's bounded input size.
+i reads and counts consecutive characters, while j writes the compressed characters into the original array.
+
+
 
 ## 5. Product of Array Except Self
 
