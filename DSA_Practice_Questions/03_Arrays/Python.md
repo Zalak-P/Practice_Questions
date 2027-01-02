@@ -49,7 +49,7 @@ k = 7
 - Space complexity: O(1)
 - Pattern: Two Pointers
 
-## Find the Duplicate Number (Floyd's Cycle Detection — Slow and Fast Pointers)
+## Find the Duplicate Number (Floyd's Cycle Detection — Slow and Fast Pointers) (input array is in 1 to n format)
 
 ```python
 def findDuplicate(nums):
@@ -60,17 +60,16 @@ def findDuplicate(nums):
         slow = nums[slow]
         fast = nums[nums[fast]]
 
-        if slow == fast:
+        if slow == fast:    # The first meeting of slow and fast only confirms that a cycle exists; it is not necessarily the duplicate number.
             break
 
-    slow = nums[0]
+        slow = nums[0]  # slow = nums[0] resets the slow pointer to the starting position, while fast stays at the first meeting point. Moving both pointers one step at a time from these positions guarantees they meet at the cycle's entrance, which is the duplicate number.
 
     while slow != fast:
         slow = nums[slow]
         fast = nums[fast]
 
     return slow
-
 
 nums = [2, 4, 3, 7, 1, 4, 6, 5]
 ans = findDuplicate(nums)
@@ -81,6 +80,7 @@ Output: 4
 
 - Time complexity: O(n)
 - Space complexity: O(1)
+- Floyd technique we run the loop twice to check that duplicate exists. First we break, second we gurantee that yes we got answer.
 
 ## Majority Element I (Boyer–Moore Voting Algorithm)
 
@@ -109,31 +109,41 @@ print(ans)
 - Time complexity: O(n)
 - Space complexity: O(1)
 
-## Find Missing and Repeating Number
+## Find Missing and Repeating Number (input array is in 1 to n format)
 
 ![Find Missing and Repeating Number dry run](images/FindMissingRepeating.png)
 
 ```python
-class Solution:
-    def findMissingRepeating(self, nums):
-        repeating = -1
-        missing = -1
+def findMissingRepeating(nums):
+    n = len(nums)
+    repeating = -1
+    missing = -1
 
-        for num in nums:
-            index = abs(num) - 1
+    for i in range(n):
+        num = abs(nums[i])
 
-            if nums[index] < 0:
-                repeating = abs(num)
+        # Calculate the corresponding index of the current number.
+        # If num = 2, its corresponding index is 1.
+        index = num - 1
 
-            else:
-                nums[index] *= -1
+        # If the value at that index is already negative,
+        # the number has been visited before.
+        if nums[index] < 0:
+            repeating = num
 
-        for i in range(len(nums)):
-            if nums[i] > 0:
-                missing = i + 1
-                break
+        # Otherwise, mark the value as negative to indicate visited.
+        else:
+            nums[index] *= -1
 
-        return [repeating, missing]
+    for i in range(n):
+
+        # If the value is still positive, its corresponding
+        # number was never visited, so it is missing.
+        if nums[i] > 0:
+            missing = i + 1
+            break
+
+    return [repeating, missing]
 ```
 
 **Time:** `O(n)`  

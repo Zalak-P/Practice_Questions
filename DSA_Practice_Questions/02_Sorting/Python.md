@@ -436,7 +436,7 @@ class Solution:
         return n
 ```
 
-## ★ First missing positive number
+## ★ First missing positive number (input array is in 1 to n format)
 
 ```python
 def firstMissingPositive(nums):
