@@ -255,8 +255,6 @@ Output: 7 (Buy at 2, sell at 9)
 
 [LeetCode 238](https://leetcode.com/problems/product-of-array-except-self/)
 
-![Product of Array Except Self dry run](images/ProductOfArrayExceptSelf.png)
-
 ```python
 class Solution:
     def productExceptSelf(self, nums):
