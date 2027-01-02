@@ -5,7 +5,7 @@ def moveZeroes(nums):
     j = 0
 
     for i in range(len(nums)):
-        if nums[i] != 0:
+        if nums[i] != 0:    # non-zero elements are brought in the front
             nums[i], nums[j] = nums[j], nums[i]
             j += 1
 
@@ -19,7 +19,6 @@ Output: [2, 4, 9, 7, 1, 4, -2, 0]
 
 - Time complexity: O(n)
 - Space complexity: O(1)
-  Pattern: Two Pointers — i scans the array, and j tracks the next position for a non-zero element.
 
 ## Remove Duplicates from Sorted Array
 
@@ -30,7 +29,7 @@ def removeDuplicates(nums):
     for i in range(1, len(nums)):
         if nums[i] != nums[j]:
             j += 1
-            nums[j] = nums[i]
+            nums[j] = nums[i]   
 
     return j + 1
 
@@ -49,6 +48,17 @@ k = 7
 - Space complexity: O(1)
 - Pattern: Two Pointers
 
+## Missing Number
+Here the range is 0 to n, not 1 to n. Negative marking is tricky because zero cannot be marked as negative.
+
+```python
+class Solution:
+    def missingNumber(self, nums):
+        n = len(nums)
+        total = n * (n + 1) // 2
+        return total - sum(nums)
+```
+
 ## Find the Duplicate Number (Floyd's Cycle Detection — Slow and Fast Pointers) (input array is in 1 to n format)
 
 ```python
@@ -63,7 +73,7 @@ def findDuplicate(nums):
         if slow == fast:    # The first meeting of slow and fast only confirms that a cycle exists; it is not necessarily the duplicate number.
             break
 
-        slow = nums[0]  # slow = nums[0] resets the slow pointer to the starting position, while fast stays at the first meeting point. Moving both pointers one step at a time from these positions guarantees they meet at the cycle's entrance, which is the duplicate number.
+    slow = nums[0]  # slow = nums[0] resets the slow pointer to the starting position, while fast stays at the first meeting point. Moving both pointers one step at a time from these positions guarantees they meet at the cycle's entrance, which is the duplicate number.
 
     while slow != fast:
         slow = nums[slow]
@@ -109,6 +119,8 @@ print(ans)
 - Time complexity: O(n)
 - Space complexity: O(1)
 
+
+
 ## Find Missing and Repeating Number (input array is in 1 to n format)
 
 ![Find Missing and Repeating Number dry run](images/FindMissingRepeating.png)
@@ -149,7 +161,7 @@ def findMissingRepeating(nums):
 **Time:** `O(n)`  
 **Space:** `O(1)`
 
-## Maximum Subarray (Kadane's Algorithm)
+## Maximum Sum Subarray (Kadane's Algorithm)
 
 ```python
 def maxSubArray(nums):
@@ -211,10 +223,12 @@ def maxSubarraySumCircular(nums):
     total = sum(nums)
 
     for i in range(1, len(nums)):
+        # Normal Kadane
         currMax = max(nums[i], currMax + nums[i])
-        currMin = min(nums[i], currMin + nums[i])
-
         maxSum = max(maxSum, currMax)
+
+        # Reverse Kadane
+        currMin = min(nums[i], currMin + nums[i])
         minSum = min(minSum, currMin)
 
     if maxSum < 0:
@@ -231,10 +245,19 @@ Output: 27
 
 - Time complexity: O(n)
 - Space complexity: O(1)
-  Logic:
-- maxSum — maximum normal subarray sum.
-- total - minSum — maximum circular subarray sum.
-- maxSum < 0 — handles the case where all elements are negative.
+Logic:
+- We need reverse Kadane to find the portion of the array we should exclude to get the maximum circular sum.
+
+```text
+nums = [6, -3, 5, -2]
+            ↑
+       Remove minimum
+
+Remaining circular subarray = [5, -2, 6]
+```
+- Instead of directly finding the circular subarray, we find the minimum subarray and subtract it from the total.
+
+Circular maximum sum = Total sum − Minimum subarray sum.
 
 ## Best Time to Buy and Sell Stock
 
