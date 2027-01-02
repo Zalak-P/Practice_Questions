@@ -39,7 +39,7 @@ class Solution:
 - Time complexity: O(n xn)
 - Space complexity: O(1)
 
-## Merge Sort
+## ★ Merge Sort
 
 ![Merge Sort](merge_sort_diagram.png)
 
@@ -217,7 +217,7 @@ def partition(nums, low, high):
     right = high
 
     while left < right:
-        while left < high and nums[left] <= pivot:
+        while left < high and nums[left] <= pivot: 
             left += 1
 
         while right > low and nums[right] > pivot:
@@ -242,13 +242,11 @@ quickSort(nums, 0, len(nums) - 1)
 - low and high are fixed boundaries of the current section.
 - left and right are moving pointers that search for misplaced elements.
 - The entire purpose of the pivot is to put smaller or equal elements on its left and larger elements on its right. We are not sorting the entire array during partitioning.
-- There are only four main conditions/steps in partitioning:
-  Condition Purpose
-  while left < right Continue until the pointers meet or cross.
-  while left < high and arr[left] <= pivot Find a larger element on the left.
-  while right > low and arr[right] > pivot Find a smaller or equal element on the right.
-  if left < right Swap the two misplaced elements.
-  Finally, swap arr[low] with arr[right].
+- Left moves forward: nums[left] <= pivot
+- Left stops: nums[left] > pivot
+- Right moves backward: nums[right] > pivot
+- Right stops: nums[right] <= pivot
+Once both stop, swap their values if left < right. Otherwise, swap the pivot with nums[right].
 
 ## Quickselect — Kth Largest Element (without sorting)
 

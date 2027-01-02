@@ -380,9 +380,9 @@ class Solution:
 
 **Recognize the pattern:** This is the main sieve template. Count Primes uses exactly the same marking loop, with a different limit and final result.
 
-### 7. Max Points on a Line (LeetCode 149)
+### ★ 7. Max Points on a Line (LeetCode 149)
 
-Input: points = [[1,1],[2,2],[3,3]]
+Input: points = [[1,1], [2,2], [3,3], [4,4], [2,3]]
 Output: 3
 
 ```python
@@ -394,7 +394,7 @@ class Solution:
         for i in range(n):
             hashmap = {}
 
-            for j in range(i + 1, n):
+            for j in range(i + 1, n):   # j = i + 1 compares the current point with every subsequent point, avoiding comparison with itself and checking the same pair twice.
                 dx = points[j][0] - points[i][0]
                 dy = points[j][1] - points[i][1]
 
@@ -409,11 +409,19 @@ class Solution:
                 else:
                     hashmap[slope] = 1
 
-                # update the curr max
-                ans = max(ans, hashmap[slope] + 1)
+                ans = max(ans, hashmap[slope] + 1)  # We add 1 to include the starting point itself. We reset the HashMap for every new starting point, but preserve ans.
 
         return ans
 ```
+
+- we count all the slopes from one point to all the points. Exactly. We fix one starting point, calculate its slope with every subsequent point, and store the slope as the key and its frequency as the value.
+- Starting point: (1,1)
+Other point	Slope	HashMap
+(2,2)	1	{1: 1}
+(3,3)	1	{1: 2}
+(4,4)	1	{1: 3}
+(2,3)	2	{1: 3, 2: 1}
+- 
 
 ### 7. Count Primes in Range [L, R]
 
