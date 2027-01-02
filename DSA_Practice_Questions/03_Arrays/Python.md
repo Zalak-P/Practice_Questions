@@ -296,8 +296,8 @@ class Solution:
         prefix = 1
 
         for i in range(len(nums)):
-            answer[i] = prefix
-            prefix *= nums[i]
+            answer[i] = prefix      # prefix and suffix exclude the current element
+            prefix *= nums[i]       
 
         suffix = 1
 
@@ -310,3 +310,4 @@ class Solution:
 
 **Time:** `O(n)`  
 **Space:** `O(1)` excluding the output array
+- Formula: ans[i] = left side product × right side product
