@@ -109,6 +109,36 @@ print(ans)
 - Time complexity: O(n)
 - Space complexity: O(1)
 
+## Find Missing and Repeating Number
+
+![Find Missing and Repeating Number dry run](images/FindMissingRepeating.png)
+
+```python
+class Solution:
+    def findMissingRepeating(self, nums):
+        repeating = -1
+        missing = -1
+
+        for num in nums:
+            index = abs(num) - 1
+
+            if nums[index] < 0:
+                repeating = abs(num)
+
+            else:
+                nums[index] *= -1
+
+        for i in range(len(nums)):
+            if nums[i] > 0:
+                missing = i + 1
+                break
+
+        return [repeating, missing]
+```
+
+**Time:** `O(n)`  
+**Space:** `O(1)`
+
 ## Maximum Subarray (Kadane's Algorithm)
 
 ```python
