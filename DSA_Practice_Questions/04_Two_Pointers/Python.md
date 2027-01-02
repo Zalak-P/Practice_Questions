@@ -198,7 +198,7 @@ def compress(chars):
         j += 1
 
         if count > 1:
-            for digit in str(count):
+            for digit in str(count):    # If count = 12, writing chars[j] = str(count) would store "12" at a single index, which LeetCode does not allow. This stores each digit separately. ["A", "1", "2"]
                 chars[j] = digit
                 j += 1
 
@@ -214,7 +214,8 @@ k = 5
 
 - Time complexity: O(n)
 - Space complexity: O(1) under the problem's bounded input size.
-  i reads and counts consecutive characters, while j writes the compressed characters into the original array.
+- After counting A, we have current = "A", count = 3, i = 3, j = 0.
+- j writes the compressed characters into the original array.
 
 ---
 
@@ -227,25 +228,32 @@ k = 5
 ```python
 class Solution:
     def nextPermutation(self, nums):
-        pivot = len(nums) - 2
+        n = len(nums)
+        pivot = -1
 
-        while pivot >= 0 and nums[pivot] >= nums[pivot + 1]:
-            pivot -= 1
+        # Step 1: Find the pivot from right to left
+        # Start from n-2 because we compare i with i+1
+        for i in range(n - 2, -1, -1):
+            if nums[i] < nums[i + 1]:
+                pivot = i
+                break
 
-        if pivot >= 0:
-            successor = len(nums) - 1
+        # Step 2: Find the smallest element greater than pivot
+        if pivot != -1:
+            for i in range(n - 1, pivot, -1):
+                if nums[i] > nums[pivot]:
 
-            while nums[successor] <= nums[pivot]:
-                successor -= 1
+                    # Step 3: Swap pivot and successor
+                    nums[i], nums[pivot] = nums[pivot], nums[i]
+                    break
 
-            nums[pivot], nums[successor] = nums[successor], nums[pivot]
-
+        # Step 4: Reverse everything after the pivot
+        # If pivot is -1, reverse the entire array
         left = pivot + 1
-        right = len(nums) - 1
+        right = n - 1
 
         while left < right:
             nums[left], nums[right] = nums[right], nums[left]
-
             left += 1
             right -= 1
 ```
